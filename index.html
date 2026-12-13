@@ -143,8 +143,8 @@ body.cult [data-a=map]{display:none}
     <button data-f="f1" class="alt"><b>Fase 1 · Tutorial</b><span>Tumor no cólon: rastejar, sinapse, quimio e radio; KRAS, p53 e senescência</span></button>
     <button data-f="f2" class="alt"><b>Fase 2 · Escape imune</b><span>O tumor aprende a se esconder: PD-L1, perda de MHC-I, anti-PD-1 e células NK</span></button>
     <button data-f="f3" class="alt"><b>Fase 3 · Invasão</b><span>Clones migratórios (EMT) correm para os vasos e semeiam outros órgãos</span></button>
-    <button data-f="f4" class="alt"><b>Fase 4 · Resistência</b><span>Os tratamentos selecionam sobreviventes: resistência, autofagia, senescência, células gigantes e CAR-T</span></button>
-    <button data-f="f5" class="alt"><b>Fase 5 · Recidiva</b><span>Tudo junto: o câncer volta espalhado, resistente, com células gigantes que brotam filhas</span></button>
+    <button data-f="f4" class="alt"><b>Fase 4 · Resistência</b><span>Os tratamentos selecionam sobreviventes: resistência, autofagia, senescência, multinucleação e CAR-T</span></button>
+    <button data-f="f5" class="alt"><b>Fase 5 · Recidiva</b><span>Tudo junto: o câncer volta espalhado, resistente, com senescentes multinucleadas que brotam filhas</span></button>
     <button data-f="cult" class="alt"><b>Extra · Placa de cultura</b><span>O tumor foi retirado e cultivado: sobreviva às ondas de células que te atacam</span></button>
   </div>
   <p class="small">Protótipo. A biologia foi simplificada para virar jogo; as simplificações estão listadas no diário (J).</p>
@@ -217,6 +217,8 @@ const REFS = {
   weihua:['Weihua Z et al. Formation of solid tumors by a single multinucleated cancer cell. Cancer. 2011;117:4092-9.','10.1002/cncr.26021'],
   niu16:['Niu N et al. Linking genomic reorganization to tumor initiation via the giant cell cycle. Oncogenesis. 2016;5:e281.','10.1038/oncsis.2016.75'],
   zhou22:['Zhou X et al. Polyploid giant cancer cells and cancer progression. Front Cell Dev Biol. 2022;10:1017588.','10.3389/fcell.2022.1017588'],
+  sikora20:['Sikora E et al. Therapy-induced polyploidization and senescence: coincidence or interconnection? Semin Cancer Biol. 2022;81:83-95.','10.1016/j.semcancer.2020.11.015'],
+  czarnecka22:['Czarnecka-Herok J et al. Therapy-induced senescent/polyploid cancer cells undergo atypical divisions associated with altered expression of meiosis, spermatogenesis and EMT genes. Int J Mol Sci. 2022;23:8288.','10.3390/ijms23158288'],
   gentric:['Gentric G, Desdouets C. Polyploidization in liver tissue. Am J Pathol. 2014;184:322-31.','10.1016/j.ajpath.2013.06.035'],
   wilson23:['Wilson SR, Duncan AW. The ploidy state as a determinant of hepatocyte proliferation. Semin Liver Dis. 2023;43:460-71.','10.1055/a-2211-2144'],
   barker:['Barker N. Adult intestinal stem cells: critical drivers of epithelial homeostasis and regeneration. Nat Rev Mol Cell Biol. 2014;15:19-33.','10.1038/nrm3721'],
@@ -248,9 +250,9 @@ const LEG = {
   ag:['#d4d4de','Sem antígeno da CAR-T (cinza-claro)','As CAR-T o ignoram: sinapse, NK ou quimio.'],
   emt:['linear-gradient(90deg,transparent 10%,#7a2a9a 30% 70%,transparent 90%)','Migratório (alongado, rasteja)','Corre até um vaso para entrar no sangue: intercepte com <b>E</b> antes que chegue.'],
   atg:['#e0479e','Autofagia (magenta)','Aguenta quimio e radio: sinapse, NK ou CAR-T.'],
-  sen:['#cdb48c','Senescente (bege)','Não se divide, mas acelera os vizinhos. Começa com extensões (estado E) e depois achata (estado F). Sinapse; as NK também o caçam.'],
+  sen:['#cdb48c','Senescente (bege, um núcleo)','Não se divide, mas acelera os vizinhos. Começa com extensões (estado E) e depois achata (estado F). Sinapse; as NK também o caçam.'],
   senE:['#d9a066','Senescente E (extensões)','Predomina logo depois do tratamento. O senolítico (6) a elimina bem.'],
-  pg:['radial-gradient(circle at 35% 40%,#f2dcff 0 12%,transparent 14%),radial-gradient(circle at 65% 60%,#f2dcff 0 12%,transparent 14%),rgba(122,60,160,.55)','Gigante multinucleada (grande, translúcida, vários núcleos claros)','Aguenta 3 sinapses, resiste à quimio e à radio e brota clones filhos. Sinapses seguidas ou CAR-T.'],
+  pg:['radial-gradient(circle at 32% 40%,#6a3aa0 0 13%,transparent 15%),radial-gradient(circle at 66% 38%,#6a3aa0 0 13%,transparent 15%),radial-gradient(circle at 50% 70%,#6a3aa0 0 13%,transparent 15%),#e3cfa8','Senescente multinucleada (bege, vários núcleos)','Igual a uma senescente, mas com vários núcleos: além de acelerar os vizinhos, brota clones filhos. Senolítico no estado E, sinapse ou NK.'],
   senF:['#e3cfa8','Senescente F (achatada, crescendo)','Vem da E com o tempo, fica cada vez maior e mais estável. Resiste ao senolítico: sinapse ou NK.'],
 };
 const legend = ks => '<h3>Quem é o câncer e como eliminá-lo</h3><div class="lg">' + ks.map(k => `<i class="sw" style="background:${LEG[k][0]}"></i><div><b>${LEG[k][1]}</b><br>${LEG[k][2]}</div>`).join('') + '</div>';
@@ -273,12 +275,12 @@ const BRIEF = {
   f4:{t:'Resistência', tag:'Fase 4 · Seleção pelos tratamentos',
     bio:'Cada tratamento é uma pressão de seleção: os clones que sobrevivem deixam descendentes. Alguns bombeiam a droga para fora ou toleram o dano, outros aguentam a hipóxia, outros reciclam a si mesmos pela autofagia. Muitas células danificadas não morrem: entram em senescência, param de se dividir e secretam sinais inflamatórios. Nesta fase chega a CAR-T, uma célula T modificada em laboratório.',
     html: legend(['base','core','pdl1','mhc','emt','mdr','hif','atg','senE','senF','pg','ag']),
-    jogo:'Quimio e radio deixam sobreviventes que podem virar resistentes (verde, azul-escuro, magenta) ou senescentes (bege). A CAR-T (tecla 5) chega na terceira missão ou depois de 70 s; usá-la pode selecionar clones sem o antígeno-alvo. Quando surgir a primeira senescente, chega também o senolítico (tecla 6). Alguns sobreviventes viram células gigantes multinucleadas, que brotam filhas.',
+    jogo:'Quimio e radio deixam sobreviventes que podem virar resistentes (verde, azul-escuro, magenta) ou senescentes (bege). A CAR-T (tecla 5) chega na terceira missão ou depois de 70 s; usá-la pode selecionar clones sem o antígeno-alvo. Quando surgir a primeira senescente, chega também o senolítico (tecla 6). Quanto mais quimio e radio, mais senescentes; parte delas é multinucleada e brota filhas.',
     refs:['gottesman','levy','ewald','june','darosa']},
   f5:{t:'Recidiva', tag:'Fase 5 · Difícil',
     bio:'Dois anos depois da cirurgia e da quimioterapia, os exames de acompanhamento mostram o câncer de volta no cólon e com um foco no fígado. Um tumor que volta depois do tratamento é formado pelos clones que sobreviveram a ele: a terapia funcionou como seleção natural. Uma hipótese em estudo é que parte das recidivas venha de células gigantes multinucleadas que sobreviveram ao tratamento e voltaram a gerar filhas.',
     html: legend(['base','core','pg','pdl1','mdr','mhc','hif','atg','emt','senE','senF','ag']),
-    jogo:'O tumor já começa com KRAS, PD-L1, resistência à quimio e clones migratórios que correm para os vasos, ganha mutações a cada 40 s, se espalha mais rápido e pesa mais na saúde do paciente. Cada quimioterapia custa mais que a anterior (toxicidade acumulada). Quimio, radio e anti-PD-1 já estão liberados. Duas células gigantes multinucleadas já estão no cólon, brotando clones.',
+    jogo:'O tumor já começa com KRAS, PD-L1, resistência à quimio e clones migratórios que correm para os vasos, ganha mutações a cada 40 s, se espalha mais rápido e pesa mais na saúde do paciente. Cada quimioterapia custa mais que a anterior (toxicidade acumulada). Quimio, radio, anti-PD-1 e senolítico já estão liberados. Duas senescentes multinucleadas já estão no cólon, brotando clones.',
     refs:['nowell','gottesman','dunn']},
   cult:{t:'Placa de cultura', tag:'Fase extra · Ataque na placa',
     bio:'O tumor retirado na cirurgia foi dissociado e semeado numa placa de cultura; a cor rosa do meio vem do vermelho de fenol, um indicador de pH. Colocar células T junto com células ou organoides do tumor do próprio paciente (co-cultura) é um jeito real de testar se elas reconhecem e matam aquele câncer: Dijkstra e colegas fizeram isso com organoides de câncer colorretal. Um mesmo tumor carrega subclones diferentes (heterogeneidade intratumoral), e eles vão aparecer onda a onda.',
@@ -290,7 +292,7 @@ const BRIEF = {
 const SEN = {t:'Senescência', tag:'Estado celular · parada permanente',
   bio:'Uma célula senescente para de se dividir de vez, mas não morre. Isso acontece quando o sinal oncogênico é forte demais enquanto p53 e p16 ainda funcionam (Serrano 1997) ou depois de dano no DNA por quimio e radio, a senescência induzida por terapia. Ela é uma barreira contra o câncer, mas tem um lado ruim: secreta um coquetel inflamatório (SASP, com IL-6 e IL-8) que pode estimular as células vizinhas e a invasão. Células senescentes exibem ligantes de NKG2D e são caçadas por células NK.',
   html: '<h3>Estados E e F</h3><p>Senescentes não são todas iguais. Em glioblastoma induzido à senescência por temozolomida, da Rosa e colegas (LaBCM/UFRGS, 2026) viram dois morfotipos: o <b>estado E</b>, rico em extensões, que predomina logo depois do tratamento, e o <b>estado F</b>, achatado, que se acumula com o tempo. Acompanhando células uma a uma, viram que elas mudam de estado, sobretudo de E para F. As F aumentam de área celular e nuclear, sobrevivem mais e parecem um estado senescente mais estável, apesar de terem menos p16, menos autofagia e menos proteínas antiapoptóticas da família Bcl-2 que as E. O senolítico dasatinibe eliminou preferencialmente as E; inibir a autofagia no fim (hidroxicloroquina) sensibilizou os dois estados.</p>' + legend(['senE','senF']),
-  jogo:'Clones senescentes não se dividem nem andam, mas os clones a até 8 m deles se dividem 60% mais rápido. Cerca de 1 em 4 clones que sobrevivem à quimio ou à radio vira senescente. Toda senescente nasce no estado E; depois de 20 a 35 s passa para o F e vai crescendo, e às vezes volta ao E.',
+  jogo:'Clones senescentes não se dividem nem andam, mas os clones a até 8 m deles se dividem 60% mais rápido. Cada dose de quimio ou de radio aumenta a chance de um sobrevivente virar senescente: começa em 1 em 4 e chega a 6 em 10 depois de várias doses. Uma senescente comum tem um núcleo; a partir da fase 4, parte delas é multinucleada e brota filhas. Toda senescente nasce no estado E; depois de 20 a 35 s passa para o F e vai crescendo, e às vezes volta ao E.',
   resp:'Use o senolítico (6) cedo, enquanto elas estão no estado E. As F só caem com sinapse ou NK.', refs:['serrano','coppe','ewald','sagiv','darosa']};
 
 // cada órgão tem suas próprias células: o cartão abre na primeira visita
@@ -309,11 +311,11 @@ const TIS = {
     jogo:'O chão são células mesoteliais achatadas, de núcleo oval; as esferas amareladas são adipócitos, com o núcleo na borda.', refs:['mutsaers']},
 };
 
-const PGCC = {t:'Células gigantes multinucleadas', tag:'Estado celular · poliploidia',
-  bio:'Quimio, radio e hipóxia podem fazer uma célula tumoral copiar o genoma sem se dividir: a mitose ou a citocinese falham e ela vira uma célula gigante, com vários núcleos ou um núcleo enorme e poliploide (PGCC, do inglês <i>polyploid giant cancer cell</i>). Por muito tempo pareceram um beco sem saída. Mas uma única célula multinucleada de fibrossarcoma formou tumores com metástase em camundongos, e essas células resistiam mais à quimioterapia (Weihua 2011). Em câncer de ovário tratado com paclitaxel, as gigantes se renovaram por endorreplicação e depois soltaram filhas pequenas por brotamento ou fragmentação do núcleo; as filhas voltaram a se dividir e traziam alterações cromossômicas novas (Niu 2016). O número de PGCCs nos tumores se associa a metástase, resistência e recidiva (Zhou 2022).',
-  html:'<h3>Um campo ainda em debate</h3><p>Os estudos usam critérios diferentes de tamanho e de número de núcleos, e muitas gigantes morrem ou ficam paradas: só uma parte gera filhas. Ter vários núcleos também é normal em alguns tecidos, como nos hepatócitos binucleados do fígado.</p>' + legend(['pg']),
-  jogo:'Cerca de 1 em 8 clones que sobrevivem à quimio ou à radio vira gigante. Ela não anda nem se divide do jeito comum: repõe núcleos aos poucos e, a cada 10 a 15 s, solta por brotamento uma filha com um núcleo, que às vezes nasce com um traço de escape novo. Aguenta 3 sinapses e resiste à quimio e à radio.',
-  resp:'Elimine as gigantes cedo, com sinapses seguidas ou CAR-T: cada uma é uma fábrica de clones.', refs:['weihua','niu16','zhou22']};
+const PGCC = {t:'Senescentes multinucleadas', tag:'Estado celular · senescência e poliploidia',
+  bio:'Quimio, radio e hipóxia podem fazer uma célula tumoral copiar o genoma sem se dividir: a mitose ou a citocinese falham e ela fica grande, com vários núcleos ou um núcleo enorme e poliploide (as PGCCs, do inglês <i>polyploid giant cancer cells</i>). Muitas delas têm os marcadores de senescência: as células multinucleadas de fibrossarcoma de Weihua e colegas eram positivas para β-galactosidase, resistiam mais à quimioterapia, e uma única delas formou tumores com metástase em camundongos (Weihua 2011). Células de câncer de mama tratadas com irinotecano entraram em senescência, ficaram poliploides e depois se dividiram por brotamento, gerando filhas que voltavam a se dividir (Czarnecka-Herok 2022). Em câncer de ovário tratado com paclitaxel, as gigantes se renovaram por endorreplicação e soltaram filhas pequenas que traziam alterações cromossômicas novas (Niu 2016). O número dessas células nos tumores se associa a metástase, resistência e recidiva (Zhou 2022).',
+  html:'<h3>Um campo ainda em debate</h3><p>Se a senescência e a poliploidia induzidas por terapia são o mesmo fenômeno ou só coincidem ainda está em discussão (Sikora 2020). Os estudos usam critérios diferentes de tamanho e de número de núcleos, e muitas dessas células morrem ou ficam paradas: só uma parte gera filhas. Ter vários núcleos também é normal em alguns tecidos, como nos hepatócitos binucleados do fígado.</p>' + legend(['sen','pg']),
+  jogo:'Toda multinucleada do jogo é uma senescente: mesma forma, mesma cor, mesmos estados E e F, e o senolítico e as NK agem nela do mesmo jeito. A diferença está nos núcleos e no que ela faz. A senescente comum tem um núcleo e só acelera os vizinhos (SASP). A multinucleada tem vários, acelera os vizinhos e ainda produz: repõe núcleos aos poucos e, a cada 10 a 15 s, solta por brotamento uma filha com um núcleo, que às vezes nasce com um traço de escape novo. Cerca de 4 em cada 10 senescentes induzidas por tratamento são multinucleadas.',
+  resp:'Conte os núcleos (o scanner mostra) e priorize as multinucleadas: cada uma é uma fábrica de clones. Senolítico enquanto estiverem no estado E; depois, sinapse ou NK.', refs:['weihua','czarnecka22','niu16','zhou22','sikora20']};
 
 const META = {t:'Metástase', tag:'O tumor se espalhou',
   bio:'Células tumorais entram nos vasos e viajam. Do cólon, o sangue venoso drena pela veia porta direto para o fígado, o sítio mais comum de metástase do câncer colorretal. Mesmo assim, espalhar-se é ineficiente: num modelo com células de melanoma injetadas no fígado de camundongos, só 1 em cada 40 células que saíram dos vasos formou micrometástase, e só 1 em cada 100 micrometástases virou tumor visível. Paget chamou essa dependência entre célula e órgão de “semente e solo”.',
@@ -408,7 +410,7 @@ if (F === 'f4') MIS.splice(0, MIS.length,
   Object.assign({}, colonMass, {t:'CAR-T contra a massa', d:'A CAR-T chegou (tecla 5). Destrua a massa do cólon combinando CAR-T, radio e quimio.', start:()=>unlock('cart')}),
   REM);
 if (F === 'f5') MIS.splice(0, MIS.length,
-  Object.assign(ktM('pg', 2, 'As sementes da recidiva', 'Elimine as 2 células gigantes multinucleadas do cólon: cada uma aguenta 3 sinapses e brota clones novos.'), {card:PGCC}),
+  Object.assign(ktM('pg', 2, 'As sementes da recidiva', 'Elimine as 2 senescentes multinucleadas do cólon: parecem senescentes comuns, mas têm vários núcleos e brotam clones novos.'), {card:PGCC}),
   colonMass,
   {t:'Limpe o fígado', d:'Viaje pelo mapa (M) e elimine o foco do fígado.', p:()=>burden('figado')+' clones'+(ORG.figado.core > 0 ? ' + massa' : ''), ok:()=>burden('figado') === 0 && !(ORG.figado.core > 0)},
   REM);
@@ -423,7 +425,7 @@ const SIMP = `<ul>
 <li>PD-L1, MHC-I e os alvos de CAR-T variam de tumor para tumor e de paciente para paciente.</li>
 <li>A sinapse também mata por apoptose (granzimas ativam caspases); no jogo ela aparece como um estouro rápido, e só quimio e radio mostram o encolhimento e as bolhas.</li>
 <li>Os estados senescentes E e F foram descritos em glioblastoma tratado com temozolomida (da Rosa 2026); o jogo os transporta para o tumor de cólon, e os tempos de transição são do jogo.</li>
-<li>Células gigantes: no jogo toda gigante brota filhas; na vida real muitas morrem ou ficam paradas, e o quanto elas alimentam a recidiva ainda é debatido. As 3 sinapses são do jogo.</li>
+<li>Senescentes multinucleadas: no jogo toda multinucleada é senescente e brota filhas; na vida real muitas morrem ou ficam paradas, e se senescência e poliploidia induzidas por terapia são o mesmo fenômeno ainda é debatido (Sikora 2020).</li>
 <li>Os tecidos são esquemáticos: a proporção de hepatócitos binucleados, o tamanho das células e a densidade de criptas não estão em escala.</li>
 <li>Atipia (núcleo e forma irregulares) é um sinal real de malignidade, mas o formato de cada variante no jogo é invenção para você reconhecer o perigo de longe.</li>
 <li>No jogo, 1 em 4 clones migratórios que chegam ao vaso abre um foco; na vida real a metástase é bem mais ineficiente (Luzzi 1998).</li>
@@ -450,7 +452,7 @@ const PH = {
     c:{emt:()=>T>15, vegf:()=>T>90}, org:{colon:{b:14, core:300, max:300}}},
   f4:{mt0:30, mt:45, ts:1, met0:90, met:55, cap:22, drain:1.15, chemo:3, acq:['kras','tp53','pdl1','mhc','emt'], on:['chemo','radio','pd1','nk'], pool:['mdr','hif','atg','ag'], can:['chemo','radio','pd1','nk','cart','seno'], pg:1,
     org:{colon:{b:16, core:350, max:350}}},
-  f5:{mt0:25, mt:40, ts:.5, met0:50, met:35, cap:22, drain:1.4, chemo:5, acq:['kras','pdl1','mdr','emt'], on:['chemo','radio','pd1'], pool:MUT.map(m => m.id), can:['chemo','radio','pd1','nk','cart','seno'],
+  f5:{mt0:25, mt:40, ts:.5, met0:50, met:35, cap:22, drain:1.4, chemo:5, acq:['kras','pdl1','mdr','emt'], on:['chemo','radio','pd1','seno'], pool:MUT.map(m => m.id), can:['chemo','radio','pd1','nk','cart','seno'],
     pg:1, org:{colon:{b:18, core:400, max:400, pg:2}, figado:{b:8, core:160, max:160}}},
   cult:{mt0:1e9, mt:1e9, ts:1, met0:1e9, met:1e9, cap:30, drain:0, chemo:0, acq:[], on:['chemo','radio','pd1','nk','cart','seno'], pool:[], can:['chemo','radio','pd1','nk','cart','seno'], pg:1},
 }[F];
@@ -763,12 +765,20 @@ const sm = (c,e,o) => rim(new THREE.MeshStandardMaterial(Object.assign({color:c,
 const CM = {base:sm(0x5a1d7a,0x2a0838), pdl1:sm(0xff7a1a,0x5a2000), mdr:sm(0x2fbf71,0x0a3a20), hif:sm(0x22306e,0x0a1030), ag:sm(0xd4d4de,0x303040), atg:sm(0xe0479e,0x4a0a30), sen:sm(0xe3cfa8,0x2a2010), senE:sm(0xd9a066,0x3a2008),
   mhc:sm(0x9a6ab8,0x200830,{transparent:true, opacity:.3, depthWrite:false})};
 const matFor = tr => tr.mhc ? CM.mhc : tr.pdl1 ? CM.pdl1 : tr.ag ? CM.ag : tr.mdr ? CM.mdr : tr.hif ? CM.hif : tr.atg ? CM.atg : CM.base;
-function restyle(c){ c.m.geometry = c.pg ? PGG : c.sen === 'E' ? SENE : c.sen ? SENG : geoFor(c.tr); c.m.material = c.pg ? pgMat(c.tr) : c.sen === 'E' ? CM.senE : c.sen ? CM.sen : matFor(c.tr); }
-function senesce(c){ // parada permanente: não divide nem anda, mas secreta SASP
-  if (c.sen || c.pg || c.dead) return; c.sen = 'E'; c.st = rnd(20,35); c.fs = 1; restyle(c); c.m.rotation.set(0, rnd(0,6), 0); c.p.y = .5;
-  c.m.add(glow(0xffc070, 3.4, .22));
-  if (!senShown){ senShown = true; card(SEN); }
-  unlock('seno');
+function restyle(c){ c.m.geometry = c.sen === 'E' ? SENE : c.sen ? SENG : geoFor(c.tr); c.m.material = c.sen === 'E' ? CM.senE : c.sen ? CM.sen : matFor(c.tr); }
+// senescente: parada permanente, não divide nem anda, mas secreta SASP. A multinucleada é igual por fora, só que com vários núcleos e brotando filhas
+const nucGeoS = new THREE.SphereGeometry(.2, 10, 8), nucMatS = sm(0x6a3aa0, 0x2a1040);
+function addNuc(c){ const n = new THREE.Mesh(nucGeoS, nucMatS), k = c.nuc.length, a = k*2.4; n.position.set(k ? Math.cos(a)*.32 : 0, .62, k ? Math.sin(a)*.32 : 0); n.scale.set(1.1, .45, 1.1); c.m.add(n); c.nuc.push(n); }
+function senesce(c, multi, quiet){
+  if (c.sen || c.dead) return; c.sen = 'E'; c.st = rnd(20,35); c.fs = 1; restyle(c); c.m.rotation.set(0, rnd(0,6), 0); c.p.y = .5;
+  c.m.add(glow(0xffc070, 3.4, .22)); c.nuc = []; addNuc(c);
+  if (quiet){ senShown = true; if (!seen.includes(SEN)) seen.push(SEN); }
+  else { if (!senShown){ senShown = true; card(SEN); } unlock('seno'); }
+  if (multi && PH.pg){
+    c.pg = 1; c.bt = rnd(6,10); c.et = rnd(5,8);
+    for (let i = 2 + Math.floor(Math.random()*3); i > 0; i--) addNuc(c);
+    if (!quiet && !pgShown){ pgShown = true; card(PGCC); }
+  }
 }
 let efShown = false;
 function senState(c, dt){ // plasticidade: sobretudo E → F; a F cresce em área com o tempo
@@ -780,31 +790,21 @@ function senState(c, dt){ // plasticidade: sobretudo E → F; a F cresce em áre
   else c.st = rnd(45,75);
   restyle(c);
 }
-// célula gigante multinucleada (PGCC): sobrevive ao tratamento, repõe núcleos (endorreplicação) e solta filhas por brotamento
-const PGG = lumpy(.9, 3, (x,y,z) => 1 + .1*Math.sin(x*3.2+z*2.1) + .07*Math.sin(y*5+x*4)*Math.cos(z*3) + fine(x,y,z)).scale(1, .7, 1);
-const PGM = new Map(), pgMat = tr => { const b = matFor(tr); if (!PGM.has(b)) PGM.set(b, sm(b.color.getHex(), b.emissive.getHex(), {transparent:true, opacity:Math.min(b.opacity, .5), depthWrite:false})); return PGM.get(b); };
-const pgNucGeo = new THREE.SphereGeometry(.2, 10, 8), pgNucMat = sm(0xf2dcff, 0x8a50c0);
-function addNuc(c){ const n = new THREE.Mesh(pgNucGeo, pgNucMat); n.position.set(rnd(-.45,.45), rnd(-.1,.25), rnd(-.45,.45)); n.scale.set(1, .7, 1); c.m.add(n); }
-function giant(c, quiet){
-  if (c.pg || c.sen || c.dead || !PH.pg) return;
-  c.pg = 1; c.hp = 3; c.fs = 2.1; c.bt = rnd(6,10); c.et = rnd(5,8); c.sp *= .35; restyle(c); c.m.rotation.set(0, rnd(0,6), 0); c.p.y = 1.1;
-  for (let i = 3 + Math.floor(Math.random()*3); i > 0; i--) addNuc(c);
-  if (!quiet && !pgShown){ pgShown = true; card(PGCC); }
-}
-function pgStep(c, dt){
-  const nn = c.m.children.length;
+const giant = (c, quiet) => senesce(c, true, quiet);
+function pgStep(c, dt){ // endorreplicação repõe núcleos; brotamento solta filhas mononucleadas
+  const nn = c.nuc.length;
   if ((c.et -= dt) <= 0){ c.et = rnd(5,8); if (nn < 6) addNuc(c); }
   if ((c.bt -= dt) > 0) return;
   c.bt = rnd(10,15);
   if (nn < 2 || Math.random() > 1 - clones.filter(o => !o.dead).length/cap()) return;
-  c.m.remove(c.m.children[nn-1]); // a filha leva um núcleo
+  c.m.remove(c.nuc.pop()); // a filha leva um núcleo
   const a = rnd(0,7), tr = Object.assign({}, c.tr), extra = MUT.filter(m => m.clone && has(m.id) && !tr[m.id]);
   if (extra.length && Math.random() < .35) tr[extra[Math.floor(Math.random()*extra.length)].id] = 1; // genoma rearranjado: a filha pode nascer com um traço novo
-  birth(addClone(clampIn(tmp2.set(c.p.x + Math.cos(a)*2.6, 0, c.p.z + Math.sin(a)*2.6), R-3), tr));
+  birth(addClone(clampIn(tmp2.set(c.p.x + Math.cos(a)*2.4*c.fs, 0, c.p.z + Math.sin(a)*2.4*c.fs), R-3), tr));
   c.g = .85;
 }
-const fate = c => { const r = Math.random(); if (r < .25) senesce(c); else if (r < .37) giant(c); }; // sobreviventes do tratamento: senescência ou poliploidia
-function hit(c){ if (c.hp > 1){ c.hp--; c.g = .8; burst(c.p, c.m.material.color, 4); return false; } kill(c); return true; } // gigantes aguentam vários golpes
+// cada dose acumula dano: mais sobreviventes entram em senescência, parte delas multinucleada
+const fate = c => { if (c.sen || Math.random() >= Math.min(.6, .25 + .04*(used.chemo + used.radio))) return false; senesce(c, Math.random() < .4); return true; };
 const birth = c => { if (!CULT && has('kras') && !has('tp53') && Math.random() < .15) senesce(c); }; // senescência induzida por oncogene: barreira até perder p53
 let clones = [];
 function addClone(p, tr){
@@ -933,19 +933,19 @@ function radio(){
   return true;
 }
 function strike(s){
-  let n = 0, hypSurv = 0;
+  let n = 0, hypSurv = 0, sn = 0;
   for (const c of clones){
     if (c.dead || Math.hypot(c.p.x-s.p.x, c.p.z-s.p.z) > 6) continue;
     const hyp = hypoxic(c.p);
-    if (Math.random() < (hyp ? .35 : .95) * (c.tr.hif ? .35 : 1) * (c.tr.atg ? .45 : 1) * (c.pg ? .3 : 1)){ apoptose(c); n++; }
-    else { if (hyp || c.tr.hif) hypSurv++; fate(c); } // sobreviventes podem entrar em senescência ou virar gigantes
+    if (Math.random() < (hyp ? .35 : .95) * (c.tr.hif ? .35 : 1) * (c.tr.atg ? .45 : 1)){ apoptose(c); n++; }
+    else { if (hyp || c.tr.hif) hypSurv++; if (fate(c)) sn++; } // sobreviventes podem entrar em senescência
   }
   bestRadio = Math.max(bestRadio, n);
   if (!CULT) H -= 1.5;
   else if (Math.hypot(P.pos.x-s.p.x, P.pos.z-s.p.z) < 6){ H -= 15; flash('rgba(255,240,150,.4)'); toast('O feixe também te atingiu: −15 de viabilidade', 'bad'); }
   const onCore = core && Math.hypot(core.p.x-s.p.x, core.p.z-s.p.z) < 9;
   if (onCore) hitCore(has('hif') ? 12 : 22);
-  toast(`Radio: ${n} clone(s) eliminado(s)` + (hypSurv ? ` · ${hypSurv} sobreviveram por hipóxia` : '') + (onCore ? ' · massa atingida (o miolo hipóxico resiste em parte)' : ''), hypSurv ? 'warn' : '');
+  toast(`Radio: ${n} clone(s) eliminado(s)` + (hypSurv ? ` · ${hypSurv} sobreviveram por hipóxia` : '') + (sn ? ` · ${sn} entraram em senescência` : '') + (onCore ? ' · massa atingida (o miolo hipóxico resiste em parte)' : ''), hypSurv ? 'warn' : '');
   s.beam = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({color:0xfff2a8, transparent:true, opacity:.7, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide}));
   s.beam.position.set(s.p.x, 20, s.p.z); scene.add(s.beam); sfx('zap');
 }
@@ -956,12 +956,12 @@ function useAb(i){
   if (!a.on){ toast('Tratamento ainda não liberado', 'warn'); return; }
   if (a.t > 0) return;
   if (a.id === 'chemo'){
-    let k = 0, s = 0;
-    for (const c of clones){ if (c.dead) continue; if (Math.random() < (c.tr.mdr ? .1 : .75) * (c.tr.atg ? .45 : 1) * (c.pg ? .3 : 1)){ apoptose(c); k++; } else { s++; fate(c); } }
+    let k = 0, s = 0, sn = 0;
+    for (const c of clones){ if (c.dead) continue; if (Math.random() < (c.tr.mdr ? .1 : .75) * (c.tr.atg ? .45 : 1)){ apoptose(c); k++; } else { s++; if (fate(c)) sn++; } }
     if (core) hitCore(has('mdr') ? 12 : 35);
     for (const o in ORG) if (o !== cur){ ORG[o].b *= .45; if (ORG[o].b < .5) ORG[o].b = 0; if (ORG[o].core){ ORG[o].core *= .6; if (ORG[o].core < 2) ORG[o].core = 0; } }
     const cost = CULT ? 12 : 10 + PH.chemo*used.chemo; H -= cost; flash('rgba(90,255,150,.35)'); sfx('chemo');
-    toast(CULT ? `Quimio no meio: ${k} eliminadas, ${s} sobreviveram. Também te custou ${cost} de viabilidade.` : `Quimio: ${k} eliminados aqui, ${s} sobreviveram. Focos nos outros órgãos reduzidos.` + (PH.chemo ? ` Toxicidade acumulada: custou ${cost} de saúde.` : ''));
+    toast(CULT ? `Quimio no meio: ${k} eliminadas, ${s} sobreviveram (${sn} entraram em senescência). Também te custou ${cost} de viabilidade.` : `Quimio: ${k} eliminados aqui, ${s} sobreviveram (${sn} entraram em senescência). Focos nos outros órgãos reduzidos.` + (PH.chemo ? ` Toxicidade acumulada: custou ${cost} de saúde.` : ''));
   } else if (a.id === 'radio'){ if (!radio()) return; }
   else if (a.id === 'pd1'){ buff.pd1 = 25; if (!CULT) H -= 3; toast('Anti-PD-1 ativo: o freio PD-1 está bloqueado por 25 s'); }
   else if (a.id === 'nk'){ for (let j=0;j<3;j++) spawnAlly('nk', 30); toast('3 células NK chegaram'); }
@@ -989,7 +989,7 @@ function synapse(){
   P.atk = .5; syn = {c:best, t:.4};
   if (best.tr.mhc){ toast('Seu TCR não reconhece este clone: ele perdeu o MHC-I', 'warn'); sfx('bad'); return; }
   if (best.tr.pdl1 && !(buff.pd1 > 0)){ P.exh = 4; toast('PD-L1 acionou seu PD-1: exausta por 4 s', 'bad'); sfx('bad'); return; }
-  sfx('hit'); if (!hit(best)) toast(`Célula gigante: faltam ${best.hp} sinapse(s)`, 'warn');
+  kill(best); sfx('hit');
 }
 function spawnBeacons(){
   const mat = new THREE.MeshStandardMaterial({color:0x45e3ff, emissive:0x45e3ff, emissiveIntensity:.9});
@@ -1297,7 +1297,7 @@ function step(dt, t){
     }
     const goal = a.tg ? a.tg.p : tmp.set(P.pos.x + Math.cos(t+a.life)*4, 0, P.pos.z + Math.sin(t+a.life)*4);
     tmp2.subVectors(goal, a.p); tmp2.y = 0; const d = tmp2.length();
-    if (a.tg && d < (a.tg.isCore ? 4.5 : 1.6)){ a.ct += dt; if (a.ct > .4){ if (a.tg.isCore) hitCore(1.5); else if (hit(a.tg)) a.tg = null; a.ct = 0; sfx('hit'); } }
+    if (a.tg && d < (a.tg.isCore ? 4.5 : 1.6)){ a.ct += dt; if (a.ct > .4){ if (a.tg.isCore) hitCore(1.5); else { kill(a.tg); a.tg = null; } a.ct = 0; sfx('hit'); } }
     else if (d > .1) a.p.addScaledVector(tmp2.multiplyScalar(1/d), Math.min(d, (a.kind === 'cart' ? 11 : 8)*dt));
     a.p.y = .7 + Math.abs(Math.sin(t*6 + a.life))*.4;
   }
@@ -1351,7 +1351,7 @@ function step(dt, t){
   // scanner do clone mais próximo
   let near = null, nd = 9;
   for (const c of clones){ if (c.dead) continue; const d = c.p.distanceTo(P.pos); if (d < nd){ nd = d; near = c; } }
-  $('scan').textContent = near ? 'Clone: ' + ([near.pg ? `célula gigante multinucleada (${near.m.children.length} núcleos, faltam ${near.hp} sinapse(s), brota filhas)` : near.sen === 'E' ? 'senescente estado E (extensões; o senolítico funciona)' : near.sen ? `senescente estado F (achatada, ${Math.round(near.fs*100)}% do tamanho inicial; resiste ao senolítico)` : '', ...Object.keys(near.tr).map(k => TRAIT[k])].filter(Boolean).join(', ') || 'sem escape conhecido') + (hypoxic(near.p) ? ' · região hipóxica' : '')
+  $('scan').textContent = near ? 'Clone: ' + ([near.sen ? (near.pg ? `senescente multinucleada (${near.nuc.length} núcleos; acelera os vizinhos e brota filhas) ` : 'senescente ') + (near.sen === 'E' ? 'estado E (extensões; o senolítico funciona)' : `estado F (achatada, ${Math.round(near.fs*100)}% do tamanho inicial; resiste ao senolítico)`) : '', ...Object.keys(near.tr).map(k => TRAIT[k])].filter(Boolean).join(', ') || 'sem escape conhecido') + (hypoxic(near.p) ? ' · região hipóxica' : '')
     : core && core.p.distanceTo(P.pos) < 12 ? `Massa tumoral ${Math.ceil(ORG[cur].core/ORG[cur].max*100)}% · miolo hipóxico: a sinapse só arranha, use tratamentos` : '';
 
   // missões e fim
