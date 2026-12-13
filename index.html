@@ -79,7 +79,7 @@ body.touch #keys,body.touch .kb{display:none}
 #tmenu{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:6px}
 #tmenu button{margin:0;padding:6px 12px;font-size:13px;background:var(--panel);color:var(--ink);border:1px solid rgba(255,255,255,.2)}
 body.touch #toasts{top:62px}
-body.touch .ab{width:60px;height:50px;font-size:11px;padding-top:4px}
+body.touch .ab{width:54px;height:50px;font-size:10px;padding-top:4px}body.touch #abil{gap:5px}
 body.touch #abil{bottom:max(14px,env(safe-area-inset-bottom))}
 @media(orientation:portrait){body.touch #rot{display:block;position:fixed;left:50%;bottom:240px;transform:translateX(-50%);background:var(--panel);border-radius:8px;padding:6px 12px;font-size:13px;pointer-events:none}
   body.touch #abil{bottom:170px}body.touch #tmenu{top:196px}body.touch #toasts{top:250px}}
@@ -114,7 +114,7 @@ body.cult [data-a=map]{display:none}
   <div id="scan"></div>
   <div id="toasts"></div>
   <div id="abil"></div>
-  <div id="keys">WASD rastejar · mouse câmera · segure clique: tentáculo · Espaço pular · E sinapse · 1–5 tratamentos · M mapa · J diário · Esc pausa</div>
+  <div id="keys">WASD rastejar · mouse câmera · segure clique: tentáculo · Espaço pular · E sinapse · 1–6 tratamentos · M mapa · J diário · Esc pausa</div>
 </div>
 <div id="vig"></div>
 <div id="flash"></div>
@@ -135,7 +135,7 @@ body.cult [data-a=map]{display:none}
     <li><b>WASD</b> rastejar · <b>mouse</b> girar a câmera (clique na tela para travar o mouse; sem trava, segure o botão direito)</li>
     <li><b>Segurar clique</b> lançar tentáculo onde a mira aponta e se puxar até lá</li>
     <li><b>Espaço</b> pular · <b>E</b> sinapse imunológica (elimina o clone mais próximo)</li>
-    <li><b>1–5</b> tratamentos · <b>M</b> mapa do corpo · <b>J</b> diário com referências · <b>Esc</b> pausa</li>
+    <li><b>1–6</b> tratamentos · <b>M</b> mapa do corpo · <b>J</b> diário com referências · <b>Esc</b> pausa</li>
     <li><b>No celular:</b> joystick à esquerda para rastejar, arraste a tela para girar a câmera, botões à direita (segure Tentáculo) e toque nos tratamentos embaixo</li>
   </ul>
   <h3>Escolha a fase</h3>
@@ -212,6 +212,8 @@ const REFS = {
   orlando:['Orlando EJ et al. Genetic mechanisms of target antigen loss in CAR19 therapy of acute lymphoblastic leukemia. Nat Med. 2018;24:1504-6.','10.1038/s41591-018-0146-z'],
   kerr:['Kerr JF, Wyllie AH, Currie AR. Apoptosis: a basic biological phenomenon with wide-ranging implications in tissue kinetics. Br J Cancer. 1972;26:239-57.','10.1038/bjc.1972.33'],
   eriksson:['Eriksson D, Stigbrand T. Radiation-induced cell death mechanisms. Tumour Biol. 2010;31:363-72.','10.1007/s13277-010-0042-8'],
+  darosa:['da Rosa SA, de Oliveira HQ et al. Morphofunctional heterogeneity and plasticity of glioblastoma cells induced to senescence by temozolomide. Aging Cell. 2026;25:e70477.','10.1111/acel.70477'],
+  zhu15:['Zhu Y et al. The Achilles\' heel of senescent cells: from transcriptome to senolytic drugs. Aging Cell. 2015;14:644-58.','10.1111/acel.12344'],
   serrano:['Serrano M et al. Oncogenic ras provokes premature cell senescence associated with accumulation of p53 and p16INK4a. Cell. 1997;88:593-602.','10.1016/S0092-8674(00)81902-9'],
   coppe:['Coppé JP et al. Senescence-associated secretory phenotypes reveal cell-nonautonomous functions of oncogenic RAS and the p53 tumor suppressor. PLoS Biol. 2008;6:2853-68.','10.1371/journal.pbio.0060301'],
   ewald:['Ewald JA et al. Therapy-induced senescence in cancer. J Natl Cancer Inst. 2010;102:1536-46.','10.1093/jnci/djq364'],
@@ -238,7 +240,9 @@ const LEG = {
   ag:['#d4d4de','Sem antígeno da CAR-T (cinza-claro)','As CAR-T o ignoram: sinapse, NK ou quimio.'],
   emt:['linear-gradient(90deg,transparent 10%,#7a2a9a 30% 70%,transparent 90%)','Migratório (alongado, rasteja)','Corre até um vaso para entrar no sangue: intercepte com <b>E</b> antes que chegue.'],
   atg:['#e0479e','Autofagia (magenta)','Aguenta quimio e radio: sinapse, NK ou CAR-T.'],
-  sen:['#cdb48c','Senescente (bege, achatado)','Não se divide, mas acelera os vizinhos. Sinapse; as NK também o caçam.'],
+  sen:['#cdb48c','Senescente (bege)','Não se divide, mas acelera os vizinhos. Começa com extensões (estado E) e depois achata (estado F). Sinapse; as NK também o caçam.'],
+  senE:['#d9a066','Senescente E (extensões)','Predomina logo depois do tratamento. O senolítico (6) a elimina bem.'],
+  senF:['#e3cfa8','Senescente F (achatada, crescendo)','Vem da E com o tempo, fica cada vez maior e mais estável. Resiste ao senolítico: sinapse ou NK.'],
 };
 const legend = ks => '<h3>Quem é o câncer e como eliminá-lo</h3><div class="lg">' + ks.map(k => `<i class="sw" style="background:${LEG[k][0]}"></i><div><b>${LEG[k][1]}</b><br>${LEG[k][2]}</div>`).join('') + '</div>';
 const BRIEF = {
@@ -259,12 +263,12 @@ const BRIEF = {
     refs:['kalluri','luzzi','folkman']},
   f4:{t:'Resistência', tag:'Fase 4 · Seleção pelos tratamentos',
     bio:'Cada tratamento é uma pressão de seleção: os clones que sobrevivem deixam descendentes. Alguns bombeiam a droga para fora ou toleram o dano, outros aguentam a hipóxia, outros reciclam a si mesmos pela autofagia. Muitas células danificadas não morrem: entram em senescência, param de se dividir e secretam sinais inflamatórios. Nesta fase chega a CAR-T, uma célula T modificada em laboratório.',
-    html: legend(['base','core','pdl1','mhc','emt','mdr','hif','atg','sen','ag']),
-    jogo:'Quimio e radio deixam sobreviventes que podem virar resistentes (verde, azul-escuro, magenta) ou senescentes (bege). A CAR-T (tecla 5) chega na terceira missão ou depois de 70 s; usá-la pode selecionar clones sem o antígeno-alvo.',
-    refs:['gottesman','levy','ewald','june']},
+    html: legend(['base','core','pdl1','mhc','emt','mdr','hif','atg','senE','senF','ag']),
+    jogo:'Quimio e radio deixam sobreviventes que podem virar resistentes (verde, azul-escuro, magenta) ou senescentes (bege). A CAR-T (tecla 5) chega na terceira missão ou depois de 70 s; usá-la pode selecionar clones sem o antígeno-alvo. Quando surgir a primeira senescente, chega também o senolítico (tecla 6).',
+    refs:['gottesman','levy','ewald','june','darosa']},
   f5:{t:'Recidiva', tag:'Fase 5 · Difícil',
     bio:'Dois anos depois da cirurgia e da quimioterapia, os exames de acompanhamento mostram o câncer de volta no cólon e com um foco no fígado. Um tumor que volta depois do tratamento é formado pelos clones que sobreviveram a ele: a terapia funcionou como seleção natural.',
-    html: legend(['base','core','pdl1','mdr','mhc','hif','atg','emt','sen','ag']),
+    html: legend(['base','core','pdl1','mdr','mhc','hif','atg','emt','senE','senF','ag']),
     jogo:'O tumor já começa com KRAS, PD-L1, resistência à quimio e clones migratórios que correm para os vasos, ganha mutações a cada 40 s, se espalha mais rápido e pesa mais na saúde do paciente. Cada quimioterapia custa mais que a anterior (toxicidade acumulada). Quimio, radio e anti-PD-1 já estão liberados.',
     refs:['nowell','gottesman','dunn']},
   cult:{t:'Placa de cultura', tag:'Fase extra · Ataque na placa',
@@ -275,10 +279,10 @@ const BRIEF = {
 };
 
 const SEN = {t:'Senescência', tag:'Estado celular · parada permanente',
-  bio:'Uma célula senescente para de se dividir de vez, fica grande e achatada, mas não morre. Isso acontece quando o sinal oncogênico é forte demais enquanto p53 e p16 ainda funcionam (Serrano 1997) ou depois de dano no DNA por quimio e radio, a senescência induzida por terapia. Ela é uma barreira contra o câncer, mas tem um lado ruim: secreta um coquetel inflamatório (SASP, com IL-6 e IL-8) que pode estimular as células vizinhas e a invasão. Células senescentes exibem ligantes de NKG2D e são caçadas por células NK.',
-  html: legend(['sen']),
-  jogo:'Clones senescentes não se dividem nem andam, mas os clones a até 8 m deles se dividem 60% mais rápido. Cerca de 1 em 4 clones que sobrevivem à quimio ou à radio vira senescente.',
-  resp:'Elimine-os com a sinapse ou deixe para as NK; não deixe um senescente no meio de um aglomerado.', refs:['serrano','coppe','ewald','sagiv']};
+  bio:'Uma célula senescente para de se dividir de vez, mas não morre. Isso acontece quando o sinal oncogênico é forte demais enquanto p53 e p16 ainda funcionam (Serrano 1997) ou depois de dano no DNA por quimio e radio, a senescência induzida por terapia. Ela é uma barreira contra o câncer, mas tem um lado ruim: secreta um coquetel inflamatório (SASP, com IL-6 e IL-8) que pode estimular as células vizinhas e a invasão. Células senescentes exibem ligantes de NKG2D e são caçadas por células NK.',
+  html: '<h3>Estados E e F</h3><p>Senescentes não são todas iguais. Em glioblastoma induzido à senescência por temozolomida, da Rosa e colegas (LaBCM/UFRGS, 2026) viram dois morfotipos: o <b>estado E</b>, rico em extensões, que predomina logo depois do tratamento, e o <b>estado F</b>, achatado, que se acumula com o tempo. Acompanhando células uma a uma, viram que elas mudam de estado, sobretudo de E para F. As F aumentam de área celular e nuclear, sobrevivem mais e parecem um estado senescente mais estável, apesar de terem menos p16, menos autofagia e menos proteínas antiapoptóticas da família Bcl-2 que as E. O senolítico dasatinibe eliminou preferencialmente as E; inibir a autofagia no fim (hidroxicloroquina) sensibilizou os dois estados.</p>' + legend(['senE','senF']),
+  jogo:'Clones senescentes não se dividem nem andam, mas os clones a até 8 m deles se dividem 60% mais rápido. Cerca de 1 em 4 clones que sobrevivem à quimio ou à radio vira senescente. Toda senescente nasce no estado E; depois de 20 a 35 s passa para o F e vai crescendo, e às vezes volta ao E.',
+  resp:'Use o senolítico (6) cedo, enquanto elas estão no estado E. As F só caem com sinapse ou NK.', refs:['serrano','coppe','ewald','sagiv','darosa']};
 
 const META = {t:'Metástase', tag:'O tumor se espalhou',
   bio:'Células tumorais entram nos vasos e viajam. Do cólon, o sangue venoso drena pela veia porta direto para o fígado, o sítio mais comum de metástase do câncer colorretal. Mesmo assim, espalhar-se é ineficiente: num modelo com células de melanoma injetadas no fígado de camundongos, só 1 em cada 40 células que saíram dos vasos formou micrometástase, e só 1 em cada 100 micrometástases virou tumor visível. Paget chamou essa dependência entre célula e órgão de “semente e solo”.',
@@ -301,6 +305,9 @@ const AB = [
   {id:'cart', n:'CAR-T', cd:60, card:{t:'CAR-T', tag:'Terapia celular · tecla 5',
     bio:'Células T do próprio paciente são modificadas para expressar um receptor quimérico (CAR) que reconhece uma proteína de superfície do tumor sem depender do MHC. É aprovada para leucemias, linfomas e mieloma; em tumores sólidos como o colorretal ainda está em ensaios clínicos. Um efeito adverso importante é a síndrome de liberação de citocinas.',
     jogo:'Convoca 3 CAR-T por 40 s, rápidas e letais contra clones que têm o antígeno-alvo. Contra a massa tumoral rendem menos: entrar num tumor sólido é um dos grandes obstáculos da CAR-T. Custa 6 de saúde. Recarga de 60 s.', refs:['june']}},
+  {id:'seno', n:'Senolítico', cd:30, card:{t:'Senolítico', tag:'Senoterapia · tecla 6',
+    bio:'Senolíticos são drogas que matam seletivamente células senescentes. Elas resistem à apoptose porque ligam redes de sobrevivência (como BCL-xL e efrinas), e bloquear essas redes as derruba sem afetar células que se dividem normalmente (Zhu 2015). O dasatinibe, um inibidor de tirosina-quinases, foi um dos primeiros. Em glioblastoma senescente por temozolomida ele eliminou preferencialmente as células no estado E, com extensões (da Rosa 2026). Em câncer, senoterapias ainda são experimentais.',
+    jogo:'Elimina cerca de 85% das senescentes no estado E e só 20% das no estado F, neste órgão; as atingidas morrem por apoptose. Não afeta clones que se dividem. Custa 2 de saúde. Recarga de 30 s.', refs:['zhu15','darosa']}}
 ];
 
 const MUT = [
@@ -366,7 +373,7 @@ if (F === 'f3') MIS.splice(0, MIS.length,
   REM);
 if (F === 'f4') MIS.splice(0, MIS.length,
   {t:'Seleção darwiniana', d:'Aplique a quimio (1) duas vezes e repare em quem sobrevive.', p:()=>Math.min(used.chemo,2)+'/2', ok:()=>used.chemo>=2},
-  ktM('sen', 2, 'Limpe os senescentes', 'Elimine 2 clones senescentes (bege, achatados): eles aceleram a divisão dos vizinhos.'),
+  ktM('sen', 2, 'Limpe os senescentes', 'Elimine 2 clones senescentes (bege): eles aceleram os vizinhos. O senolítico (6) pega as do estado E, com extensões.'),
   Object.assign({}, colonMass, {t:'CAR-T contra a massa', d:'A CAR-T chegou (tecla 5). Destrua a massa do cólon combinando CAR-T, radio e quimio.', start:()=>unlock('cart')}),
   REM);
 if (F === 'f5') MIS.splice(0, MIS.length,
@@ -384,6 +391,7 @@ const SIMP = `<ul>
 <li>A ordem e o ritmo das mutações são do jogo, não uma previsão; porcentagens e tempos foram ajustados para jogar.</li>
 <li>PD-L1, MHC-I e os alvos de CAR-T variam de tumor para tumor e de paciente para paciente.</li>
 <li>A sinapse também mata por apoptose (granzimas ativam caspases); no jogo ela aparece como um estouro rápido, e só quimio e radio mostram o encolhimento e as bolhas.</li>
+<li>Os estados senescentes E e F foram descritos em glioblastoma tratado com temozolomida (da Rosa 2026); o jogo os transporta para o tumor de cólon, e os tempos de transição são do jogo.</li>
 <li>Atipia (núcleo e forma irregulares) é um sinal real de malignidade, mas o formato de cada variante no jogo é invenção para você reconhecer o perigo de longe.</li>
 <li>No jogo, 1 em 4 clones migratórios que chegam ao vaso abre um foco; na vida real a metástase é bem mais ineficiente (Luzzi 1998).</li>
 <li>Placa de cultura: células tumorais não perseguem células T, e o “contra-ataque” por ligante de Fas, descrito numa linhagem de cólon, é debatido (Restifo 2000).</li></ul>` + refHTML(['vogel13','restifo']);
@@ -407,11 +415,11 @@ const PH = {
     org:{colon:{b:16, core:340, max:340}}},
   f3:{mt0:20, mt:45, ts:1, met0:100, met:70, cap:20, drain:1.15, chemo:3, acq:['kras','tp53','pdl1','mhc'], on:['chemo','radio','pd1','nk'], pool:['emt','vegf'], can:['chemo','radio','pd1','nk'],
     c:{emt:()=>T>15, vegf:()=>T>90}, org:{colon:{b:14, core:300, max:300}}},
-  f4:{mt0:30, mt:45, ts:1, met0:90, met:55, cap:22, drain:1.15, chemo:3, acq:['kras','tp53','pdl1','mhc','emt'], on:['chemo','radio','pd1','nk'], pool:['mdr','hif','atg','ag'], can:['chemo','radio','pd1','nk','cart'],
+  f4:{mt0:30, mt:45, ts:1, met0:90, met:55, cap:22, drain:1.15, chemo:3, acq:['kras','tp53','pdl1','mhc','emt'], on:['chemo','radio','pd1','nk'], pool:['mdr','hif','atg','ag'], can:['chemo','radio','pd1','nk','cart','seno'],
     org:{colon:{b:16, core:350, max:350}}},
-  f5:{mt0:25, mt:40, ts:.5, met0:50, met:35, cap:22, drain:1.4, chemo:5, acq:['kras','pdl1','mdr','emt'], on:['chemo','radio','pd1'], pool:MUT.map(m => m.id), can:['chemo','radio','pd1','nk','cart'],
+  f5:{mt0:25, mt:40, ts:.5, met0:50, met:35, cap:22, drain:1.4, chemo:5, acq:['kras','pdl1','mdr','emt'], on:['chemo','radio','pd1'], pool:MUT.map(m => m.id), can:['chemo','radio','pd1','nk','cart','seno'],
     org:{colon:{b:18, core:400, max:400}, figado:{b:8, core:160, max:160}}},
-  cult:{mt0:1e9, mt:1e9, ts:1, met0:1e9, met:1e9, cap:30, drain:0, chemo:0, acq:[], on:['chemo','radio','pd1','nk','cart'], pool:[], can:['chemo','radio','pd1','nk','cart']},
+  cult:{mt0:1e9, mt:1e9, ts:1, met0:1e9, met:1e9, cap:30, drain:0, chemo:0, acq:[], on:['chemo','radio','pd1','nk','cart','seno'], pool:[], can:['chemo','radio','pd1','nk','cart','seno']},
 }[F];
 const ORG = CULT ? {placa:{n:'Placa de cultura', c:'#c9adc9', fog:0x8c2a48, b:0, x:0, y:0}} : {
   colon:{n:'Cólon', c:'#e9a3bd', fog:0x5a2340, b:14, core:300, max:300, x:140, y:228},
@@ -427,7 +435,7 @@ let state = 'start', T = 0, cur = CULT ? 'placa' : 'colon', H = 100, kills = 0, 
 let mutT = PH.mt0, metT = PH.met0, hudT = 0, nAlive = 0, metaShown = F === 'f5';
 let wv = -1, wvT = 4, hurtT = 0, senShown = false; // ondas da placa de cultura
 const WAVES = [[8], [10,'pdl1'], [12,'emt'], [12,'mdr'], [14,'mhc'], [14,'atg'], [14,'ag',200]]; // [células, traço novo, vida do esferoide]
-const used = {chemo:0, radio:0, pd1:0, nk:0, cart:0}, buff = {pd1:0};
+const used = {chemo:0, radio:0, pd1:0, nk:0, cart:0, seno:0}, buff = {pd1:0};
 const acq = new Set(PH.acq), has = k => acq.has(k);
 const seen = [], cardQ = [];
 if (F === 'f5') seen.push(META);
@@ -679,19 +687,34 @@ const EG = [ // migratórios (EMT): fusiformes, como fibroblastos
   lumpy(.9, 2, (x,y,z) => 1 + .12*Math.sin(x*7+y*3)*Math.cos(z*5) + fine(x,y,z)).scale(1.9, .7, .7),
   lumpy(.9, 3, (x,y,z) => 1 + .15*Math.sin(x*6)*Math.cos(y*5+z) + 1.8*spk(x,y,z,9)).scale(1.8, .75, .75),
 ];
-const SENG = lumpy(.9, 2, (x,y,z) => 1 + .07*Math.sin(x*6+z*4) + .35*Math.exp(-(x*x+z*z)/.12)*(y > 0 ? 1 : 0)).scale(1.75, .5, 1.75); // senescente: grande e achatada, núcleo saliente
+const SENG = lumpy(.9, 2, (x,y,z) => 1 + .07*Math.sin(x*6+z*4) + .35*Math.exp(-(x*x+z*z)/.12)*(y > 0 ? 1 : 0)).scale(1.75, .5, 1.75); // senescente F: grande e achatada
+const SENE = lumpy(.9, 10, (x,y,z) => { // senescente E: corpo menor com extensões longas e finas
+  const a = Math.atan2(z, x), eq = Math.max(0, 1 - Math.abs(y)*1.7);
+  return 1 + .06*Math.sin(x*7+z*5) + 2.4*(1 + .45*Math.sin(a*2.3))*Math.pow(Math.max(0, Math.cos(a*5 + .5*Math.sin(a*3))), 30)*eq + .3*Math.exp(-(x*x+z*z)/.12)*(y > 0 ? 1 : 0);
+}).scale(1.15, .55, 1.15);
 const ESC = ['pdl1','mhc','mdr','hif','ag','atg'], danger = tr => ESC.filter(k => tr[k]).length;
 const geoFor = tr => tr.emt ? EG[danger(tr) >= 2 ? 1 : 0] : CG[Math.min(3, danger(tr))];
 const coreGeo = lumpy(.9, 3, (x,y,z) => 1 + .14*Math.sin(x*5+y*2)*Math.cos(z*4) + .08*Math.sin(x*11+z*7)*Math.cos(y*9) + .04*Math.sin(x*23+y*19));
 const sm = (c,e,o) => rim(new THREE.MeshStandardMaterial(Object.assign({color:c, emissive:e, roughness:.4}, o||{})), new THREE.Color(c).lerp(new THREE.Color(0xffffff), .5), .75);
-const CM = {base:sm(0x5a1d7a,0x2a0838), pdl1:sm(0xff7a1a,0x5a2000), mdr:sm(0x2fbf71,0x0a3a20), hif:sm(0x22306e,0x0a1030), ag:sm(0xd4d4de,0x303040), atg:sm(0xe0479e,0x4a0a30), sen:sm(0xcdb48c,0x2a2010),
+const CM = {base:sm(0x5a1d7a,0x2a0838), pdl1:sm(0xff7a1a,0x5a2000), mdr:sm(0x2fbf71,0x0a3a20), hif:sm(0x22306e,0x0a1030), ag:sm(0xd4d4de,0x303040), atg:sm(0xe0479e,0x4a0a30), sen:sm(0xe3cfa8,0x2a2010), senE:sm(0xd9a066,0x3a2008),
   mhc:sm(0x9a6ab8,0x200830,{transparent:true, opacity:.3, depthWrite:false})};
 const matFor = tr => tr.mhc ? CM.mhc : tr.pdl1 ? CM.pdl1 : tr.ag ? CM.ag : tr.mdr ? CM.mdr : tr.hif ? CM.hif : tr.atg ? CM.atg : CM.base;
-function restyle(c){ c.m.geometry = c.sen ? SENG : geoFor(c.tr); c.m.material = c.sen ? CM.sen : matFor(c.tr); }
+function restyle(c){ c.m.geometry = c.sen === 'E' ? SENE : c.sen ? SENG : geoFor(c.tr); c.m.material = c.sen === 'E' ? CM.senE : c.sen ? CM.sen : matFor(c.tr); }
 function senesce(c){ // parada permanente: não divide nem anda, mas secreta SASP
-  if (c.sen || c.dead) return; c.sen = true; restyle(c); c.m.rotation.set(0, rnd(0,6), 0); c.p.y = .5;
+  if (c.sen || c.dead) return; c.sen = 'E'; c.st = rnd(20,35); c.fs = 1; restyle(c); c.m.rotation.set(0, rnd(0,6), 0); c.p.y = .5;
   c.m.add(glow(0xffc070, 3.4, .22));
   if (!senShown){ senShown = true; card(SEN); }
+  unlock('seno');
+}
+let efShown = false;
+function senState(c, dt){ // plasticidade: sobretudo E → F; a F cresce em área com o tempo
+  c.st -= dt;
+  if (c.sen === 'F') c.fs = Math.min(1.7, c.fs + dt*.012);
+  if (c.st > 0) return;
+  if (c.sen === 'E'){ c.sen = 'F'; c.st = rnd(45,75); if (!efShown){ efShown = true; toast('Uma senescente passou do estado E (extensões) para o F (achatada): o senolítico já não a pega bem', 'warn'); } }
+  else if (Math.random() < .2){ c.sen = 'E'; c.fs = 1; c.st = rnd(15,30); }
+  else c.st = rnd(45,75);
+  restyle(c);
 }
 const birth = c => { if (!CULT && has('kras') && !has('tp53') && Math.random() < .15) senesce(c); }; // senescência induzida por oncogene: barreira até perder p53
 let clones = [];
@@ -852,6 +875,11 @@ function useAb(i){
   } else if (a.id === 'radio'){ if (!radio()) return; }
   else if (a.id === 'pd1'){ buff.pd1 = 25; if (!CULT) H -= 3; toast('Anti-PD-1 ativo: o freio PD-1 está bloqueado por 25 s'); }
   else if (a.id === 'nk'){ for (let j=0;j<3;j++) spawnAlly('nk', 30); toast('3 células NK chegaram'); }
+  else if (a.id === 'seno'){
+    let e = 0, f = 0;
+    for (const c of clones){ if (c.dead || !c.sen) continue; if (Math.random() < (c.sen === 'E' ? .85 : .2)){ if (c.sen === 'E') e++; else f++; apoptose(c); } }
+    if (!CULT) H -= 2; sfx('chemo'); toast(`Senolítico: ${e} senescente(s) E e ${f} F eliminada(s)` + (!e && !f ? '. Não havia senescentes vulneráveis aqui' : ''), e + f ? '' : 'warn');
+  }
   else if (a.id === 'cart'){ for (let j=0;j<3;j++) spawnAlly('cart', 40); if (!CULT) H -= 6; toast('3 CAR-T infundidas'); }
   a.t = a.cd; used[a.id]++;
 }
@@ -999,7 +1027,7 @@ addEventListener('keydown', e => {
   keys[e.code] = true;
   if (e.code === 'Space'){ e.preventDefault(); jump(); }
   else if (e.code === 'KeyE') synapse();
-  else if (/^Digit[1-5]$/.test(e.code)) useAb(+e.code[5] - 1);
+  else if (/^Digit[1-6]$/.test(e.code)) useAb(+e.code[5] - 1);
   else if (e.code === 'KeyM') openMap();
   else if (e.code === 'KeyJ') openCodex();
   else if (e.code === 'Escape' || e.code === 'KeyP') openOv('ovPause', 'pause');
@@ -1117,11 +1145,12 @@ function step(dt, t){
   nAlive = 0;
   for (const c of clones){
     if (c.dead){ c.dead += dt;
-      if (c.at !== undefined){ c.at += dt; const s = apoS(c.at/AT); c.m.scale.setScalar(s); c.p.y = c.y0*(.35 + .65*s); }
+      if (c.at !== undefined){ c.at += dt; const s = apoS(c.at/AT); c.m.scale.setScalar(s*(c.fs || 1)); c.p.y = c.y0*(.35 + .65*s); }
       else { c.m.scale.setScalar(Math.max(0, 1-c.dead*2.5)); c.p.y -= dt*1.2; }
       continue; }
     nAlive++;
-    c.g = Math.min(1, c.g + dt*1.5); c.m.scale.setScalar(c.g*(1 + .06*Math.sin(t*3 + c.p.x))); if (!c.tr.emt && !c.sen) c.m.rotation.y += dt*.3;
+    if (c.sen) senState(c, dt);
+    c.g = Math.min(1, c.g + dt*1.5); c.m.scale.setScalar(c.g*(1 + .06*Math.sin(t*3 + c.p.x))*(c.fs || 1)); if (!c.tr.emt && !c.sen) c.m.rotation.y += dt*.3;
   }
   const sasp = clones.filter(c => c.sen && !c.dead);
   if (!CULT) for (const c of clones){
@@ -1230,7 +1259,7 @@ function step(dt, t){
   // scanner do clone mais próximo
   let near = null, nd = 9;
   for (const c of clones){ if (c.dead) continue; const d = c.p.distanceTo(P.pos); if (d < nd){ nd = d; near = c; } }
-  $('scan').textContent = near ? 'Clone: ' + ((near.sen ? 'senescente (não se divide; acelera vizinhos), ' : '') + Object.keys(near.tr).map(k => TRAIT[k]).join(', ') || 'sem escape conhecido') + (hypoxic(near.p) ? ' · região hipóxica' : '')
+  $('scan').textContent = near ? 'Clone: ' + ([near.sen === 'E' ? 'senescente estado E (extensões; o senolítico funciona)' : near.sen ? `senescente estado F (achatada, ${Math.round(near.fs*100)}% do tamanho inicial; resiste ao senolítico)` : '', ...Object.keys(near.tr).map(k => TRAIT[k])].filter(Boolean).join(', ') || 'sem escape conhecido') + (hypoxic(near.p) ? ' · região hipóxica' : '')
     : core && core.p.distanceTo(P.pos) < 12 ? `Massa tumoral ${Math.ceil(ORG[cur].core/ORG[cur].max*100)}% · miolo hipóxico: a sinapse só arranha, use tratamentos` : '';
 
   // missões e fim

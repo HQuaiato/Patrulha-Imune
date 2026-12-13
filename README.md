@@ -11,13 +11,13 @@ Cada fase começa com o que a anterior ensinou e acrescenta conceitos novos:
 - **Fase 1 · Tutorial:** tumor no cólon. Rastejar com os tentáculos, sinapse, quimio e radio; KRAS, perda de p53 e senescência induzida por oncogene.
 - **Fase 2 · Escape imune:** imunoedição. Surgem clones PD-L1+ e sem MHC-I, que liberam o anti-PD-1 e as células NK.
 - **Fase 3 · Invasão:** transição epitélio-mesênquima. Clones migratórios correm para os vasos e semeiam outros órgãos; angiogênese.
-- **Fase 4 · Resistência:** quimio e radio selecionam sobreviventes (resistência a drogas, hipóxia, autofagia, senescência induzida por terapia). Chega a CAR-T, e com ela a perda do antígeno-alvo.
+- **Fase 4 · Resistência:** quimio e radio selecionam sobreviventes (resistência a drogas, hipóxia, autofagia, senescência induzida por terapia, com estados E e F). Chegam a CAR-T, e com ela a perda do antígeno-alvo, e o senolítico.
 - **Fase 5 · Recidiva:** tudo junto. O câncer volta no cólon e no fígado, já resistente e evoluindo mais rápido.
 - **Extra · Placa de cultura:** o tumor retirado na cirurgia foi cultivado numa placa. Sete ondas de células tumorais te cercam e drenam sua viabilidade; elimine todas.
 
 Cada fase abre com uma janela mostrando quem é o câncer (cada cor de célula) e como eliminá-lo.
 
-Os clones rastejam pelo tecido, e os que passam pela transição epitélio-mesênquima (EMT) ficam alongados e correm até os vasos para entrar na circulação. Quanto mais formas de escape um clone acumula, mais deformado ele fica. Há senescência, induzida pelo KRAS enquanto o p53 funciona ou pela quimio e radio, com secreção que acelera os vizinhos. As células mortas por quimio e radio morrem por apoptose: encolhem, formam bolhas na membrana e se partem em corpos apoptóticos. Também há autofagia, que protege os clones da quimio e da radio.
+Os clones rastejam pelo tecido, e os que passam pela transição epitélio-mesênquima (EMT) ficam alongados e correm até os vasos para entrar na circulação. Quanto mais formas de escape um clone acumula, mais deformado ele fica. Há senescência, induzida pelo KRAS enquanto o p53 funciona ou pela quimio e radio, com secreção que acelera os vizinhos. As senescentes nascem no estado E (com extensões) e passam para o estado F (achatadas, crescendo), como descrito em glioblastoma por da Rosa e colegas (2026); a partir da fase 4 há um senolítico que elimina sobretudo as E. As células mortas por quimio e radio morrem por apoptose: encolhem, formam bolhas na membrana e se partem em corpos apoptóticos. Também há autofagia, que protege os clones da quimio e da radio.
 
 **Jogar:** https://hquaiato.github.io/Patrulha-Imune/
 
