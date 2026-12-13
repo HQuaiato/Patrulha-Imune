@@ -143,8 +143,8 @@ body.cult [data-a=map]{display:none}
     <button data-f="f1" class="alt"><b>Fase 1 · Tutorial</b><span>Tumor no cólon: rastejar, sinapse, quimio e radio; KRAS, p53 e senescência</span></button>
     <button data-f="f2" class="alt"><b>Fase 2 · Escape imune</b><span>O tumor aprende a se esconder: PD-L1, perda de MHC-I, anti-PD-1 e células NK</span></button>
     <button data-f="f3" class="alt"><b>Fase 3 · Invasão</b><span>Clones migratórios (EMT) correm para os vasos e semeiam outros órgãos</span></button>
-    <button data-f="f4" class="alt"><b>Fase 4 · Resistência</b><span>Os tratamentos selecionam sobreviventes: resistência, autofagia, senescência e CAR-T</span></button>
-    <button data-f="f5" class="alt"><b>Fase 5 · Recidiva</b><span>Tudo junto: o câncer volta espalhado, resistente e evoluindo rápido</span></button>
+    <button data-f="f4" class="alt"><b>Fase 4 · Resistência</b><span>Os tratamentos selecionam sobreviventes: resistência, autofagia, senescência, células gigantes e CAR-T</span></button>
+    <button data-f="f5" class="alt"><b>Fase 5 · Recidiva</b><span>Tudo junto: o câncer volta espalhado, resistente, com células gigantes que brotam filhas</span></button>
     <button data-f="cult" class="alt"><b>Extra · Placa de cultura</b><span>O tumor foi retirado e cultivado: sobreviva às ondas de células que te atacam</span></button>
   </div>
   <p class="small">Protótipo. A biologia foi simplificada para virar jogo; as simplificações estão listadas no diário (J).</p>
@@ -214,6 +214,14 @@ const REFS = {
   eriksson:['Eriksson D, Stigbrand T. Radiation-induced cell death mechanisms. Tumour Biol. 2010;31:363-72.','10.1007/s13277-010-0042-8'],
   darosa:['da Rosa SA, de Oliveira HQ et al. Morphofunctional heterogeneity and plasticity of glioblastoma cells induced to senescence by temozolomide. Aging Cell. 2026;25:e70477.','10.1111/acel.70477'],
   zhu15:['Zhu Y et al. The Achilles\' heel of senescent cells: from transcriptome to senolytic drugs. Aging Cell. 2015;14:644-58.','10.1111/acel.12344'],
+  weihua:['Weihua Z et al. Formation of solid tumors by a single multinucleated cancer cell. Cancer. 2011;117:4092-9.','10.1002/cncr.26021'],
+  niu16:['Niu N et al. Linking genomic reorganization to tumor initiation via the giant cell cycle. Oncogenesis. 2016;5:e281.','10.1038/oncsis.2016.75'],
+  zhou22:['Zhou X et al. Polyploid giant cancer cells and cancer progression. Front Cell Dev Biol. 2022;10:1017588.','10.3389/fcell.2022.1017588'],
+  gentric:['Gentric G, Desdouets C. Polyploidization in liver tissue. Am J Pathol. 2014;184:322-31.','10.1016/j.ajpath.2013.06.035'],
+  wilson23:['Wilson SR, Duncan AW. The ploidy state as a determinant of hepatocyte proliferation. Semin Liver Dis. 2023;43:460-71.','10.1055/a-2211-2144'],
+  barker:['Barker N. Adult intestinal stem cells: critical drivers of epithelial homeostasis and regeneration. Nat Rev Mol Cell Biol. 2014;15:19-33.','10.1038/nrm3721'],
+  barkauskas:['Barkauskas CE et al. Type 2 alveolar cells are stem cells in adult lung. J Clin Invest. 2013;123:3025-36.','10.1172/JCI68782'],
+  mutsaers:['Mutsaers SE. The mesothelial cell. Int J Biochem Cell Biol. 2004;36:9-16.','10.1016/s1357-2725(03)00242-5'],
   serrano:['Serrano M et al. Oncogenic ras provokes premature cell senescence associated with accumulation of p53 and p16INK4a. Cell. 1997;88:593-602.','10.1016/S0092-8674(00)81902-9'],
   coppe:['Coppé JP et al. Senescence-associated secretory phenotypes reveal cell-nonautonomous functions of oncogenic RAS and the p53 tumor suppressor. PLoS Biol. 2008;6:2853-68.','10.1371/journal.pbio.0060301'],
   ewald:['Ewald JA et al. Therapy-induced senescence in cancer. J Natl Cancer Inst. 2010;102:1536-46.','10.1093/jnci/djq364'],
@@ -242,6 +250,7 @@ const LEG = {
   atg:['#e0479e','Autofagia (magenta)','Aguenta quimio e radio: sinapse, NK ou CAR-T.'],
   sen:['#cdb48c','Senescente (bege)','Não se divide, mas acelera os vizinhos. Começa com extensões (estado E) e depois achata (estado F). Sinapse; as NK também o caçam.'],
   senE:['#d9a066','Senescente E (extensões)','Predomina logo depois do tratamento. O senolítico (6) a elimina bem.'],
+  pg:['radial-gradient(circle at 35% 40%,#f2dcff 0 12%,transparent 14%),radial-gradient(circle at 65% 60%,#f2dcff 0 12%,transparent 14%),rgba(122,60,160,.55)','Gigante multinucleada (grande, translúcida, vários núcleos claros)','Aguenta 3 sinapses, resiste à quimio e à radio e brota clones filhos. Sinapses seguidas ou CAR-T.'],
   senF:['#e3cfa8','Senescente F (achatada, crescendo)','Vem da E com o tempo, fica cada vez maior e mais estável. Resiste ao senolítico: sinapse ou NK.'],
 };
 const legend = ks => '<h3>Quem é o câncer e como eliminá-lo</h3><div class="lg">' + ks.map(k => `<i class="sw" style="background:${LEG[k][0]}"></i><div><b>${LEG[k][1]}</b><br>${LEG[k][2]}</div>`).join('') + '</div>';
@@ -263,17 +272,17 @@ const BRIEF = {
     refs:['kalluri','luzzi','folkman']},
   f4:{t:'Resistência', tag:'Fase 4 · Seleção pelos tratamentos',
     bio:'Cada tratamento é uma pressão de seleção: os clones que sobrevivem deixam descendentes. Alguns bombeiam a droga para fora ou toleram o dano, outros aguentam a hipóxia, outros reciclam a si mesmos pela autofagia. Muitas células danificadas não morrem: entram em senescência, param de se dividir e secretam sinais inflamatórios. Nesta fase chega a CAR-T, uma célula T modificada em laboratório.',
-    html: legend(['base','core','pdl1','mhc','emt','mdr','hif','atg','senE','senF','ag']),
-    jogo:'Quimio e radio deixam sobreviventes que podem virar resistentes (verde, azul-escuro, magenta) ou senescentes (bege). A CAR-T (tecla 5) chega na terceira missão ou depois de 70 s; usá-la pode selecionar clones sem o antígeno-alvo. Quando surgir a primeira senescente, chega também o senolítico (tecla 6).',
+    html: legend(['base','core','pdl1','mhc','emt','mdr','hif','atg','senE','senF','pg','ag']),
+    jogo:'Quimio e radio deixam sobreviventes que podem virar resistentes (verde, azul-escuro, magenta) ou senescentes (bege). A CAR-T (tecla 5) chega na terceira missão ou depois de 70 s; usá-la pode selecionar clones sem o antígeno-alvo. Quando surgir a primeira senescente, chega também o senolítico (tecla 6). Alguns sobreviventes viram células gigantes multinucleadas, que brotam filhas.',
     refs:['gottesman','levy','ewald','june','darosa']},
   f5:{t:'Recidiva', tag:'Fase 5 · Difícil',
-    bio:'Dois anos depois da cirurgia e da quimioterapia, os exames de acompanhamento mostram o câncer de volta no cólon e com um foco no fígado. Um tumor que volta depois do tratamento é formado pelos clones que sobreviveram a ele: a terapia funcionou como seleção natural.',
-    html: legend(['base','core','pdl1','mdr','mhc','hif','atg','emt','senE','senF','ag']),
-    jogo:'O tumor já começa com KRAS, PD-L1, resistência à quimio e clones migratórios que correm para os vasos, ganha mutações a cada 40 s, se espalha mais rápido e pesa mais na saúde do paciente. Cada quimioterapia custa mais que a anterior (toxicidade acumulada). Quimio, radio e anti-PD-1 já estão liberados.',
+    bio:'Dois anos depois da cirurgia e da quimioterapia, os exames de acompanhamento mostram o câncer de volta no cólon e com um foco no fígado. Um tumor que volta depois do tratamento é formado pelos clones que sobreviveram a ele: a terapia funcionou como seleção natural. Uma hipótese em estudo é que parte das recidivas venha de células gigantes multinucleadas que sobreviveram ao tratamento e voltaram a gerar filhas.',
+    html: legend(['base','core','pg','pdl1','mdr','mhc','hif','atg','emt','senE','senF','ag']),
+    jogo:'O tumor já começa com KRAS, PD-L1, resistência à quimio e clones migratórios que correm para os vasos, ganha mutações a cada 40 s, se espalha mais rápido e pesa mais na saúde do paciente. Cada quimioterapia custa mais que a anterior (toxicidade acumulada). Quimio, radio e anti-PD-1 já estão liberados. Duas células gigantes multinucleadas já estão no cólon, brotando clones.',
     refs:['nowell','gottesman','dunn']},
   cult:{t:'Placa de cultura', tag:'Fase extra · Ataque na placa',
     bio:'O tumor retirado na cirurgia foi dissociado e semeado numa placa de cultura; a cor rosa do meio vem do vermelho de fenol, um indicador de pH. Colocar células T junto com células ou organoides do tumor do próprio paciente (co-cultura) é um jeito real de testar se elas reconhecem e matam aquele câncer: Dijkstra e colegas fizeram isso com organoides de câncer colorretal. Um mesmo tumor carrega subclones diferentes (heterogeneidade intratumoral), e eles vão aparecer onda a onda.',
-    html: legend(['base','pdl1','emt','mdr','mhc','atg','ag','core']) + '<h3>Contra-ataque</h3><p>Células encostadas em você drenam a viabilidade da sua célula T; as laranjas drenam mais, a menos que o anti-PD-1 esteja ativo. Há base para isso: uma linhagem de câncer de cólon com ligante de Fas matou células T em cultura (O’Connell 1996), e o PD-L1 do tumor pode levar células T ativadas à apoptose (Dong 2002). Mas o “contra-ataque por Fas” é debatido: outros grupos não o confirmaram em vários tumores (Restifo 2000). E células tumorais de verdade não perseguem células T: aqui isso é licença de jogo.</p>',
+    html: legend(['base','pdl1','emt','mdr','mhc','atg','ag','pg','core']) + '<h3>Contra-ataque</h3><p>Células encostadas em você drenam a viabilidade da sua célula T; as laranjas drenam mais, a menos que o anti-PD-1 esteja ativo. Há base para isso: uma linhagem de câncer de cólon com ligante de Fas matou células T em cultura (O’Connell 1996), e o PD-L1 do tumor pode levar células T ativadas à apoptose (Dong 2002). Mas o “contra-ataque por Fas” é debatido: outros grupos não o confirmaram em vários tumores (Restifo 2000). E células tumorais de verdade não perseguem células T: aqui isso é licença de jogo.</p>',
     jogo:'São 7 ondas. Elimine todas as células de cada uma; entre ondas o meio é trocado e você recupera viabilidade. Na última, um esferoide tumoral brota células até ser destruído. Pendure-se na parede do poço e nos domos de matriz com o tentáculo para fugir do cerco. Todos os tratamentos estão liberados, mas a quimio no meio também te machuca e o feixe de radio te atinge se você estiver no círculo.',
     refs:['dijkstra','gerlinger','oconnell','restifo','dong']},
 };
@@ -283,6 +292,28 @@ const SEN = {t:'Senescência', tag:'Estado celular · parada permanente',
   html: '<h3>Estados E e F</h3><p>Senescentes não são todas iguais. Em glioblastoma induzido à senescência por temozolomida, da Rosa e colegas (LaBCM/UFRGS, 2026) viram dois morfotipos: o <b>estado E</b>, rico em extensões, que predomina logo depois do tratamento, e o <b>estado F</b>, achatado, que se acumula com o tempo. Acompanhando células uma a uma, viram que elas mudam de estado, sobretudo de E para F. As F aumentam de área celular e nuclear, sobrevivem mais e parecem um estado senescente mais estável, apesar de terem menos p16, menos autofagia e menos proteínas antiapoptóticas da família Bcl-2 que as E. O senolítico dasatinibe eliminou preferencialmente as E; inibir a autofagia no fim (hidroxicloroquina) sensibilizou os dois estados.</p>' + legend(['senE','senF']),
   jogo:'Clones senescentes não se dividem nem andam, mas os clones a até 8 m deles se dividem 60% mais rápido. Cerca de 1 em 4 clones que sobrevivem à quimio ou à radio vira senescente. Toda senescente nasce no estado E; depois de 20 a 35 s passa para o F e vai crescendo, e às vezes volta ao E.',
   resp:'Use o senolítico (6) cedo, enquanto elas estão no estado E. As F só caem com sinapse ou NK.', refs:['serrano','coppe','ewald','sagiv','darosa']};
+
+// cada órgão tem suas próprias células: o cartão abre na primeira visita
+const TIS = {
+  colon:{t:'Cólon', tag:'Tecido · mucosa do intestino grosso',
+    bio:'O revestimento do cólon é um epitélio de uma camada só, dobrado em criptas: poços estreitos, vistos de cima como buracos escuros. No fundo de cada cripta, células-tronco se dividem o tempo todo e renovam o epitélio. Muitas das células são caliciformes, cheias de muco claro que lubrifica e protege a parede. É desse epitélio, que se renova tão rápido, que nasce o câncer colorretal.',
+    jogo:'Os buracos escuros no chão são aberturas de criptas; as gotas claras no chão e no alto das células em relevo são o muco das células caliciformes.', refs:['barker']},
+  figado:{t:'Fígado', tag:'Tecido · parênquima hepático',
+    bio:'Os hepatócitos são células grandes e poligonais, dispostas em placas separadas por sinusoides, capilares largos por onde corre o sangue que chega do intestino pela veia porta. Muitos hepatócitos são binucleados ou poliploides: ter dois núcleos, ou núcleos com mais cópias do genoma, é normal no fígado adulto e aumenta com a idade e com estresse. Ao se dividirem, os hepatócitos ainda trocam de ploidia, e os diploides são os que mais proliferam na regeneração.',
+    jogo:'Cerca de um terço dos hepatócitos do jogo tem dois núcleos; as faixas vermelhas entre as células do chão são os sinusoides.', refs:['gentric','wilson23']},
+  pulmao:{t:'Pulmão', tag:'Tecido · alvéolos',
+    bio:'A troca de gases acontece nos alvéolos, sacos de ar envoltos por capilares. A parede é feita de pneumócitos tipo 1, finíssimos, por onde o oxigênio passa, e de pneumócitos tipo 2, que produzem surfactante e funcionam como células-tronco do alvéolo, renovando os dois tipos.',
+    jogo:'As cúpulas translúcidas são alvéolos, com núcleos presos à parede fina; no chão, o escuro é ar e as linhas claras são os septos.', refs:['barkauskas']},
+  peritonio:{t:'Peritônio', tag:'Tecido · mesotélio e gordura',
+    bio:'O peritônio reveste a cavidade abdominal com o mesotélio, uma camada única de células achatadas como ladrilhos, que deixa a superfície lisa e escorregadia. Por baixo, no omento, há muita gordura: adipócitos grandes, quase todos ocupados por uma gota de lipídio que espreme o núcleo contra a borda. Células tumorais soltas no abdome podem aderir ao mesotélio e formar implantes.',
+    jogo:'O chão são células mesoteliais achatadas, de núcleo oval; as esferas amareladas são adipócitos, com o núcleo na borda.', refs:['mutsaers']},
+};
+
+const PGCC = {t:'Células gigantes multinucleadas', tag:'Estado celular · poliploidia',
+  bio:'Quimio, radio e hipóxia podem fazer uma célula tumoral copiar o genoma sem se dividir: a mitose ou a citocinese falham e ela vira uma célula gigante, com vários núcleos ou um núcleo enorme e poliploide (PGCC, do inglês <i>polyploid giant cancer cell</i>). Por muito tempo pareceram um beco sem saída. Mas uma única célula multinucleada de fibrossarcoma formou tumores com metástase em camundongos, e essas células resistiam mais à quimioterapia (Weihua 2011). Em câncer de ovário tratado com paclitaxel, as gigantes se renovaram por endorreplicação e depois soltaram filhas pequenas por brotamento ou fragmentação do núcleo; as filhas voltaram a se dividir e traziam alterações cromossômicas novas (Niu 2016). O número de PGCCs nos tumores se associa a metástase, resistência e recidiva (Zhou 2022).',
+  html:'<h3>Um campo ainda em debate</h3><p>Os estudos usam critérios diferentes de tamanho e de número de núcleos, e muitas gigantes morrem ou ficam paradas: só uma parte gera filhas. Ter vários núcleos também é normal em alguns tecidos, como nos hepatócitos binucleados do fígado.</p>' + legend(['pg']),
+  jogo:'Cerca de 1 em 8 clones que sobrevivem à quimio ou à radio vira gigante. Ela não anda nem se divide do jeito comum: repõe núcleos aos poucos e, a cada 10 a 15 s, solta por brotamento uma filha com um núcleo, que às vezes nasce com um traço de escape novo. Aguenta 3 sinapses e resiste à quimio e à radio.',
+  resp:'Elimine as gigantes cedo, com sinapses seguidas ou CAR-T: cada uma é uma fábrica de clones.', refs:['weihua','niu16','zhou22']};
 
 const META = {t:'Metástase', tag:'O tumor se espalhou',
   bio:'Células tumorais entram nos vasos e viajam. Do cólon, o sangue venoso drena pela veia porta direto para o fígado, o sítio mais comum de metástase do câncer colorretal. Mesmo assim, espalhar-se é ineficiente: num modelo com células de melanoma injetadas no fígado de camundongos, só 1 em cada 40 células que saíram dos vasos formou micrometástase, e só 1 em cada 100 micrometástases virou tumor visível. Paget chamou essa dependência entre célula e órgão de “semente e solo”.',
@@ -377,7 +408,7 @@ if (F === 'f4') MIS.splice(0, MIS.length,
   Object.assign({}, colonMass, {t:'CAR-T contra a massa', d:'A CAR-T chegou (tecla 5). Destrua a massa do cólon combinando CAR-T, radio e quimio.', start:()=>unlock('cart')}),
   REM);
 if (F === 'f5') MIS.splice(0, MIS.length,
-  {t:'Controle a recidiva', d:'Elimine 20 clones.', p:()=>Math.min(kills,20)+'/20', ok:()=>kills>=20},
+  Object.assign(ktM('pg', 2, 'As sementes da recidiva', 'Elimine as 2 células gigantes multinucleadas do cólon: cada uma aguenta 3 sinapses e brota clones novos.'), {card:PGCC}),
   colonMass,
   {t:'Limpe o fígado', d:'Viaje pelo mapa (M) e elimine o foco do fígado.', p:()=>burden('figado')+' clones'+(ORG.figado.core > 0 ? ' + massa' : ''), ok:()=>burden('figado') === 0 && !(ORG.figado.core > 0)},
   REM);
@@ -392,6 +423,8 @@ const SIMP = `<ul>
 <li>PD-L1, MHC-I e os alvos de CAR-T variam de tumor para tumor e de paciente para paciente.</li>
 <li>A sinapse também mata por apoptose (granzimas ativam caspases); no jogo ela aparece como um estouro rápido, e só quimio e radio mostram o encolhimento e as bolhas.</li>
 <li>Os estados senescentes E e F foram descritos em glioblastoma tratado com temozolomida (da Rosa 2026); o jogo os transporta para o tumor de cólon, e os tempos de transição são do jogo.</li>
+<li>Células gigantes: no jogo toda gigante brota filhas; na vida real muitas morrem ou ficam paradas, e o quanto elas alimentam a recidiva ainda é debatido. As 3 sinapses são do jogo.</li>
+<li>Os tecidos são esquemáticos: a proporção de hepatócitos binucleados, o tamanho das células e a densidade de criptas não estão em escala.</li>
 <li>Atipia (núcleo e forma irregulares) é um sinal real de malignidade, mas o formato de cada variante no jogo é invenção para você reconhecer o perigo de longe.</li>
 <li>No jogo, 1 em 4 clones migratórios que chegam ao vaso abre um foco; na vida real a metástase é bem mais ineficiente (Luzzi 1998).</li>
 <li>Placa de cultura: células tumorais não perseguem células T, e o “contra-ataque” por ligante de Fas, descrito numa linhagem de cólon, é debatido (Restifo 2000).</li></ul>` + refHTML(['vogel13','restifo']);
@@ -415,11 +448,11 @@ const PH = {
     org:{colon:{b:16, core:340, max:340}}},
   f3:{mt0:20, mt:45, ts:1, met0:100, met:70, cap:20, drain:1.15, chemo:3, acq:['kras','tp53','pdl1','mhc'], on:['chemo','radio','pd1','nk'], pool:['emt','vegf'], can:['chemo','radio','pd1','nk'],
     c:{emt:()=>T>15, vegf:()=>T>90}, org:{colon:{b:14, core:300, max:300}}},
-  f4:{mt0:30, mt:45, ts:1, met0:90, met:55, cap:22, drain:1.15, chemo:3, acq:['kras','tp53','pdl1','mhc','emt'], on:['chemo','radio','pd1','nk'], pool:['mdr','hif','atg','ag'], can:['chemo','radio','pd1','nk','cart','seno'],
+  f4:{mt0:30, mt:45, ts:1, met0:90, met:55, cap:22, drain:1.15, chemo:3, acq:['kras','tp53','pdl1','mhc','emt'], on:['chemo','radio','pd1','nk'], pool:['mdr','hif','atg','ag'], can:['chemo','radio','pd1','nk','cart','seno'], pg:1,
     org:{colon:{b:16, core:350, max:350}}},
   f5:{mt0:25, mt:40, ts:.5, met0:50, met:35, cap:22, drain:1.4, chemo:5, acq:['kras','pdl1','mdr','emt'], on:['chemo','radio','pd1'], pool:MUT.map(m => m.id), can:['chemo','radio','pd1','nk','cart','seno'],
-    org:{colon:{b:18, core:400, max:400}, figado:{b:8, core:160, max:160}}},
-  cult:{mt0:1e9, mt:1e9, ts:1, met0:1e9, met:1e9, cap:30, drain:0, chemo:0, acq:[], on:['chemo','radio','pd1','nk','cart','seno'], pool:[], can:['chemo','radio','pd1','nk','cart','seno']},
+    pg:1, org:{colon:{b:18, core:400, max:400, pg:2}, figado:{b:8, core:160, max:160}}},
+  cult:{mt0:1e9, mt:1e9, ts:1, met0:1e9, met:1e9, cap:30, drain:0, chemo:0, acq:[], on:['chemo','radio','pd1','nk','cart','seno'], pool:[], can:['chemo','radio','pd1','nk','cart','seno'], pg:1},
 }[F];
 const ORG = CULT ? {placa:{n:'Placa de cultura', c:'#c9adc9', fog:0x8c2a48, b:0, x:0, y:0}} : {
   colon:{n:'Cólon', c:'#e9a3bd', fog:0x5a2340, b:14, core:300, max:300, x:140, y:228},
@@ -433,7 +466,7 @@ const R = 60, RANGE = 34;
 const rnd = (a,b) => a + Math.random()*(b-a);
 let state = 'start', T = 0, cur = CULT ? 'placa' : 'colon', H = 100, kills = 0, bestRadio = 0, bDone = 0, mi = 0;
 let mutT = PH.mt0, metT = PH.met0, hudT = 0, nAlive = 0, metaShown = F === 'f5';
-let wv = -1, wvT = 4, hurtT = 0, senShown = false; // ondas da placa de cultura
+let wv = -1, wvT = 4, hurtT = 0, senShown = false, pgShown = F === 'f5'; // ondas da placa de cultura
 const WAVES = [[8], [10,'pdl1'], [12,'emt'], [12,'mdr'], [14,'mhc'], [14,'atg'], [14,'ag',200]]; // [células, traço novo, vida do esferoide]
 const used = {chemo:0, radio:0, pd1:0, nk:0, cart:0, seno:0}, buff = {pd1:0};
 const acq = new Set(PH.acq), has = k => acq.has(k);
@@ -476,28 +509,45 @@ function rim(mat, col, k, pw){
 }
 const glow = (col, sc, op) => { const g = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex, color:col, transparent:true, opacity:op, blending:THREE.AdditiveBlending, depthWrite:false, fog:false})); g.scale.setScalar(sc); return g; };
 
-// tecido: diagrama de Voronoi = células poligonais com membrana, núcleo e relevo (mapa de cor + mapa de relevo)
-function tissueTex(col, plate){
-  const S = touch ? 192 : 256, N = plate ? 22 : 44, cell = S/Math.sqrt(N);
-  const px = new Float32Array(N), py = new Float32Array(N), tint = new Float32Array(N);
-  for (let i=0;i<N;i++){ px[i] = Math.random()*S; py[i] = Math.random()*S; tint[i] = rnd(-.07,.07); }
-  const base = new THREE.Color(col), nuc = new THREE.Color(plate ? 0x6a3a8a : 0x5a1f7a), c = new THREE.Color();
+// tecido de cada órgão: diagrama de Voronoi = células poligonais com membrana, núcleo e relevo (mapa de cor + mapa de relevo)
+const TISS = {
+  colon:{N:56, gob:.3, crypt:5, ew:.1, edge:0x3a0f30, sc:[.75,.8]},                  // epitélio colunar com criptas e células caliciformes (muco claro)
+  figado:{N:26, bi:.33, ew:.2, edge:0x9a1020, sc:[1.15,.5], poly:1},                 // hepatócitos grandes e poligonais, vários binucleados, entre sinusoides
+  pulmao:{N:22, alv:1, ew:.12, edge:0xffdce6, sc:[1.5,1.1]},                         // alvéolos: septos finos e espaço aéreo
+  peritonio:{N:18, flat:1, ew:.06, edge:0x6a4a3a, sc:[1.3,.95], fat:1},              // mesotélio achatado; adipócitos do omento
+  placa:{plastic:1},                                                                   // fundo de poliestireno: sem tecido
+};
+function tissueTex(key){
+  const tp = TISS[key], S = touch ? 192 : 256, N = tp.N || 1, cell = S/Math.sqrt(N), w = d => d > S/2 ? d - S : d < -S/2 ? d + S : d; // distância com volta: ladrilho sem emenda
+  const px = [], py = [], tint = [], ux = [], uy = [], kind = [];
+  for (let i=0;i<N;i++){
+    px[i] = Math.random()*S; py[i] = Math.random()*S; tint[i] = rnd(-.07,.07); const a = rnd(0,7); ux[i] = Math.cos(a); uy[i] = Math.sin(a);
+    kind[i] = Math.random() < (tp.bi || 0) ? 2 : Math.random() < (tp.gob || 0) ? 3 : 1; // 2 = binucleada, 3 = caliciforme
+  }
+  const cr = [...Array(tp.crypt || 0)].map(() => [Math.random()*S, Math.random()*S]);
+  const base = new THREE.Color(ORG[key].c), nuc = new THREE.Color(0x5a1f7a), edge = new THREE.Color(tp.edge || 0), muc = new THREE.Color(0xf4e6f0), c = new THREE.Color();
   const mk = () => { const k = document.createElement('canvas'); k.width = k.height = S; return k; };
   const cc = mk(), bc = mk(), g = cc.getContext('2d'), gb = bc.getContext('2d'), im = g.createImageData(S,S), ib = gb.createImageData(S,S);
   for (let y=0;y<S;y++) for (let x=0;x<S;x++){
-    let d1 = 1e9, d2 = 1e9, id = 0;
-    for (let i=0;i<N;i++){
-      let dx = Math.abs(x-px[i]), dy = Math.abs(y-py[i]); if (dx > S/2) dx = S-dx; if (dy > S/2) dy = S-dy; // distância com volta: ladrilho sem emenda
-      const d = dx*dx + dy*dy;
-      if (d < d1){ d2 = d1; d1 = d; id = i; } else if (d < d2) d2 = d;
+    let h;
+    if (tp.plastic){ const v = rnd(-.015,.015); c.copy(base).multiplyScalar(.8 + v); h = 128 + v*300; }
+    else {
+      let d1 = 1e9, d2 = 1e9, id = 0;
+      for (let i=0;i<N;i++){ const dx = w(x-px[i]), dy = w(y-py[i]), d = dx*dx + dy*dy; if (d < d1){ d2 = d1; d1 = d; id = i; } else if (d < d2) d2 = d; }
+      const a = Math.sqrt(d1), e = Math.sqrt(d2) - a, sx = w(x-px[id]), sy = w(y-py[id]), k = kind[id];
+      const mem = Math.min(1, e/(cell*tp.ew)), dome = Math.min(1, e/(cell*.5))*(tp.flat ? .35 : 1);
+      // núcleos: binucleada = dois lado a lado; caliciforme = gota de muco no centro e núcleo na borda; alvéolo = núcleo no septo; mesotélio = núcleo oval
+      const off = cell*(tp.alv ? .42 : k === 2 ? .17 : k === 3 ? .3 : 0), nr = cell*(k === 2 ? .12 : tp.alv ? .09 : tp.flat ? .1 : .17);
+      const nd = s => { const qx = sx - s*ux[id]*off, qy = sy - s*uy[id]*off; return tp.flat ? Math.hypot((qx*ux[id] + qy*uy[id])/1.7, qy*ux[id] - qx*uy[id]) : Math.hypot(qx, qy); };
+      const n = Math.max(0, Math.min(1, (nr - (k === 2 ? Math.min(nd(1), nd(-1)) : nd(1)))/(cell*.05)));
+      const m = k === 3 ? Math.max(0, Math.min(1, (cell*.24 - a)/(cell*.05))) : 0;
+      if (tp.alv){ const wall = 1 - mem; c.copy(base).multiplyScalar(.28 + tint[id]).lerp(edge, wall*.85).lerp(nuc, n*.7); h = 255*(.08 + .8*wall + .12*n); }
+      else { c.copy(base).multiplyScalar(.6 + .28*dome + tint[id]).lerp(muc, m*.8).lerp(nuc, n*.6).lerp(edge, (1-mem)*.75); h = 255*(.15 + .65*dome*mem + .2*n + .1*m); }
+      for (const [qx, qy] of cr){ const q = Math.hypot(w(x-qx), w(y-qy)), r0 = S*.045; if (q < r0*1.5){ const l = Math.min(1, (r0*1.5 - q)/(r0*.5)); c.multiplyScalar(1 - .75*l); h *= 1 - .8*l; } } // abertura da cripta
     }
-    const a = Math.sqrt(d1), e = Math.sqrt(d2) - a;
-    const mem = Math.min(1, e/(cell*(plate ? .25 : .1))), dome = Math.min(1, e/(cell*.5));
-    const n = Math.max(0, Math.min(1, (cell*.19 - a)/(cell*.05)));
-    c.copy(base).multiplyScalar(.6 + .28*dome + tint[id]).lerp(nuc, n*.6).multiplyScalar(.45 + .55*mem);
     const o = (y*S + x)*4;
     im.data[o] = Math.min(255, c.r*255); im.data[o+1] = Math.min(255, c.g*255); im.data[o+2] = Math.min(255, c.b*255); im.data[o+3] = 255;
-    const h = 255*(.15 + .65*dome*mem + .2*n); ib.data[o] = ib.data[o+1] = ib.data[o+2] = h; ib.data[o+3] = 255;
+    ib.data[o] = ib.data[o+1] = ib.data[o+2] = h; ib.data[o+3] = 255;
   }
   g.putImageData(im, 0, 0); gb.putImageData(ib, 0, 0);
   const t = new THREE.CanvasTexture(cc), b = new THREE.CanvasTexture(bc);
@@ -511,6 +561,8 @@ fiberTex.wrapS = fiberTex.wrapT = THREE.RepeatWrapping; fiberTex.repeat.set(2,6)
 const fiberMat = rim(new THREE.MeshPhongMaterial({color:0xf6dbe8, map:fiberTex, shininess:45, specular:0x664455}), 0xffd6ec, .35);
 const vMat = rim(new THREE.MeshPhongMaterial({color:0xd01c38, emissive:0x3a0008, shininess:80, specular:0x996677, transparent:true, opacity:.42, depthWrite:false, side:THREE.DoubleSide}), 0xff8095, .55);
 const cellMat = rim(new THREE.MeshPhongMaterial({shininess:30, specular:0x3a2230}), 0xffc0dc, .18);
+const alvMat = rim(new THREE.MeshPhongMaterial({transparent:true, opacity:.4, shininess:80, side:THREE.DoubleSide, depthWrite:false}), 0xffe0ea, .5);
+const nucMat = new THREE.MeshPhongMaterial({shininess:50}), NUC = new THREE.Color(0x4a1a6a), MUC = new THREE.Color(0xf6eef6), FAT = new THREE.Color(0xffe9a0);
 
 // céu em degradê, partículas em suspensão e hemácias correndo nos vasos
 const skyC = document.createElement('canvas'); skyC.width = 2; skyC.height = 256;
@@ -551,8 +603,8 @@ function build(key){
   const O = ORG[key], plate = key === 'placa';
   scene.background = new THREE.Color(O.fog); scene.fog = new THREE.Fog(O.fog, 30, 115); paintSky(O.fog);
   dust.material.color.setHex(plate ? 0xfff0f6 : 0xffc8e0);
-  const [tm, bm] = tissueTex(O.c, plate);
-  ground = new THREE.Mesh(new THREE.CircleGeometry(R+40, 64), new THREE.MeshPhongMaterial({map:tm, bumpMap:bm, bumpScale:plate ? .6 : 1.4, shininess:plate ? 70 : 24, specular:plate ? 0x665566 : 0x40202e}));
+  const [tm, bm] = tissueTex(key);
+  ground = new THREE.Mesh(new THREE.CircleGeometry(R+40, 64), new THREE.MeshPhongMaterial({map:tm, bumpMap:bm, bumpScale:plate ? .15 : 1.4, shininess:plate ? 60 : 24, specular:plate ? 0x665566 : 0x40202e}));
   ground.rotation.x = -Math.PI/2; world.add(ground); anchors.push(ground);
   rbcs.count = plate ? 0 : NRBC;
   if (plate){ // poço de plástico com domos de matriz: superfícies para o tentáculo
@@ -579,15 +631,27 @@ function build(key){
     f.position.set(Math.cos(a)*r, h/2, Math.sin(a)*r); f.rotation.set(rnd(-.25,.25), 0, rnd(-.25,.25)); f.userData.h = h;
     world.add(f); anchors.push(f); fibers.push(f);
   }
-  const N = touch ? 140 : 220, cells = new THREE.InstancedMesh(new THREE.SphereGeometry(1,12,8), cellMat, N);
-  const d = new THREE.Object3D(), col = new THREE.Color(), base = new THREE.Color(O.c), oxy = new THREE.Color(0xff8095), hyp = new THREE.Color(0x5b4a9a);
+  // células saudáveis em relevo, com a cara do órgão
+  const tp = TISS[key], N = touch ? 140 : 220, d = new THREE.Object3D(), col = new THREE.Color(), base = new THREE.Color(O.c), oxy = new THREE.Color(0xff8095), hyp = new THREE.Color(0x5b4a9a);
+  let geo = new THREE.SphereGeometry(1,12,8);
+  if (tp.poly){ geo = new THREE.SphereGeometry(1,6,3).toNonIndexed(); geo.computeVertexNormals(); } // hepatócito: poliédrico, faces planas
+  if (tp.alv) geo = new THREE.SphereGeometry(1,16,8,0,Math.PI*2,0,Math.PI/2); // alvéolo: cúpula oca
+  const cells = new THREE.InstancedMesh(geo, tp.alv ? alvMat : cellMat, N), nucs = new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,6), nucMat, N*2);
+  let j = 0;
+  const nu = (x, y, z, r, mucus) => { d.position.set(x, y, z); d.scale.set(r, r*.5, r); d.rotation.set(0,0,0); d.updateMatrix(); nucs.setMatrixAt(j, d.matrix); nucs.setColorAt(j++, mucus ? MUC : NUC); };
   for (let i=0;i<N;i++){
-    const r = Math.sqrt(Math.random())*(R-2), a = rnd(0,7), s = rnd(.9,1.6);
-    d.position.set(Math.cos(a)*r, .3, Math.sin(a)*r); d.scale.set(s, s*.45, s); d.rotation.y = rnd(0,3); d.updateMatrix();
-    cells.setMatrixAt(i, d.matrix);
-    cells.setColorAt(i, col.copy(base).lerp(hypoxic(d.position) ? hyp : oxy, .45));
+    const r = Math.sqrt(Math.random())*(R-2), a = rnd(0,7), s = rnd(.9,1.6), x = Math.cos(a)*r, z = Math.sin(a)*r, w = s*tp.sc[0], hg = s*tp.sc[1], top = .3 + hg*.93;
+    d.position.set(x, tp.alv ? 0 : .3, z); d.scale.set(w, hg, w); d.rotation.set(0, rnd(0,3), 0); d.updateMatrix(); cells.setMatrixAt(i, d.matrix);
+    col.copy(base); if (tp.fat) col.lerp(FAT, .6);
+    cells.setColorAt(i, col.lerp(hypoxic(d.position) ? hyp : oxy, tp.alv || tp.fat ? .2 : .45));
+    const th = rnd(0,7), ct = Math.cos(th), st = Math.sin(th);
+    if (tp.alv) nu(x + ct*w*.6, hg*.8, z + st*w*.6, s*.16);                     // núcleo preso à parede do alvéolo
+    else if (tp.fat) nu(x + ct*w*.8, .3 + hg*.55, z + st*w*.8, s*.24);          // adipócito: a gota de gordura espreme o núcleo na borda
+    else if (Math.random() < (tp.bi || 0)){ nu(x + ct*w*.36, top, z + st*w*.36, s*.22); nu(x - ct*w*.36, top, z - st*w*.36, s*.22); } // hepatócito binucleado
+    else if (Math.random() < (tp.gob || 0)) nu(x, top, z, s*.42, true);          // caliciforme: gota de muco
+    else nu(x, top, z, s*.24);
   }
-  world.add(cells);
+  nucs.count = j; world.add(cells, nucs);
 }
 
 // ---------- jogador: célula T com tentáculos ----------
@@ -699,9 +763,9 @@ const sm = (c,e,o) => rim(new THREE.MeshStandardMaterial(Object.assign({color:c,
 const CM = {base:sm(0x5a1d7a,0x2a0838), pdl1:sm(0xff7a1a,0x5a2000), mdr:sm(0x2fbf71,0x0a3a20), hif:sm(0x22306e,0x0a1030), ag:sm(0xd4d4de,0x303040), atg:sm(0xe0479e,0x4a0a30), sen:sm(0xe3cfa8,0x2a2010), senE:sm(0xd9a066,0x3a2008),
   mhc:sm(0x9a6ab8,0x200830,{transparent:true, opacity:.3, depthWrite:false})};
 const matFor = tr => tr.mhc ? CM.mhc : tr.pdl1 ? CM.pdl1 : tr.ag ? CM.ag : tr.mdr ? CM.mdr : tr.hif ? CM.hif : tr.atg ? CM.atg : CM.base;
-function restyle(c){ c.m.geometry = c.sen === 'E' ? SENE : c.sen ? SENG : geoFor(c.tr); c.m.material = c.sen === 'E' ? CM.senE : c.sen ? CM.sen : matFor(c.tr); }
+function restyle(c){ c.m.geometry = c.pg ? PGG : c.sen === 'E' ? SENE : c.sen ? SENG : geoFor(c.tr); c.m.material = c.pg ? pgMat(c.tr) : c.sen === 'E' ? CM.senE : c.sen ? CM.sen : matFor(c.tr); }
 function senesce(c){ // parada permanente: não divide nem anda, mas secreta SASP
-  if (c.sen || c.dead) return; c.sen = 'E'; c.st = rnd(20,35); c.fs = 1; restyle(c); c.m.rotation.set(0, rnd(0,6), 0); c.p.y = .5;
+  if (c.sen || c.pg || c.dead) return; c.sen = 'E'; c.st = rnd(20,35); c.fs = 1; restyle(c); c.m.rotation.set(0, rnd(0,6), 0); c.p.y = .5;
   c.m.add(glow(0xffc070, 3.4, .22));
   if (!senShown){ senShown = true; card(SEN); }
   unlock('seno');
@@ -716,6 +780,31 @@ function senState(c, dt){ // plasticidade: sobretudo E → F; a F cresce em áre
   else c.st = rnd(45,75);
   restyle(c);
 }
+// célula gigante multinucleada (PGCC): sobrevive ao tratamento, repõe núcleos (endorreplicação) e solta filhas por brotamento
+const PGG = lumpy(.9, 3, (x,y,z) => 1 + .1*Math.sin(x*3.2+z*2.1) + .07*Math.sin(y*5+x*4)*Math.cos(z*3) + fine(x,y,z)).scale(1, .7, 1);
+const PGM = new Map(), pgMat = tr => { const b = matFor(tr); if (!PGM.has(b)) PGM.set(b, sm(b.color.getHex(), b.emissive.getHex(), {transparent:true, opacity:Math.min(b.opacity, .5), depthWrite:false})); return PGM.get(b); };
+const pgNucGeo = new THREE.SphereGeometry(.2, 10, 8), pgNucMat = sm(0xf2dcff, 0x8a50c0);
+function addNuc(c){ const n = new THREE.Mesh(pgNucGeo, pgNucMat); n.position.set(rnd(-.45,.45), rnd(-.1,.25), rnd(-.45,.45)); n.scale.set(1, .7, 1); c.m.add(n); }
+function giant(c, quiet){
+  if (c.pg || c.sen || c.dead || !PH.pg) return;
+  c.pg = 1; c.hp = 3; c.fs = 2.1; c.bt = rnd(6,10); c.et = rnd(5,8); c.sp *= .35; restyle(c); c.m.rotation.set(0, rnd(0,6), 0); c.p.y = 1.1;
+  for (let i = 3 + Math.floor(Math.random()*3); i > 0; i--) addNuc(c);
+  if (!quiet && !pgShown){ pgShown = true; card(PGCC); }
+}
+function pgStep(c, dt){
+  const nn = c.m.children.length;
+  if ((c.et -= dt) <= 0){ c.et = rnd(5,8); if (nn < 6) addNuc(c); }
+  if ((c.bt -= dt) > 0) return;
+  c.bt = rnd(10,15);
+  if (nn < 2 || Math.random() > 1 - clones.filter(o => !o.dead).length/cap()) return;
+  c.m.remove(c.m.children[nn-1]); // a filha leva um núcleo
+  const a = rnd(0,7), tr = Object.assign({}, c.tr), extra = MUT.filter(m => m.clone && has(m.id) && !tr[m.id]);
+  if (extra.length && Math.random() < .35) tr[extra[Math.floor(Math.random()*extra.length)].id] = 1; // genoma rearranjado: a filha pode nascer com um traço novo
+  birth(addClone(clampIn(tmp2.set(c.p.x + Math.cos(a)*2.6, 0, c.p.z + Math.sin(a)*2.6), R-3), tr));
+  c.g = .85;
+}
+const fate = c => { const r = Math.random(); if (r < .25) senesce(c); else if (r < .37) giant(c); }; // sobreviventes do tratamento: senescência ou poliploidia
+function hit(c){ if (c.hp > 1){ c.hp--; c.g = .8; burst(c.p, c.m.material.color, 4); return false; } kill(c); return true; } // gigantes aguentam vários golpes
 const birth = c => { if (!CULT && has('kras') && !has('tp53') && Math.random() < .15) senesce(c); }; // senescência induzida por oncogene: barreira até perder p53
 let clones = [];
 function addClone(p, tr){
@@ -752,7 +841,7 @@ function intravasate(c){
   sfx('bad');
 }
 function kill(c, quiet){ if (c.dead) return; c.dead = .001; kills++;
-  for (const k in c.tr) kt[k] = (kt[k] || 0) + 1; if (c.sen) kt.sen = (kt.sen || 0) + 1;
+  for (const k in c.tr) kt[k] = (kt[k] || 0) + 1; if (c.sen) kt.sen = (kt.sen || 0) + 1; if (c.pg) kt.pg = (kt.pg || 0) + 1;
   if (!quiet) burst(c.p, c.m.material.color, 7); }
 // apoptose (quimio e radio): a célula encolhe, a membrana forma bolhas e ela se parte em corpos apoptóticos que somem
 const NBL = 200, BPC = 8, AT = 2.1, bls = [], bcol = new THREE.Color(), WHITE = new THREE.Color(0xffffff);
@@ -803,6 +892,7 @@ function spawnOrgan(k){
     for (const m of MUT) if (m.clone && has(m.id) && Math.random() < .3) tr[m.id] = 1;
     addClone(clampIn(tmp2.set(cx+Math.cos(a)*r, 0, cz+Math.sin(a)*r), R-3), tr);
   }
+  clones.slice(0, ORG[k].pg || 0).forEach(c => giant(c, true));
   makeCore(centers[0][0], centers[0][1]);
 }
 const burden = k => k === cur ? nAlive : Math.ceil(ORG[k].b);
@@ -847,8 +937,8 @@ function strike(s){
   for (const c of clones){
     if (c.dead || Math.hypot(c.p.x-s.p.x, c.p.z-s.p.z) > 6) continue;
     const hyp = hypoxic(c.p);
-    if (Math.random() < (hyp ? .35 : .95) * (c.tr.hif ? .35 : 1) * (c.tr.atg ? .45 : 1)){ apoptose(c); n++; }
-    else { if (hyp || c.tr.hif) hypSurv++; if (Math.random() < .25) senesce(c); } // sobreviventes podem entrar em senescência
+    if (Math.random() < (hyp ? .35 : .95) * (c.tr.hif ? .35 : 1) * (c.tr.atg ? .45 : 1) * (c.pg ? .3 : 1)){ apoptose(c); n++; }
+    else { if (hyp || c.tr.hif) hypSurv++; fate(c); } // sobreviventes podem entrar em senescência ou virar gigantes
   }
   bestRadio = Math.max(bestRadio, n);
   if (!CULT) H -= 1.5;
@@ -867,7 +957,7 @@ function useAb(i){
   if (a.t > 0) return;
   if (a.id === 'chemo'){
     let k = 0, s = 0;
-    for (const c of clones){ if (c.dead) continue; if (Math.random() < (c.tr.mdr ? .1 : .75) * (c.tr.atg ? .45 : 1)){ apoptose(c); k++; } else { s++; if (Math.random() < .25) senesce(c); } }
+    for (const c of clones){ if (c.dead) continue; if (Math.random() < (c.tr.mdr ? .1 : .75) * (c.tr.atg ? .45 : 1) * (c.pg ? .3 : 1)){ apoptose(c); k++; } else { s++; fate(c); } }
     if (core) hitCore(has('mdr') ? 12 : 35);
     for (const o in ORG) if (o !== cur){ ORG[o].b *= .45; if (ORG[o].b < .5) ORG[o].b = 0; if (ORG[o].core){ ORG[o].core *= .6; if (ORG[o].core < 2) ORG[o].core = 0; } }
     const cost = CULT ? 12 : 10 + PH.chemo*used.chemo; H -= cost; flash('rgba(90,255,150,.35)'); sfx('chemo');
@@ -899,7 +989,7 @@ function synapse(){
   P.atk = .5; syn = {c:best, t:.4};
   if (best.tr.mhc){ toast('Seu TCR não reconhece este clone: ele perdeu o MHC-I', 'warn'); sfx('bad'); return; }
   if (best.tr.pdl1 && !(buff.pd1 > 0)){ P.exh = 4; toast('PD-L1 acionou seu PD-1: exausta por 4 s', 'bad'); sfx('bad'); return; }
-  kill(best); sfx('hit');
+  sfx('hit'); if (!hit(best)) toast(`Célula gigante: faltam ${best.hp} sinapse(s)`, 'warn');
 }
 function spawnBeacons(){
   const mat = new THREE.MeshStandardMaterial({color:0x45e3ff, emissive:0x45e3ff, emissiveIntensity:.9});
@@ -961,13 +1051,14 @@ function openCodex(){
 }
 function travel(k){
   if (k === cur){ resume(); return; }
-  ORG[cur].b = nAlive;
+  ORG[cur].b = nAlive; ORG[cur].pg = clones.filter(c => c.pg && !c.dead).length;
   clones.forEach(c => scene.remove(c.m)); clones = [];
   allies.forEach(a => scene.remove(a.m)); allies = [];
   if (core) scene.remove(core.m);
   strikes.forEach(s => { scene.remove(s.ring); if (s.beam) scene.remove(s.beam); }); strikes = [];
   cur = k; build(k); P.pos.set(0,4,0); P.vel.set(0,0,0); legReset(); spawnOrgan(k); nAlive = clones.length;
   toast(`Você chegou: ${ORG[k].n}`); resume();
+  if (TIS[k] && !seen.includes(TIS[k])) card(TIS[k]);
 }
 function renderGenome(){ $('gen').innerHTML = MUT.filter(m => has(m.id)).map(m => `<span class="chip">${m.t}</span>`).join('') || 'nenhuma ainda'; }
 $('abil').innerHTML = AB.map((a,i) => `<div class="ab off"><b>${i+1}</b>${a.n}<div class="cd"></div></div>`).join('');
@@ -1150,11 +1241,12 @@ function step(dt, t){
       continue; }
     nAlive++;
     if (c.sen) senState(c, dt);
+    if (c.pg) pgStep(c, dt);
     c.g = Math.min(1, c.g + dt*1.5); c.m.scale.setScalar(c.g*(1 + .06*Math.sin(t*3 + c.p.x))*(c.fs || 1)); if (!c.tr.emt && !c.sen) c.m.rotation.y += dt*.3;
   }
   const sasp = clones.filter(c => c.sen && !c.dead);
   if (!CULT) for (const c of clones){
-    if (c.dead || c.sen) continue;
+    if (c.dead || c.sen || c.pg) continue;
     if (c.g >= 1) crawl(c, dt);
     let k = 1; for (const s of sasp) if (Math.abs(s.p.x-c.p.x) < 8 && Math.abs(s.p.z-c.p.z) < 8){ k = 1.6; break; } // SASP acelera os vizinhos
     c.div -= dt*k;
@@ -1205,7 +1297,7 @@ function step(dt, t){
     }
     const goal = a.tg ? a.tg.p : tmp.set(P.pos.x + Math.cos(t+a.life)*4, 0, P.pos.z + Math.sin(t+a.life)*4);
     tmp2.subVectors(goal, a.p); tmp2.y = 0; const d = tmp2.length();
-    if (a.tg && d < (a.tg.isCore ? 4.5 : 1.6)){ a.ct += dt; if (a.ct > .4){ if (a.tg.isCore) hitCore(1.5); else { kill(a.tg); a.tg = null; } a.ct = 0; sfx('hit'); } }
+    if (a.tg && d < (a.tg.isCore ? 4.5 : 1.6)){ a.ct += dt; if (a.ct > .4){ if (a.tg.isCore) hitCore(1.5); else if (hit(a.tg)) a.tg = null; a.ct = 0; sfx('hit'); } }
     else if (d > .1) a.p.addScaledVector(tmp2.multiplyScalar(1/d), Math.min(d, (a.kind === 'cart' ? 11 : 8)*dt));
     a.p.y = .7 + Math.abs(Math.sin(t*6 + a.life))*.4;
   }
@@ -1259,7 +1351,7 @@ function step(dt, t){
   // scanner do clone mais próximo
   let near = null, nd = 9;
   for (const c of clones){ if (c.dead) continue; const d = c.p.distanceTo(P.pos); if (d < nd){ nd = d; near = c; } }
-  $('scan').textContent = near ? 'Clone: ' + ([near.sen === 'E' ? 'senescente estado E (extensões; o senolítico funciona)' : near.sen ? `senescente estado F (achatada, ${Math.round(near.fs*100)}% do tamanho inicial; resiste ao senolítico)` : '', ...Object.keys(near.tr).map(k => TRAIT[k])].filter(Boolean).join(', ') || 'sem escape conhecido') + (hypoxic(near.p) ? ' · região hipóxica' : '')
+  $('scan').textContent = near ? 'Clone: ' + ([near.pg ? `célula gigante multinucleada (${near.m.children.length} núcleos, faltam ${near.hp} sinapse(s), brota filhas)` : near.sen === 'E' ? 'senescente estado E (extensões; o senolítico funciona)' : near.sen ? `senescente estado F (achatada, ${Math.round(near.fs*100)}% do tamanho inicial; resiste ao senolítico)` : '', ...Object.keys(near.tr).map(k => TRAIT[k])].filter(Boolean).join(', ') || 'sem escape conhecido') + (hypoxic(near.p) ? ' · região hipóxica' : '')
     : core && core.p.distanceTo(P.pos) < 12 ? `Massa tumoral ${Math.ceil(ORG[cur].core/ORG[cur].max*100)}% · miolo hipóxico: a sinapse só arranha, use tratamentos` : '';
 
   // missões e fim
@@ -1319,6 +1411,7 @@ function loop(now){
 if (CULT) document.body.classList.add('cult');
 $('hpL').textContent = CULT ? 'Viabilidade da sua célula T' : 'Saúde do paciente';
 document.querySelector(`.fases [data-f=${F}]`).classList.remove('alt');
+if (TIS[cur]) seen.push(TIS[cur]);
 build(cur); if (!CULT) spawnOrgan(cur); nAlive = clones.length; legReset(); tendrils(0, 0); renderGenome(); renderHUD();
 if (GO === 'go') startPhase(); // veio de "próxima fase" ou "jogar de novo": abre direto a janela da fase
 requestAnimationFrame(loop);
