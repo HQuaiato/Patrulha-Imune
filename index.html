@@ -222,16 +222,16 @@ const AB = [
 ];
 
 const MUT = [
-  {id:'kras', t:'KRAS ativado', tag:'Mutação do tumor · sinalização proliferativa', c:()=>T>25,
+  {id:'kras', t:'KRAS ativado', tag:'Mutação do tumor · sinalização proliferativa', c:()=>T>40,
     bio:'KRAS transmite sinais de “cresça” vindos de receptores da membrana. Certas mutações a deixam presa no estado ligado. No câncer colorretal é um passo típico depois da perda de APC.',
     jogo:'Os clones se dividem mais rápido.', resp:'Aja cedo; a quimio atinge melhor células em divisão.', refs:['fearon','vogel13']},
-  {id:'tp53', t:'Perda de TP53', tag:'Mutação do tumor · resistência à morte celular', c:()=>has('kras')&&T>65,
+  {id:'tp53', t:'Perda de TP53', tag:'Mutação do tumor · resistência à morte celular', c:()=>has('kras')&&T>120,
     bio:'p53 é o “guardião do genoma”: diante de DNA danificado, para o ciclo celular ou induz apoptose. Sem p53, células danificadas seguem se dividindo e acumulam mutações.',
     jogo:'O tumor passa a ganhar mutações novas mais rápido.', resp:'Reduza o número de clones: menos divisões, menos chances de mutação.', refs:['lane','fearon']},
   {id:'pdl1', clone:1, t:'PD-L1 na superfície', tag:'Mutação do tumor · evasão imune', c:()=>kills>=5, unlock:'pd1',
     bio:'Alguns clones passam a exibir PD-L1, que se liga ao PD-1 da célula T e induz exaustão ou morte da célula T.',
     jogo:'Clones laranja exaurem você por 4 s se você tentar a sinapse.', resp:'Use o anti-PD-1 (tecla 3), agora disponível.', refs:['dong','sharma']},
-  {id:'vegf', t:'Angiogênese (VEGF)', tag:'Mutação do tumor · indução de vasos', c:()=>T>130,
+  {id:'vegf', t:'Angiogênese (VEGF)', tag:'Mutação do tumor · indução de vasos', c:()=>T>240,
     bio:'Sem vasos novos, um tumor para em poucos milímetros, limitado pela difusão de oxigênio e nutrientes. Folkman propôs em 1971 que tumores induzem angiogênese e que bloqueá-la seria uma terapia; hoje anticorpos anti-VEGF são usados no câncer colorretal metastático.',
     jogo:'Cada órgão passa a comportar mais clones.', resp:'Não deixe os focos crescerem: visite os órgãos pelo mapa.', refs:['folkman']},
   {id:'mdr', clone:1, t:'Resistência à quimioterapia', tag:'Mutação do tumor · resistência a fármacos', c:()=>used.chemo>=1,
@@ -243,7 +243,7 @@ const MUT = [
   {id:'hif', clone:1, t:'Adaptação à hipóxia (HIF-1α)', tag:'Mutação do tumor · microambiente', c:()=>used.radio>=2,
     bio:'Longe dos vasos o tecido fica hipóxico. O fator HIF-1 ativa genes de sobrevivência, glicólise e angiogênese, e sua alta expressão se associa a pior prognóstico em vários tipos de câncer.',
     jogo:'Clones azul-escuros resistem bem mais à radioterapia.', resp:'Use quimio, sinapse ou CAR-T contra eles.', refs:['semenza','gray']},
-  {id:'emt', t:'Transição epitélio-mesênquima', tag:'Mutação do tumor · invasão e metástase', c:()=>T>210,
+  {id:'emt', t:'Transição epitélio-mesênquima', tag:'Mutação do tumor · invasão e metástase', c:()=>T>400,
     bio:'Na EMT, células epiteliais perdem adesão entre si (E-caderina) e ganham mobilidade, o que facilita invadir tecidos e entrar na circulação.',
     jogo:'O tumor semeia outros órgãos com mais frequência.', resp:'Controle o tumor primário e acompanhe o mapa.', refs:['kalluri']},
   {id:'ag', clone:1, t:'Perda do antígeno-alvo', tag:'Mutação do tumor · escape da CAR-T', c:()=>used.cart>=1,
@@ -253,7 +253,7 @@ const MUT = [
 const TRAIT = {pdl1:'PD-L1+', mhc:'sem MHC-I', mdr:'resiste à quimio', hif:'HIF-1α', ag:'sem antígeno CAR'};
 
 const MIS = [
-  {t:'Siga as quimiocinas', d:'Mire numa fibra, segure o tentáculo (clique ou botão) e alcance os 3 sinais azuis no alto das fibras.', p:()=>bDone+'/3', ok:()=>bDone>=3, start:()=>spawnBeacons(),
+  {t:'Siga as quimiocinas', d:'Mire numa fibra, segure o tentáculo (clique ou botão) e alcance os 3 sinais azuis presos nas fibras.', p:()=>bDone+'/3', ok:()=>bDone>=3, start:()=>spawnBeacons(),
     card:{t:'Siga as quimiocinas', tag:'Missão 1', bio:'Células T não patrulham ao acaso. No tecido elas se movem de forma amebóide, emitindo protrusões e se ancorando na matriz extracelular, guiadas por sinais químicos chamados quimiocinas.',
       jogo:'Os tentáculos exageram essas protrusões. Mire numa fibra de colágeno ou num vaso, segure o clique e você se puxa até lá.', refs:['friedl08']}},
   {t:'Sinapse imunológica', d:'Chegue perto de um clone roxo e aperte E.', p:()=>Math.min(kills,3)+'/3', ok:()=>kills>=3,
@@ -295,7 +295,7 @@ const ROUTES = [['colon','figado'],['colon','peritonio'],['figado','pulmao']];
 const R = 60, RANGE = 34;
 const rnd = (a,b) => a + Math.random()*(b-a);
 let state = 'start', T = 0, cur = 'colon', H = 100, kills = 0, bestRadio = 0, bDone = 0, mi = 0;
-let mutT = 30, metT = 80, hudT = 0, nAlive = 0, metaShown = false;
+let mutT = 45, metT = 80, hudT = 0, nAlive = 0, metaShown = false;
 const used = {chemo:0, radio:0, pd1:0, nk:0, cart:0}, buff = {pd1:0};
 const acq = new Set(), has = k => acq.has(k);
 const seen = [], cardQ = [];
@@ -533,7 +533,7 @@ function spawnBeacons(){
   fibers.slice().sort(() => Math.random()-.5).slice(0,3).forEach(f => {
     f.updateMatrixWorld();
     const b = new THREE.Mesh(new THREE.OctahedronGeometry(.9), mat);
-    b.position.copy(f.localToWorld(new V3(0, f.userData.h/2 + .8, 0))); world.add(b); beacons.push(b);
+    b.position.copy(f.localToWorld(new V3(0, f.userData.h*.2, 0))); world.add(b); beacons.push(b);
   });
 }
 
@@ -665,7 +665,7 @@ let look = null;
 cv.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; e.preventDefault(); if (!look) look = {id:e.pointerId, x:e.clientX, y:e.clientY}; });
 cv.addEventListener('pointermove', e => {
   if (!look || e.pointerId !== look.id || state !== 'play') return;
-  yaw -= (e.clientX - look.x)*.006; pitch = Math.min(1.2, Math.max(-.15, pitch + (e.clientY - look.y)*.006));
+  yaw -= (e.clientX - look.x)*.006; pitch = Math.min(1.2, Math.max(-1.1, pitch + (e.clientY - look.y)*.006));
   look.x = e.clientX; look.y = e.clientY;
 });
 const endLook = e => { if (look && e.pointerId === look.id) look = null; };
@@ -683,7 +683,7 @@ document.querySelectorAll('#touch button').forEach(b => {
 addEventListener('mouseup', e => { if (e.button === 2) rightDown = false; if (e.button === 0){ mouseDown = false; G = null; } });
 addEventListener('mousemove', e => {
   if (state !== 'play' || !(document.pointerLockElement === cv || rightDown)) return;
-  yaw -= e.movementX*.0025; pitch = Math.min(1.2, Math.max(-.15, pitch + e.movementY*.0025));
+  yaw -= e.movementX*.0025; pitch = Math.min(1.2, Math.max(-1.1, pitch + e.movementY*.0025));
 });
 $('go').onclick = () => {
   try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){}
@@ -739,7 +739,7 @@ function step(dt, t){
   // sinais da missão 1
   for (let i = beacons.length-1; i >= 0; i--){
     const b = beacons[i]; b.rotation.y += dt*2;
-    if (b.position.distanceTo(P.pos) < 3.4){ world.remove(b); beacons.splice(i,1); bDone++; sfx('pick'); toast(`Sinal de quimiocina ${bDone}/3`); }
+    if (b.position.distanceTo(P.pos) < 4){ world.remove(b); beacons.splice(i,1); bDone++; sfx('pick'); toast(`Sinal de quimiocina ${bDone}/3`); }
   }
 
   // clones: crescem, se dividem, morrem
@@ -796,9 +796,9 @@ function step(dt, t){
   strikes = strikes.filter(s => { if (s.t > 1.9){ scene.remove(s.ring); scene.remove(s.beam); return false; } return true; });
 
   // evolução do tumor
-  mutT -= dt * (has('tp53') ? 1.7 : 1);
+  mutT -= dt * (has('tp53') ? 1.3 : 1);
   if (mutT <= 0){
-    mutT = 32;
+    mutT = 60; // ritmo comprimido: na vida real a evolução de um tumor leva anos
     const m = MUT.find(x => !has(x.id) && x.c());
     if (m){
       acq.add(m.id);
@@ -853,10 +853,12 @@ function loop(now){
   pMesh.position.copy(P.pos);
   pMesh.scale.set(1, 1 + Math.max(-.25, Math.min(.25, P.vel.y*.02)), 1);
   camT.lerp(tmp.set(P.pos.x, P.pos.y+1.6, P.pos.z), 1 - Math.exp(-10*dt));
-  const cd = 11;
+  const cd = pitch < 0 ? 11 + pitch*4 : 11; // olhando para cima, a câmera se aproxima
   cam.position.set(camT.x + Math.sin(yaw)*Math.cos(pitch)*cd, camT.y + Math.sin(pitch)*cd, camT.z + Math.cos(yaw)*Math.cos(pitch)*cd);
-  if (cam.position.y < .6) cam.position.y = .6;
-  cam.lookAt(camT);
+  if (cam.position.y < .6){ // encostou no chão: continua inclinando a vista para cima
+    cam.position.y = .6;
+    cam.lookAt(tmp.set(-Math.sin(yaw)*Math.cos(pitch), -Math.sin(pitch), -Math.cos(yaw)*Math.cos(pitch)).add(cam.position));
+  } else cam.lookAt(camT);
   ren.render(scene, cam);
 }
 build('colon'); spawnOrgan('colon'); nAlive = clones.length; legReset(); renderHUD();
