@@ -4,6 +4,14 @@ Jogo educativo 3D de navegador sobre oncologia e imunologia. Você controla uma 
 
 Cada mutação do tumor e cada tratamento abre um cartão com a biologia e as referências científicas (DOI) por trás.
 
+## Fases
+
+- **Fase 1 · Tutorial:** tumor no cólon. Ensina a rastejar com os tentáculos, a sinapse e os tratamentos, um de cada vez.
+- **Fase 2 · Recidiva:** o câncer volta no cólon e no fígado, já com KRAS, PD-L1 e resistência à quimio, evoluindo mais rápido.
+- **Extra · Placa de cultura:** o tumor retirado na cirurgia foi cultivado numa placa. Seis ondas de células tumorais te cercam e drenam sua viabilidade; elimine todas.
+
+Cada fase abre com uma janela mostrando quem é o câncer (cada cor de célula) e como eliminá-lo.
+
 **Jogar:** https://hquaiato.github.io/Patrulha-Imune/
 
 Funciona no computador (teclado e mouse) e no celular (controles de toque). É um único arquivo, `index.html`, que usa Three.js r128 via cdnjs, então precisa de internet para carregar.
