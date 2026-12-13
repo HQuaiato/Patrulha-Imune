@@ -12,7 +12,8 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#2a0f2e;color:var(--ink);font:15px/1.45 Rubik,system-ui,sans-serif}
 canvas{display:block}
 #hud{position:fixed;inset:0;pointer-events:none}
-.pan{position:absolute;background:var(--panel);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 12px}
+.pan{position:absolute;background:linear-gradient(160deg,rgba(46,18,66,.86),rgba(16,6,28,.86));border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.07)}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 55%,rgba(14,2,22,.6) 100%)}
 #tl{left:12px;top:12px;width:260px}
 #tr{right:12px;top:12px;width:270px}
 .lbl{font-size:13px;opacity:.75}
@@ -22,11 +23,11 @@ canvas{display:block}
 #mis span{font-size:13px;opacity:.85}
 .chip{display:inline-block;padding:1px 8px;border-radius:12px;font-size:13px;margin:2px 2px 0 0;background:rgba(255,61,139,.22);border:1px solid var(--mg)}
 #abil{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
-.ab{position:relative;width:78px;height:58px;background:var(--panel);border:1px solid rgba(255,255,255,.15);border-radius:10px;font-size:12px;text-align:center;padding-top:6px;overflow:hidden}
+.ab{position:relative;width:78px;height:58px;background:linear-gradient(170deg,rgba(46,18,66,.9),rgba(16,6,28,.9));border:1px solid rgba(255,255,255,.15);border-radius:10px;font-size:12px;text-align:center;padding-top:6px;overflow:hidden}
 .ab b{display:block;font-size:17px;color:var(--cy)}
 .ab .cd{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(0,0,0,.65)}
 .ab.off{opacity:.3}
-.ab.on{border-color:var(--cy)}
+.ab.on{border-color:var(--cy);box-shadow:0 0 14px rgba(69,227,255,.45),inset 0 0 12px rgba(69,227,255,.12)}
 #keys{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:13px;opacity:.7}
 #cross{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border:2px solid rgba(255,255,255,.6);border-radius:50%}
 #cross.ok{border-color:var(--cy);box-shadow:0 0 8px var(--cy)}
@@ -38,9 +39,10 @@ canvas{display:block}
 .toast.bad{border-color:var(--mg)}
 @keyframes fade{0%,80%{opacity:1}100%{opacity:0}}
 #flash{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s}
-.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(12,4,20,.72);padding:16px}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,rgba(40,10,50,.55),rgba(8,2,14,.85));padding:16px}
 .ov.show{display:flex}
-.card{width:100%;max-width:640px;max-height:92vh;overflow:auto;background:#22102f;border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:22px 24px}
+.card{width:100%;max-width:640px;max-height:92vh;overflow:auto;background:linear-gradient(165deg,#2c1340,#1a0b27 70%);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:22px 24px;box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 1px rgba(69,227,255,.06),inset 0 1px 0 rgba(255,255,255,.08)}
+#ovStart h2{font-size:44px;background:linear-gradient(90deg,#7ff3ff,#45e3ff 40%,#ff7ab4);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 12px rgba(69,227,255,.3))}
 .card.wide{max-width:900px}
 .card h2{margin:0 0 8px;font-size:32px;line-height:1.05;font-weight:800}
 .card h3{margin:14px 0 4px;font-size:15px;color:var(--cy)}
@@ -50,7 +52,7 @@ canvas{display:block}
 .refs a,.card a{color:var(--cy)}
 .small{font-size:13px;opacity:.75}
 .ctl{padding-left:18px}
-button{font:inherit;background:var(--cy);color:#14061f;border:0;border-radius:8px;padding:10px 20px;font-weight:600;cursor:pointer;min-height:44px;margin-top:12px}
+button{font:inherit;background:linear-gradient(180deg,#7ff0ff,var(--cy));color:#14061f;box-shadow:0 4px 14px rgba(69,227,255,.25);border:0;border-radius:8px;padding:10px 20px;font-weight:600;cursor:pointer;min-height:44px;margin-top:12px}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 button:disabled{opacity:.5}
 details{border-top:1px solid rgba(255,255,255,.12);padding:8px 0}
@@ -114,6 +116,7 @@ body.cult [data-a=map]{display:none}
   <div id="abil"></div>
   <div id="keys">WASD rastejar · mouse câmera · segure clique: tentáculo · Espaço pular · E sinapse · 1–5 tratamentos · M mapa · J diário · Esc pausa</div>
 </div>
+<div id="vig"></div>
 <div id="flash"></div>
 <div id="touch">
   <div id="stick"><i></i></div>
@@ -378,26 +381,91 @@ document.body.prepend(ren.domElement);
 const cv = ren.domElement;
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(65, innerWidth/innerHeight, .1, 300);
-scene.add(new THREE.HemisphereLight(0xffe6f0, 0x3a1030, 1));
-const sun = new THREE.DirectionalLight(0xffffff, .8); sun.position.set(20,40,10); scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xffe6f0, 0x3a1030, .72));
+const sun = new THREE.DirectionalLight(0xfff4f8, .75); sun.position.set(20,40,10); scene.add(sun);
+const back = new THREE.DirectionalLight(0x8fd8ff, .35); back.position.set(-25,12,-30); scene.add(back); // contraluz frio dá volume
 function fit(){ cam.aspect = innerWidth/innerHeight; cam.fov = cam.aspect < 1 ? 85 : 65; cam.updateProjectionMatrix(); ren.setSize(innerWidth, innerHeight); } // em pé: abre o campo de visão
 addEventListener('resize', fit); fit();
 
-function tissueTex(col){
-  const c = document.createElement('canvas'); c.width = c.height = 256;
-  const g = c.getContext('2d'); g.fillStyle = col; g.fillRect(0,0,256,256);
-  for (let i=0;i<80;i++){
-    const x = Math.random()*256, y = Math.random()*256, r = rnd(8,16), nx = rnd(-2,2), ny = rnd(-2,2);
-    for (const dx of [-256,0,256]) for (const dy of [-256,0,256]){ // desenha 9 cópias para o padrão emendar
-      g.fillStyle = 'rgba(255,255,255,.16)'; g.beginPath(); g.arc(x+dx,y+dy,r,0,7); g.fill();
-      g.fillStyle = 'rgba(85,30,125,.5)'; g.beginPath(); g.arc(x+dx+nx,y+dy+ny,r*.35,0,7); g.fill();
+// ---------- visual: texturas procedurais, brilho de borda, céu, partículas ----------
+function canvasTex(w, h, draw){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return new THREE.CanvasTexture(c); }
+const radial = stops => canvasTex(64, 64, g => { const r = g.createRadialGradient(32,32,0,32,32,32); stops.forEach(([o,c]) => r.addColorStop(o,c)); g.fillStyle = r; g.fillRect(0,0,64,64); });
+const glowTex = radial([[0,'rgba(255,255,255,1)'],[.3,'rgba(255,255,255,.45)'],[1,'rgba(255,255,255,0)']]);
+const shadowTex = radial([[0,'rgba(20,0,20,.55)'],[.6,'rgba(20,0,20,.25)'],[1,'rgba(20,0,20,0)']]);
+// borda que brilha (fresnel): o jeito barato de fazer células parecerem translúcidas e vivas
+function rim(mat, col, k, pw){
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.rimCol = {value:new THREE.Color(col)}; sh.uniforms.rimK = {value:k}; sh.uniforms.rimP = {value:pw || 2.2};
+    sh.fragmentShader = 'uniform vec3 rimCol; uniform float rimK; uniform float rimP;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>',
+      '#include <emissivemap_fragment>\n  totalEmissiveRadiance += rimCol * rimK * pow(1.0 - abs(dot(normalize(vViewPosition), normal)), rimP);');
+  };
+  return mat;
+}
+const glow = (col, sc, op) => { const g = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex, color:col, transparent:true, opacity:op, blending:THREE.AdditiveBlending, depthWrite:false, fog:false})); g.scale.setScalar(sc); return g; };
+
+// tecido: diagrama de Voronoi = células poligonais com membrana, núcleo e relevo (mapa de cor + mapa de relevo)
+function tissueTex(col, plate){
+  const S = touch ? 192 : 256, N = plate ? 22 : 44, cell = S/Math.sqrt(N);
+  const px = new Float32Array(N), py = new Float32Array(N), tint = new Float32Array(N);
+  for (let i=0;i<N;i++){ px[i] = Math.random()*S; py[i] = Math.random()*S; tint[i] = rnd(-.07,.07); }
+  const base = new THREE.Color(col), nuc = new THREE.Color(plate ? 0x6a3a8a : 0x5a1f7a), c = new THREE.Color();
+  const mk = () => { const k = document.createElement('canvas'); k.width = k.height = S; return k; };
+  const cc = mk(), bc = mk(), g = cc.getContext('2d'), gb = bc.getContext('2d'), im = g.createImageData(S,S), ib = gb.createImageData(S,S);
+  for (let y=0;y<S;y++) for (let x=0;x<S;x++){
+    let d1 = 1e9, d2 = 1e9, id = 0;
+    for (let i=0;i<N;i++){
+      let dx = Math.abs(x-px[i]), dy = Math.abs(y-py[i]); if (dx > S/2) dx = S-dx; if (dy > S/2) dy = S-dy; // distância com volta: ladrilho sem emenda
+      const d = dx*dx + dy*dy;
+      if (d < d1){ d2 = d1; d1 = d; id = i; } else if (d < d2) d2 = d;
     }
+    const a = Math.sqrt(d1), e = Math.sqrt(d2) - a;
+    const mem = Math.min(1, e/(cell*(plate ? .25 : .1))), dome = Math.min(1, e/(cell*.5));
+    const n = Math.max(0, Math.min(1, (cell*.19 - a)/(cell*.05)));
+    c.copy(base).multiplyScalar(.6 + .28*dome + tint[id]).lerp(nuc, n*.6).multiplyScalar(.45 + .55*mem);
+    const o = (y*S + x)*4;
+    im.data[o] = Math.min(255, c.r*255); im.data[o+1] = Math.min(255, c.g*255); im.data[o+2] = Math.min(255, c.b*255); im.data[o+3] = 255;
+    const h = 255*(.15 + .65*dome*mem + .2*n); ib.data[o] = ib.data[o+1] = ib.data[o+2] = h; ib.data[o+3] = 255;
   }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10,10); return t;
+  g.putImageData(im, 0, 0); gb.putImageData(ib, 0, 0);
+  const t = new THREE.CanvasTexture(cc), b = new THREE.CanvasTexture(bc);
+  for (const k of [t, b]){ k.wrapS = k.wrapT = THREE.RepeatWrapping; k.repeat.set(10,10); }
+  return [t, b];
 }
 
-let world = null, ground = null, anchors = [], fibers = [], vesselPts = [], beacons = [];
-const fiberMat = new THREE.MeshLambertMaterial({color:0xf6dbe8});
+let world = null, ground = null, anchors = [], fibers = [], vesselPts = [], beacons = [], curves = [];
+const fiberTex = canvasTex(32, 8, (g,w,h) => { for (let x=0;x<w;x++){ const v = 200 + 55*Math.sin(x*1.9)*Math.sin(x*.7); g.fillStyle = `rgb(${v},${v*.9|0},${v*.94|0})`; g.fillRect(x,0,1,h); } }); // fibrilas de colágeno
+fiberTex.wrapS = fiberTex.wrapT = THREE.RepeatWrapping; fiberTex.repeat.set(2,6);
+const fiberMat = rim(new THREE.MeshPhongMaterial({color:0xf6dbe8, map:fiberTex, shininess:45, specular:0x664455}), 0xffd6ec, .35);
+const vMat = rim(new THREE.MeshPhongMaterial({color:0xd01c38, emissive:0x3a0008, shininess:80, specular:0x996677, transparent:true, opacity:.42, depthWrite:false, side:THREE.DoubleSide}), 0xff8095, .55);
+const cellMat = rim(new THREE.MeshPhongMaterial({shininess:30, specular:0x3a2230}), 0xffc0dc, .18);
+
+// céu em degradê, partículas em suspensão e hemácias correndo nos vasos
+const skyC = document.createElement('canvas'); skyC.width = 2; skyC.height = 256;
+const sky = new THREE.Mesh(new THREE.SphereGeometry(250, 24, 16), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(skyC), side:THREE.BackSide, fog:false, depthWrite:false}));
+sky.renderOrder = -1; scene.add(sky);
+function paintSky(fog){
+  const g = skyC.getContext('2d'), c = new THREE.Color(fog), gr = g.createLinearGradient(0,0,0,256);
+  gr.addColorStop(0, '#' + c.clone().multiplyScalar(.28).getHexString());
+  gr.addColorStop(.36, '#' + c.clone().multiplyScalar(.65).getHexString());
+  gr.addColorStop(.5, '#' + c.getHexString()); gr.addColorStop(1, '#' + c.getHexString());
+  g.fillStyle = gr; g.fillRect(0,0,2,256); sky.material.map.needsUpdate = true;
+}
+const NP = touch ? 160 : 360, dustPos = new Float32Array(NP*3);
+for (let i=0;i<NP;i++){ const r = Math.sqrt(Math.random())*75, a = rnd(0,7); dustPos[i*3] = Math.cos(a)*r; dustPos[i*3+1] = rnd(.5,26); dustPos[i*3+2] = Math.sin(a)*r; }
+const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({map:glowTex, size:.7, color:0xffc8e0, transparent:true, opacity:.55, depthWrite:false, blending:THREE.AdditiveBlending, fog:false}));
+scene.add(dust);
+const rbcGeo = (() => { // hemácia: disco bicôncavo
+  const pts = [], z = x => .7*Math.sqrt(Math.max(0, 1-x*x))*(.1 + .6*x*x - .35*x**4);
+  for (let i=0;i<=10;i++) pts.push(new THREE.Vector2(.5*i/10, .5*z(i/10)));
+  for (let i=9;i>=0;i--) pts.push(new THREE.Vector2(.5*i/10, -.5*z(i/10)));
+  return new THREE.LatheGeometry(pts, 14);
+})();
+const NRBC = touch ? 36 : 70;
+const rbcs = new THREE.InstancedMesh(rbcGeo, rim(new THREE.MeshPhongMaterial({color:0xc8102a, emissive:0x2a0006, shininess:40, side:THREE.DoubleSide}), 0xff6070, .4), NRBC);
+rbcs.instanceMatrix.setUsage(THREE.DynamicDrawUsage); rbcs.frustumCulled = false; scene.add(rbcs);
+const rbc = [...Array(NRBC)].map((_, i) => ({v:i%2, u:Math.random(), sp:rnd(.022,.034), off:new V3(rnd(-.55,.55), rnd(-.55,.55), rnd(-.55,.55)), r:new THREE.Euler(rnd(0,6), rnd(0,6), 0), s:rnd(.6,1.4)}));
+
 function hypoxic(p){
   if (!vesselPts.length) return false; // placa de cultura: sem vasos, sem gradiente de oxigênio
   let m = 1e9;
@@ -405,38 +473,40 @@ function hypoxic(p){
   return m > 18*18;
 }
 function build(key){
-  if (world){ world.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); }); scene.remove(world); }
-  world = new THREE.Group(); scene.add(world); anchors = []; fibers = []; vesselPts = []; beacons = [];
-  const O = ORG[key];
-  scene.background = new THREE.Color(O.fog); scene.fog = new THREE.Fog(O.fog, 30, 115);
-  ground = new THREE.Mesh(new THREE.CircleGeometry(R+40, 64), new THREE.MeshLambertMaterial({map:tissueTex(O.c)}));
+  if (world){ world.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material){ if (o.material.map && o.material.map !== fiberTex) o.material.map.dispose(); if (o.material.bumpMap) o.material.bumpMap.dispose(); } }); scene.remove(world); }
+  world = new THREE.Group(); scene.add(world); anchors = []; fibers = []; vesselPts = []; beacons = []; curves = [];
+  const O = ORG[key], plate = key === 'placa';
+  scene.background = new THREE.Color(O.fog); scene.fog = new THREE.Fog(O.fog, 30, 115); paintSky(O.fog);
+  dust.material.color.setHex(plate ? 0xfff0f6 : 0xffc8e0);
+  const [tm, bm] = tissueTex(O.c, plate);
+  ground = new THREE.Mesh(new THREE.CircleGeometry(R+40, 64), new THREE.MeshPhongMaterial({map:tm, bumpMap:bm, bumpScale:plate ? .6 : 1.4, shininess:plate ? 70 : 24, specular:plate ? 0x665566 : 0x40202e}));
   ground.rotation.x = -Math.PI/2; world.add(ground); anchors.push(ground);
-  if (key === 'placa'){ // poço de plástico com domos de matriz: superfícies para o tentáculo
-    const wall = new THREE.Mesh(new THREE.CylinderGeometry(R+.2, R+.2, 26, 64, 1, true), new THREE.MeshLambertMaterial({color:0xf6eef6, transparent:true, opacity:.4, side:THREE.BackSide}));
+  rbcs.count = plate ? 0 : NRBC;
+  if (plate){ // poço de plástico com domos de matriz: superfícies para o tentáculo
+    const wall = new THREE.Mesh(new THREE.CylinderGeometry(R+.2, R+.2, 26, 64, 1, true), rim(new THREE.MeshPhongMaterial({color:0xf6eef6, transparent:true, opacity:.3, shininess:90, side:THREE.BackSide, depthWrite:false}), 0xffffff, .25));
     wall.position.y = 13; world.add(wall); anchors.push(wall);
-    const dMat = new THREE.MeshStandardMaterial({color:0xfbf2f8, transparent:true, opacity:.45, roughness:.15});
+    const dMat = rim(new THREE.MeshPhongMaterial({color:0xfbf2f8, transparent:true, opacity:.35, shininess:100, specular:0xffffff, depthWrite:false}), 0xffffff, .7, 3);
     for (let i=0;i<6;i++){
       const r = rnd(3.5,6), a = i/6*Math.PI*2 + rnd(-.3,.3), d = rnd(16, R-14);
-      const m = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 10, 0, Math.PI*2, 0, Math.PI/2), dMat);
+      const m = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 12, 0, Math.PI*2, 0, Math.PI/2), dMat);
       m.position.set(Math.cos(a)*d, 0, Math.sin(a)*d); world.add(m); anchors.push(m);
     }
     return;
   }
-  const vMat = new THREE.MeshStandardMaterial({color:0xc0182e, emissive:0x400008, roughness:.4});
   for (let v=0; v<2; v++){
     const a = v*Math.PI/2 + rnd(-.4,.4), ca = Math.cos(a), sa = Math.sin(a), off = rnd(-18,18), pts = [];
     for (let i=0;i<=6;i++){ const s = -R*1.1 + i*R*2.2/6; pts.push(new V3(ca*s - sa*off, 2 + Math.sin(i/6*Math.PI)*8 + rnd(-1,1), sa*s + ca*off)); }
-    const curve = new THREE.CatmullRomCurve3(pts);
-    const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 60, 1.3, 8), vMat); world.add(m); anchors.push(m);
+    const curve = new THREE.CatmullRomCurve3(pts); curves.push(curve);
+    const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 60, 1.3, 10), vMat); world.add(m); anchors.push(m);
     for (let i=0;i<=40;i++) vesselPts.push(curve.getPoint(i/40));
   }
   for (let i=0;i<22;i++){
-    const h = rnd(9,16), f = new THREE.Mesh(new THREE.CylinderGeometry(.3,.5,h,6), fiberMat);
+    const h = rnd(9,16), f = new THREE.Mesh(new THREE.CylinderGeometry(.3,.5,h,8), fiberMat);
     const r = rnd(8,R-4), a = rnd(0,7);
     f.position.set(Math.cos(a)*r, h/2, Math.sin(a)*r); f.rotation.set(rnd(-.25,.25), 0, rnd(-.25,.25)); f.userData.h = h;
     world.add(f); anchors.push(f); fibers.push(f);
   }
-  const N = touch ? 140 : 220, cells = new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,6), new THREE.MeshLambertMaterial(), N);
+  const N = touch ? 140 : 220, cells = new THREE.InstancedMesh(new THREE.SphereGeometry(1,12,8), cellMat, N);
   const d = new THREE.Object3D(), col = new THREE.Color(), base = new THREE.Color(O.c), oxy = new THREE.Color(0xff8095), hyp = new THREE.Color(0x5b4a9a);
   for (let i=0;i<N;i++){
     const r = Math.sqrt(Math.random())*(R-2), a = rnd(0,7), s = rnd(.9,1.6);
@@ -450,8 +520,14 @@ function build(key){
 // ---------- jogador: célula T com tentáculos ----------
 const P = {pos:new V3(0,1.1,0), vel:new V3(), r:1.1, exh:0, atk:0};
 const blobGeo = new THREE.SphereGeometry(1.1, 32, 24), blobBase = blobGeo.attributes.position.array.slice();
-const pMat = new THREE.MeshStandardMaterial({color:0xdaf6ff, emissive:0x1f8fb0, emissiveIntensity:.45, roughness:.3});
+const pMat = rim(new THREE.MeshStandardMaterial({color:0xbfeeff, emissive:0x1f8fb0, emissiveIntensity:.35, roughness:.25}), 0x5fe8ff, .7, 2.4);
 const pMesh = new THREE.Mesh(blobGeo, pMat); scene.add(pMesh);
+const pGlow = glow(0x45e3ff, 7, .2); scene.add(pGlow);
+// sombras de mancha (bem mais baratas que sombras reais): uma para você, uma instanciada para clones e aliados
+const shGeo = new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
+const pShadow = new THREE.Mesh(shGeo, new THREE.MeshBasicMaterial({map:shadowTex, transparent:true, depthWrite:false})); scene.add(pShadow);
+const NSH = 96, shadows = new THREE.InstancedMesh(shGeo, new THREE.MeshBasicMaterial({map:shadowTex, transparent:true, depthWrite:false}), NSH);
+shadows.instanceMatrix.setUsage(THREE.DynamicDrawUsage); shadows.frustumCulled = false; scene.add(shadows);
 function blob(t){
   const a = blobGeo.attributes.position.array;
   for (let i=0;i<a.length;i+=3){
@@ -462,7 +538,7 @@ function blob(t){
   blobGeo.attributes.position.needsUpdate = true; blobGeo.computeVertexNormals();
 }
 const NB = 120;
-const beads = new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6), new THREE.MeshStandardMaterial({color:0xbfeeff, emissive:0x1a7090, emissiveIntensity:.5, roughness:.35}), NB);
+const beads = new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6), rim(new THREE.MeshStandardMaterial({color:0xbfeeff, emissive:0x1a7090, emissiveIntensity:.5, roughness:.3}), 0x7fefff, .8), NB);
 beads.instanceMatrix.setUsage(THREE.DynamicDrawUsage); beads.frustumCulled = false; scene.add(beads);
 let bi = 0; const dm = new THREE.Object3D(), tmp = new V3(), tmp2 = new V3(), ctl = new V3();
 function chain(a, b, lift, n, r0, r1, t){
@@ -487,12 +563,23 @@ function updLegs(dt, t, grounded){
 }
 
 // ---------- clones tumorais ----------
-const cloneGeo = (() => {
-  const g = new THREE.IcosahedronGeometry(.9, 1), a = g.attributes.position.array;
-  for (let i=0;i<a.length;i+=3){ const k = 1 + .18*Math.sin(a[i]*7.1+a[i+1]*3.3)*Math.cos(a[i+2]*5.7); a[i]*=k; a[i+1]*=k; a[i+2]*=k; }
-  g.computeVertexNormals(); return g;
-})();
-const sm = (c,e,o) => new THREE.MeshStandardMaterial(Object.assign({color:c, emissive:e, roughness:.5, flatShading:true}, o||{}));
+// IcosahedronGeometry não é indexada: soma as normais por posição para o relevo ficar liso, sem facetas
+function smoothNormals(g){
+  const p = g.attributes.position.array, n = new Float32Array(p.length), acc = new Map(), A = new V3(), B = new V3(), C = new V3();
+  const key = i => p[i].toFixed(3) + ',' + p[i+1].toFixed(3) + ',' + p[i+2].toFixed(3);
+  for (let i=0;i<p.length;i+=9){
+    A.fromArray(p,i); B.fromArray(p,i+3); C.fromArray(p,i+6); B.sub(A); C.sub(A); B.cross(C);
+    for (let k=0;k<9;k+=3){ const kk = key(i+k); if (!acc.has(kk)) acc.set(kk, new V3()); acc.get(kk).add(B); }
+  }
+  for (let i=0;i<p.length;i+=3){ const v = acc.get(key(i)).normalize(); n[i] = v.x; n[i+1] = v.y; n[i+2] = v.z; }
+  g.setAttribute('normal', new THREE.BufferAttribute(n, 3));
+}
+function lumpy(r, det, f){ const g = new THREE.IcosahedronGeometry(r, det), a = g.attributes.position.array;
+  for (let i=0;i<a.length;i+=3){ const k = f(a[i], a[i+1], a[i+2]); a[i]*=k; a[i+1]*=k; a[i+2]*=k; }
+  smoothNormals(g); return g; }
+const cloneGeo = lumpy(.9, 2, (x,y,z) => 1 + .15*Math.sin(x*7.1+y*3.3)*Math.cos(z*5.7) + .05*Math.sin(x*13)*Math.sin(z*11+y*4));
+const coreGeo = lumpy(.9, 3, (x,y,z) => 1 + .14*Math.sin(x*5+y*2)*Math.cos(z*4) + .08*Math.sin(x*11+z*7)*Math.cos(y*9) + .04*Math.sin(x*23+y*19));
+const sm = (c,e,o) => rim(new THREE.MeshStandardMaterial(Object.assign({color:c, emissive:e, roughness:.4}, o||{})), new THREE.Color(c).lerp(new THREE.Color(0xffffff), .5), .75);
 const CM = {base:sm(0x5a1d7a,0x2a0838), pdl1:sm(0xff7a1a,0x5a2000), mdr:sm(0x2fbf71,0x0a3a20), hif:sm(0x22306e,0x0a1030), ag:sm(0xd4d4de,0x303040),
   mhc:sm(0x9a6ab8,0x200830,{transparent:true, opacity:.3, depthWrite:false})};
 const matFor = tr => tr.mhc ? CM.mhc : tr.pdl1 ? CM.pdl1 : tr.ag ? CM.ag : tr.mdr ? CM.mdr : tr.hif ? CM.hif : CM.base;
@@ -508,7 +595,23 @@ function divide(c){
   for (const m of MUT) if (m.clone && has(m.id) && !tr[m.id] && Math.random() < .06) tr[m.id] = 1;
   addClone(clampIn(tmp2.set(c.p.x+Math.cos(a)*d, 0, c.p.z+Math.sin(a)*d), R-3), tr);
 }
-function kill(c){ if (c.dead) return; c.dead = .001; kills++; }
+function kill(c){ if (c.dead) return; c.dead = .001; kills++; burst(c.p, c.m.material.color, 7); }
+// fragmentos ao morrer: lembram os corpos apoptóticos
+const NF = 120, frag = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.2, 1), new THREE.MeshLambertMaterial(), NF), frags = [];
+frag.instanceMatrix.setUsage(THREE.DynamicDrawUsage); frag.frustumCulled = false; scene.add(frag);
+for (let i=0;i<NF;i++){ frags.push({p:new V3(), v:new V3(), life:0}); frag.setColorAt(i, new THREE.Color(0xffffff)); }
+let fi = 0;
+function burst(p, col, n, sp){
+  for (let k=0;k<n;k++){ const f = frags[fi]; f.p.copy(p); f.v.set(rnd(-1,1), rnd(.6,1.4), rnd(-1,1)).multiplyScalar(sp || 5); f.life = rnd(.6,1.1); frag.setColorAt(fi, col); fi = (fi+1) % NF; }
+  frag.instanceColor.needsUpdate = true;
+}
+function updFrags(dt){
+  for (let i=0;i<NF;i++){ const f = frags[i];
+    if (f.life > 0){ f.life -= dt; f.v.y -= 14*dt; f.p.addScaledVector(f.v, dt); if (f.p.y < .2){ f.p.y = .2; f.v.multiplyScalar(.4); } }
+    dm.position.copy(f.p); dm.rotation.set(0,0,0); dm.scale.setScalar(f.life > 0 ? Math.min(1, f.life*2) : 0); dm.updateMatrix(); frag.setMatrixAt(i, dm.matrix);
+  }
+  frag.instanceMatrix.needsUpdate = true;
+}
 function spawnOrgan(k){
   const n = Math.round(ORG[k].b), centers = [];
   for (let i=0, nc = 1+Math.floor(Math.random()*3); i<nc; i++){ const a = rnd(0,7), r = rnd(15,40); centers.push([Math.cos(a)*r, Math.sin(a)*r]); }
@@ -532,17 +635,17 @@ let core = null;
 const coreMat = sm(0x4a1466, 0x2a0838);
 function makeCore(x, z){
   core = null; if (!(ORG[cur].core > 0)) return;
-  const m = new THREE.Mesh(cloneGeo, coreMat); m.position.set(x, 2.2, z); scene.add(m);
+  const m = new THREE.Mesh(coreGeo, coreMat); m.position.set(x, 2.2, z); m.add(glow(0x9b3dff, 3.6, .22)); scene.add(m);
   core = {m, p:m.position, bud:3, isCore:true};
 }
 function hitCore(d){ ORG[cur].core = Math.max(0, ORG[cur].core - d); }
 
 // ---------- aliados (NK, CAR-T) e radioterapia ----------
 const allyGeo = new THREE.SphereGeometry(.6, 12, 10);
-const AM = {nk:sm(0xd6ff5a,0x405a00,{flatShading:false}), cart:sm(0xffd166,0x6a4a00,{flatShading:false})};
+const AM = {nk:sm(0xd6ff5a,0x405a00), cart:sm(0xffd166,0x6a4a00)};
 let allies = [], strikes = [];
 function spawnAlly(kind, life){
-  const m = new THREE.Mesh(allyGeo, AM[kind]); m.position.set(P.pos.x+rnd(-3,3), .7, P.pos.z+rnd(-3,3)); scene.add(m);
+  const m = new THREE.Mesh(allyGeo, AM[kind]); m.position.set(P.pos.x+rnd(-3,3), .7, P.pos.z+rnd(-3,3)); m.add(glow(kind === 'nk' ? 0xd6ff5a : 0xffd166, 4, .45)); scene.add(m);
   allies.push({kind, m, p:m.position, life, tg:null, ct:0});
 }
 const allyCan = (a,c) => a.kind === 'nk' ? c.tr.mhc : !c.tr.ag; // NK: “missing self”; CAR-T: precisa do antígeno
@@ -614,7 +717,7 @@ function spawnBeacons(){
   fibers.slice().sort(() => Math.random()-.5).slice(0,3).forEach(f => {
     f.updateMatrixWorld();
     const b = new THREE.Mesh(new THREE.OctahedronGeometry(.9), mat);
-    b.position.copy(f.localToWorld(new V3(0, f.userData.h*.38, 0))); world.add(b); beacons.push(b);
+    b.position.copy(f.localToWorld(new V3(0, f.userData.h*.38, 0))); b.add(glow(0x45e3ff, 6, .7)); world.add(b); beacons.push(b);
   });
 }
 
@@ -634,7 +737,7 @@ function spawnWave(i){
 // ---------- UI ----------
 function show(id){ $(id).classList.add('show'); }
 function hide(id){ $(id).classList.remove('show'); }
-function toast(msg, kind){ const d = document.createElement('div'); d.className = 'toast ' + (kind||''); d.textContent = msg; $('toasts').append(d); setTimeout(() => d.remove(), 4600); }
+function toast(msg, kind){ if ([...$('toasts').children].some(d => d.textContent === msg)) return; const d = document.createElement('div'); d.className = 'toast ' + (kind||''); d.textContent = msg; $('toasts').append(d); setTimeout(() => d.remove(), 4600); }
 let flashTo = 0;
 function flash(col){ const f = $('flash'); f.style.background = col; f.style.opacity = 1; clearTimeout(flashTo); flashTo = setTimeout(() => f.style.opacity = 0, 350); }
 function lock(){ if (touch) return; try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch(e){} }
@@ -843,7 +946,7 @@ function step(dt, t){
   for (const l of legs){ tmp.subVectors(l.f, P.pos).normalize().multiplyScalar(.8).add(P.pos); chain(tmp, l.f, 1, 10, .32, .1, t); }
   if (G){ tmp.lerpVectors(P.pos, G.p, G.e); chain(P.pos, tmp, .3 + (1-G.e), 24, .3, .14, t); }
   if (syn){ syn.t -= dt; if (syn.t <= 0) syn = null; else chain(P.pos, syn.c.p, .8, 14, .26, .12, t); }
-  endBeads();
+  endBeads(); updFrags(dt);
 
   // sinais da missão 1
   for (let i = beacons.length-1; i >= 0; i--){
@@ -894,7 +997,7 @@ function step(dt, t){
         addClone(clampIn(tmp2.set(core.p.x+Math.cos(a)*5, 0, core.p.z+Math.sin(a)*5), R-3), tr); nAlive++;
       }
     }
-    if (O.core <= 0){ scene.remove(core.m); core = null; toast(`Massa tumoral destruída: ${O.n}`); sfx('zap'); }
+    if (O.core <= 0){ burst(core.p, coreMat.color, 30, 10); scene.remove(core.m); core = null; toast(`Massa tumoral destruída: ${O.n}`); sfx('zap'); }
   }
 
   // aliados
@@ -972,13 +1075,42 @@ function step(dt, t){
   hudT -= dt; if (hudT <= 0){ hudT = .15; renderHUD(); }
 }
 
+// ambiente: roda até no menu, para o fundo ficar vivo
+function ambient(dt, t){
+  dust.rotation.y = t*.012; dust.position.y = Math.sin(t*.3)*.6;
+  if (curves.length) for (let i=0;i<rbcs.count;i++){ const r = rbc[i];
+    r.u = (r.u + r.sp*dt) % 1; curves[r.v].getPointAt(r.u, dm.position).add(r.off);
+    r.r.x += dt*r.s; r.r.y += dt*r.s*.7; dm.rotation.copy(r.r); dm.scale.setScalar(1); dm.updateMatrix(); rbcs.setMatrixAt(i, dm.matrix);
+  }
+  rbcs.instanceMatrix.needsUpdate = true;
+  pGlow.position.copy(P.pos); pGlow.material.color.setHex(P.exh > 0 ? 0x777777 : buff.pd1 > 0 ? 0x5dffa0 : 0x45e3ff);
+  const hg = Math.max(0, P.pos.y - P.r); pShadow.position.set(P.pos.x, .07, P.pos.z); pShadow.scale.setScalar(3.4/(1 + hg*.1)); pShadow.material.opacity = Math.max(.2, 1 - hg*.05);
+  let n = 0; dm.rotation.set(0,0,0);
+  const put = (p, s) => { if (n >= NSH) return; dm.position.set(p.x, .06, p.z); dm.scale.setScalar(s); dm.updateMatrix(); shadows.setMatrixAt(n++, dm.matrix); };
+  for (const c of clones) if (!c.dead) put(c.p, 2.6*c.g);
+  for (const a of allies) put(a.p, 1.8);
+  if (core) put(core.p, core.m.scale.x*2.4);
+  shadows.count = n; shadows.instanceMatrix.needsUpdate = true;
+  sky.position.copy(cam.position);
+}
+// resolução adaptativa: se o computador não segura ~26 quadros por segundo, desenha com menos pixels
+let perfT = 0, perfN = 0;
+function adapt(raw){
+  if (state !== 'play' || document.visibilityState !== 'visible' || !(raw > 0 && raw < .25)) return;
+  perfT += raw; perfN++;
+  if (perfT < 3) return;
+  if (perfN/perfT < 26 && ren.getPixelRatio() > .6) ren.setPixelRatio(Math.max(.6, ren.getPixelRatio() - .15));
+  perfT = perfN = 0;
+}
 let last = performance.now();
 function loop(now){
   requestAnimationFrame(loop);
-  const dt = Math.max(0, Math.min(.05, (now-last)/1000)); last = now; const t = now/1000;
+  const raw = (now-last)/1000, dt = Math.max(0, Math.min(.05, raw)); last = now; const t = now/1000;
+  adapt(raw);
   if (state === 'play'){ T += dt; step(dt, t); }
   blob(t);
   pMesh.position.copy(P.pos);
+  ambient(dt, t);
   pMesh.scale.set(1, 1 + Math.max(-.25, Math.min(.25, P.vel.y*.02)), 1);
   camT.lerp(tmp.set(P.pos.x, P.pos.y+1.6, P.pos.z), 1 - Math.exp(-10*dt));
   const cd = pitch < 0 ? 11 + pitch*4 : 11; // olhando para cima, a câmera se aproxima
