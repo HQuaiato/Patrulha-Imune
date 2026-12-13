@@ -1,1 +1,19 @@
-# Patrulha-Imune
+# Patrulha Imune
+
+Jogo educativo 3D de navegador sobre oncologia e imunologia. Você controla uma célula T citotóxica com tentáculos e defende o corpo de um paciente contra um câncer colorretal que evolui sozinho, usando quimioterapia, radioterapia, anti-PD-1, células NK e CAR-T.
+
+Cada mutação do tumor e cada tratamento abre um cartão com a biologia e as referências científicas (DOI) por trás.
+
+**Jogar:** https://hquaiato.github.io/Patrulha-Imune/
+
+Funciona no computador (teclado e mouse) e no celular (controles de toque). É um único arquivo, `index.html`, que usa Three.js r128 via cdnjs, então precisa de internet para carregar.
+
+## Rodar localmente
+
+Abra `index.html` no Chrome, Edge ou Firefox, ou sirva a pasta:
+
+```
+python -m http.server 8765
+```
+
+e acesse http://localhost:8765.
