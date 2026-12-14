@@ -2,7 +2,7 @@
 import json, struct, base64, sys
 import numpy as np
 
-KEYS = ['c0','c1','c2','c3','e0','e1','senE','senF','core','nk','cart','col','hep','adi']
+KEYS = ['c0','c1','c2','c3','senE','senF','core','nk','cart','col','hep','adi']
 NORM = {'col', 'hep', 'adi'}  # células saudáveis: caixa normalizada em [-1,1] (o jogo escala por instância)
 
 def read_glb(path):
