@@ -19,11 +19,17 @@ Cada fase abre com uma janela mostrando quem é o câncer (cada cor de célula) 
 
 Os clones rastejam pelo tecido, e os que passam pela transição epitélio-mesênquima (EMT) ficam alongados e correm até os vasos para entrar na circulação. Quanto mais formas de escape um clone acumula, mais deformado ele fica. Há senescência, induzida pelo KRAS enquanto o p53 funciona ou pela quimio e radio, com secreção que acelera os vizinhos. As senescentes nascem no estado E (com extensões) e passam para o estado F (achatadas, crescendo), como descrito em glioblastoma por da Rosa e colegas (2026); a partir da fase 4 há um senolítico que elimina sobretudo as E. Cada dose de quimio ou radio aumenta a fração de sobreviventes que entram em senescência. A partir da fase 4, parte das senescentes é multinucleada: igual por fora (formas E e F, mesma cor, SASP), mas com vários núcleos, e além de acelerar os vizinhos solta filhas por brotamento.
 
+Em todas as fases surgem nas fibras sinais azuis de quimiocina (CXCL9 e CXCL10, que guiam células T pelo receptor CXCR3). Cada sinal dá 12 s de quimiotaxia: você rasteja mais rápido e um feixe azul marca o clone vivo mais próximo.
+
 Cada órgão tem as suas células: criptas e células caliciformes no cólon, hepatócitos poligonais (muitos binucleados) entre sinusoides no fígado, alvéolos no pulmão, mesotélio achatado e adipócitos no peritônio. A placa de cultura tem fundo de plástico, sem tecido. Cada tecido abre um cartão na primeira visita. As células mortas por quimio e radio morrem por apoptose: encolhem, formam bolhas na membrana e se partem em corpos apoptóticos. Também há autofagia, que protege os clones da quimio e da radio.
 
 **Jogar:** https://hquaiato.github.io/Patrulha-Imune/
 
 Funciona no computador (teclado e mouse) e no celular (controles de toque). É um único arquivo, `index.html`, que usa Three.js r128 via cdnjs, então precisa de internet para carregar.
+
+## Modelos 3D
+
+As células (clones tumorais, migratórios, senescentes, massa tumoral, NK, CAR-T e as células saudáveis dos órgãos) foram esculpidas no [Sculta](https://github.com/wrong-nebula/sculta) v0.4.7, um motor de modelagem 3D por scripts. Os scripts estão em `tools/sculta`: `gen.py` gera cada modelo e exporta GLB (defina a variável `SCULTA` com o caminho do executável) e `pack.py` converte os GLB num bloco compacto (posições Int16 e índices Uint16 em base64) que fica dentro do `index.html`. A célula T do jogador continua procedural, porque se deforma a cada quadro.
 
 ## Rodar localmente
 
