@@ -8,7 +8,7 @@ Cada mutação do tumor e cada tratamento abre um cartão com a biologia e as re
 
 Cada fase começa com o que a anterior ensinou e acrescenta conceitos novos:
 
-- **Fase 1 · Tutorial:** tumor no cólon. Rastejar com os tentáculos, sinapse, quimio e radio; KRAS, perda de p53 e senescência induzida por oncogene.
+- **Fase 1 · Tutorial:** tumor no cólon. Rastejar, se pendurar e atacar com os tentáculos, quimio e radio; KRAS, perda de p53 e senescência induzida por oncogene.
 - **Fase 2 · Escape imune:** imunoedição. Surgem clones PD-L1+ e sem MHC-I, que liberam o anti-PD-1 e as células NK.
 - **Fase 3 · Invasão:** transição epitélio-mesênquima. Clones migratórios correm para os vasos e semeiam outros órgãos; angiogênese.
 - **Fase 4 · Resistência:** quimio e radio selecionam sobreviventes (resistência a drogas, hipóxia, autofagia, senescência induzida por terapia, com estados E e F). Chegam a CAR-T, e com ela a perda do antígeno-alvo, e o senolítico.
@@ -25,11 +25,35 @@ Cada órgão tem as suas células: criptas e células caliciformes no cólon, he
 
 **Jogar:** https://hquaiato.github.io/Patrulha-Imune/
 
-Funciona no computador (teclado e mouse) e no celular (controles de toque). É um único arquivo, `index.html`, que usa Three.js r128 via cdnjs, então precisa de internet para carregar.
+Funciona no computador (teclado e mouse) e no celular (controles de toque). Usa Three.js r159 via cdnjs, então precisa de internet para carregar.
+
+A qualidade gráfica (alta, média ou baixa) é escolhida no menu. Em "Automática", o computador começa na alta e o celular na baixa; se o aparelho não acompanhar, o jogo desce um nível na fase seguinte.
+
+## Arquivos
+
+- `index.html`: regras, telas e textos do jogo.
+- `visual.js`: motor gráfico (materiais das células, luz, sombras, névoa, foco e níveis de qualidade).
+- `assets/`: modelos, chãos, panoramas, retratos e capa, gerados pelos scripts abaixo. Não edite à mão. As versões `-leve` atendem celulares e objetos distantes.
+- `tools/blender/`: scripts que geram tudo em `assets/`.
 
 ## Modelos 3D
 
-As células (clones tumorais, migratórios, senescentes, massa tumoral, NK, CAR-T e as células saudáveis dos órgãos) foram esculpidas no [Sculta](https://github.com/wrong-nebula/sculta) v0.4.7, um motor de modelagem 3D por scripts. Os scripts estão em `tools/sculta`: `gen.py` gera cada modelo e exporta GLB (defina a variável `SCULTA` com o caminho do executável) e `pack.py` converte os GLB num bloco compacto (posições Int16 e índices Uint16 em base64) que fica dentro do `index.html`. A célula T do jogador continua procedural, porque se deforma a cada quadro.
+Células, tecidos, fibras, chão, panoramas, retratos e capa são modelados no [Blender](https://www.blender.org/) 5.2 por scripts em Python. Cada forma é um campo de distância em numpy que vira malha pelo OpenVDB; o Cycles assa em cada vértice a oclusão e a espessura, usada na luz que atravessa a célula. Só os tentáculos do jogador são calculados pelo próprio jogo, porque mudam a cada quadro.
+
+Para gerar de novo, com `PASTA` sendo uma pasta de trabalho qualquer:
+
+```
+cd tools/blender
+blender -b --factory-startup --python celulas.py -- PASTA
+blender -b --factory-startup --python tecidos.py -- PASTA
+blender -b --factory-startup --python chao.py -- PASTA colon        # e figado, pulmao, peritonio
+blender -b --factory-startup --python fundos.py -- PASTA colon      # e figado, pulmao, peritonio, placa
+blender -b --factory-startup --python retratos.py -- PASTA          # depois com "corpo" e com "capa"
+python detalhe.py ../../assets
+python empacota.py PASTA ../../assets
+```
+
+Os dois últimos usam o Python do sistema com numpy, Pillow e scipy.
 
 ## Rodar localmente
 
