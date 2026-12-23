@@ -96,6 +96,14 @@ body.menu #hud,body.menu #touch,body.menu #rot{visibility:hidden}
 .lg{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px 14px;align-items:center;margin:10px 0}
 .lg .ret{width:56px}
 .endb{display:flex;gap:10px;flex-wrap:wrap}
+.aj{display:grid;grid-template-columns:fit-content(36%) minmax(0,1fr) 3.2em;gap:2px 16px;align-items:center}
+.aj input{width:100%;height:40px;margin:0;accent-color:var(--cy);cursor:pointer}
+.aj output{text-align:right;font-variant-numeric:tabular-nums}
+.irf{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:8px 0 16px}
+.card .irf button{margin:0;padding:8px 12px;font-size:14px;text-align:left}
+#ovPause,#ovPause .card{transition:background .25s}
+#ovPause.ve{background:rgba(27,10,22,0)}
+#ovPause.ve .card{background:rgba(38,15,31,.45);box-shadow:none}
 .mapw{display:grid;grid-template-columns:minmax(0,350px) minmax(0,1fr);gap:20px;align-items:center;margin-top:8px}
 .mapw svg{width:100%;max-height:min(66vh,560px)}
 .org{cursor:pointer}
@@ -227,7 +235,16 @@ body.touch .ab .cd{font-size:18px;bottom:16px}
 </div></div>
 
 <div id="ovCodex" class="ov"><div class="card wide"><h2>Diário de plantão</h2><div id="codex" style="margin-top:14px"></div><button id="codexX">Fechar<span class="kb"> (J)</span></button></div></div>
-<div id="ovPause" class="ov"><div class="card"><h2>Pausado</h2><h3>Controles</h3><ul class="ctl" id="ctl2"></ul><div class="endb"><button id="resume">Continuar</button><button id="sair" class="alt">Sair para o menu</button></div></div></div>
+<div id="ovPause" class="ov"><div class="card"><h2>Pausado</h2>
+  <div class="endb"><button id="resume">Continuar</button><button id="refaz" class="alt">Recomeçar a fase</button><button id="sair" class="alt">Menu inicial</button></div>
+  <h3>Ajustes</h3><div class="aj">
+    <label for="ajVol">Volume</label><input type="range" id="ajVol" min="0" max="100" step="5"><output></output>
+    <label for="ajBri">Brilho</label><input type="range" id="ajBri" min="50" max="150" step="5"><output></output>
+    <label for="ajSen">Velocidade da câmera</label><input type="range" id="ajSen" min="30" max="200" step="10"><output></output>
+  </div>
+  <h3>Ir para outra fase</h3><div class="irf" id="irf"></div>
+  <details><summary>Controles</summary><ul class="ctl small" id="ctl2"></ul></details>
+</div></div>
 <div id="ovEnd" class="ov"><div class="card"><div id="endBody"></div><div class="endb"><button id="next">Próxima fase</button><button id="again" class="alt">Jogar de novo</button><button id="menu" class="alt">Escolher fase</button></div></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.159.0/three.min.js" integrity="sha512-OviGQIoFPxWNbGybQNprasilCxjtXNGCjnaZQvDeCT0lSPwJXd5TC3usI/jsWepKW9lZLZ1ob1q/Vy4MnlTt7g==" crossorigin="anonymous"></script>
@@ -990,6 +1007,20 @@ $('codexX').onclick = resume;
 const NEXT = {f1:'f2', f2:'f3', f3:'f4', f4:'f5', f5:'cult'}[F];
 $('again').onclick = () => goPhase(F, 1);
 $('menu').onclick = $('sair').onclick = () => goPhase(F, 0);
+$('refaz').onclick = () => goPhase(F, 1);
+$('irf').innerHTML = [...document.querySelectorAll('.fases button')].filter(b => b.dataset.f !== F).map(b => `<button class="alt" data-f="${b.dataset.f}">${b.querySelector('b').textContent}</button>`).join('');
+$('irf').onclick = e => { const b = e.target.closest('button'); if (b) goPhase(b.dataset.f, 1); };
+// ajustes da pausa, guardados no aparelho. Volume 70% e brilho 100% são o padrão
+const AJ = {};
+function ajuste(id, padrao, aplica){
+  const el = $(id), g = parseFloat(VIS.guarda('pi-' + id)), poe = () => { AJ[id] = +el.value; el.nextElementSibling.textContent = el.value + '%'; aplica && aplica(AJ[id]/100); };
+  el.value = isFinite(g) ? g : padrao; poe();
+  el.oninput = () => { poe(); VIS.guarda('pi-' + id, el.value); };
+}
+ajuste('ajVol', 70); ajuste('ajBri', 100, VIS.brilho); ajuste('ajSen', 100);
+let veT = 0;
+$('ajBri').addEventListener('input', () => { $('ovPause').classList.add('ve'); clearTimeout(veT); veT = setTimeout(() => $('ovPause').classList.remove('ve'), 1200); }); // mexendo no brilho, a janela fica transparente para ver o jogo
+$('ajVol').onchange = () => { begin(); sfx('pick'); }; // amostra do volume escolhido
 $('ctl2').innerHTML = $('ctl').innerHTML;
 $('next').onclick = () => goPhase(NEXT, 1);
 function openMap(){
@@ -1061,11 +1092,11 @@ function end(win){
 // ---------- som procedural ----------
 let ac = null;
 function sfx(k){
-  if (!ac) return;
+  const vol = (AJ.ajVol/70)**2; if (!ac || !vol) return;
   const f = {hit:[520,880,.15,'triangle'], bad:[220,90,.3,'sawtooth'], mut:[300,620,.45,'square'], zap:[900,120,.5,'sawtooth'], chemo:[150,320,.8,'sine'], pick:[700,1300,.14,'sine']}[k];
   const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime;
   o.type = f[3]; o.frequency.setValueAtTime(f[0], t0); o.frequency.exponentialRampToValueAtTime(f[1], t0+f[2]);
-  g.gain.setValueAtTime(.1, t0); g.gain.exponentialRampToValueAtTime(.001, t0+f[2]);
+  g.gain.setValueAtTime(.1*vol, t0); g.gain.exponentialRampToValueAtTime(.001*vol, t0+f[2]);
   o.connect(g); g.connect(ac.destination); o.start(); o.stop(t0+f[2]);
 }
 
@@ -1121,7 +1152,7 @@ let look = null;
 cv.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; e.preventDefault(); if (!look) look = {id:e.pointerId, x:e.clientX, y:e.clientY}; });
 cv.addEventListener('pointermove', e => {
   if (!look || e.pointerId !== look.id || state !== 'play') return;
-  yaw -= (e.clientX - look.x)*.006; pitch = Math.min(1.2, Math.max(-1.1, pitch + (e.clientY - look.y)*.006));
+  const k = .006*AJ.ajSen/100; yaw -= (e.clientX - look.x)*k; pitch = Math.min(1.2, Math.max(-1.1, pitch + (e.clientY - look.y)*k));
   look.x = e.clientX; look.y = e.clientY;
 });
 const endLook = e => { if (look && e.pointerId === look.id) look = null; };
@@ -1139,7 +1170,7 @@ document.querySelectorAll('#touch button').forEach(b => {
 addEventListener('mouseup', e => { if (e.button === 2) rightDown = false; if (e.button === 0){ mouseDown = false; solta(); } });
 addEventListener('mousemove', e => {
   if (state !== 'play' || !(document.pointerLockElement === cv || rightDown)) return;
-  yaw -= e.movementX*.0025; pitch = Math.min(1.2, Math.max(-1.1, pitch + e.movementY*.0025));
+  const k = .0025*AJ.ajSen/100; yaw -= e.movementX*k; pitch = Math.min(1.2, Math.max(-1.1, pitch + e.movementY*k));
 });
 let begun = false;
 function begin(){ // precisa de um toque/clique: áudio e tela cheia

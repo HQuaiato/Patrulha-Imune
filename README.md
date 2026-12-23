@@ -27,6 +27,8 @@ Cada órgão tem as suas células: criptas e células caliciformes no cólon, he
 
 Funciona no computador (teclado e mouse) e no celular (controles de toque). Usa Three.js r159 via cdnjs, então precisa de internet para carregar.
 
+Na pausa (Esc, ou o botão Pausa no celular) dá para ajustar volume, brilho e velocidade da câmera, recomeçar a fase ou ir para outra.
+
 A qualidade gráfica (alta, média ou baixa) é escolhida no menu. Em "Automática", o computador começa na alta e o celular na baixa; se o aparelho não acompanhar, o jogo desce um nível na fase seguinte.
 
 ## Arquivos

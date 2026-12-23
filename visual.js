@@ -416,6 +416,6 @@ function mede(dt){
 }
 let on = null; function onda(p, c){ U.uOnda.value.set(p.x, p.y, p.z, .5); U.uOndaC.value.set(c).multiplyScalar(.9); on = 1; }
 function tempo(dt, t){ U.uT.value = t % 1000; if (on){ const w = U.uOnda.value; w.w += dt*46; if (w.w > 72){ w.w = 0; on = null; } } }
-return {T, Q, nivel, pedido, escolhe, ren, cena, cam, touch, U, GEO, RAIO, CLIMA, sol, luzP, poeira, modelos, orgao, cel, tecido, simples, colageno, vaso, gel, tubo, feixe, anel, borda, LEV, chao, compila, plastico, ambiente, basico, tamanho, desenha, mede, tempo, onda, cor,
+return {T, Q, nivel, pedido, escolhe, guarda, brilho:k => { CM.uniforms.uExp.value = 1.1*k; }, ren, cena, cam, touch, U, GEO, RAIO, CLIMA, sol, luzP, poeira, modelos, orgao, cel, tecido, simples, colageno, vaso, gel, tubo, feixe, anel, borda, LEV, chao, compila, plastico, ambiente, basico, tamanho, desenha, mede, tempo, onda, cor,
   estado:() => ({nivel, w:A && A.width, h:A && A.height, esc:+esc.toFixed(2), base})};
 })();
