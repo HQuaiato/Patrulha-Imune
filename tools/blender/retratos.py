@@ -11,7 +11,7 @@ mix = lambda a, b, w: a + (b - a)*np.clip(w, 0, 1)[..., None]
 bl = lambda P: np.stack([P[..., 0], -P[..., 2], P[..., 1]], -1)  # jogo (y para cima) -> Blender (z para cima)
 # mesmas cores do jogo (PAL em index.html)
 PAL = dict(base=(0x6d2f96, 0xb45fe0, 0x1d0a36), pdl1=(0xf5721c, 0xffa040, 0x5a1c30), mdr=(0x2eb56b, 0x7af0a0, 0x0c3a3c), hif=(0x2b3c8c, 0x5a78e0, 0x0c1030), ag=(0xcfcfda, 0xffffff, 0x5a4a80), atg=(0xdc4098, 0xff80c0, 0x4a0c44),
-           sen=(0xc9a468, 0xf0cf94, 0x5a2f94), senE=(0xd08a42, 0xffbc70, 0x5a2f94), mhc=(0xa878cc, 0xd8b0ff, 0x5a3590), T=(0x3fa6cf, 0x7be4ff, 0x2b34a8), nk=(0xb9dc4c, 0xf0ff9a, 0x5a6a1c), cart=(0xf0b840, 0xffe890, 0x8a5a1c), core=(0x5e2286, 0xa94fe0, 0x1c0836))
+           sen=(0xc9a468, 0xf0cf94, 0x5a2f94), senE=(0xd08a42, 0xffbc70, 0x5a2f94), mhc=(0xa878cc, 0xd8b0ff, 0x5a3590), T=(0x3fa6cf, 0x7be4ff, 0x2b34a8), nk=(0xb9dc4c, 0xf0ff9a, 0x5a6a1c), cart=(0xf0b840, 0xffe890, 0x8a5a1c), core=(0x5e2286, 0xa94fe0, 0x1c0836), dc=(0x9fd8f0, 0xe8fbff, 0x2f5fa0), qx=(0x2aa9dc, 0x9af4ff, 0x0c3a5a), il2=(0xf08a24, 0xffd08a, 0x7a3a08), il12=(0xc4e2ff, 0xffffff, 0x3a7ab8), tc17=(0xe0600e, 0xffa040, 0x6a2408))
 NEVOA = None  # (cor, alcance): só na capa
 
 
@@ -96,17 +96,18 @@ def nucs(n, F):  # núcleos das senescentes, como em sincN()
     return [(math.cos(i*2.4)*f(i)*(n > 1), .3 if F else .12, math.sin(i*2.4)*f(i)*(n > 1), .145 if n > 1 else .22) for i in range(n)]
 
 
-def celulaT(p0, bracos, rs):
+def celulaT(p0, bracos, rs, pal='T', nuc=0x2b34a8, braco=0x4fb4da):
     """o jogador: corpo, grânulos e tentáculos; bracos = (ângulo, alcance, altura da ponta)"""
-    p0 = np.asarray(p0, float); d = np.load(f'{NPZ}/celT.npz'); S, Q = esfera(20); mT = material('T', asp=.28, sss=.5, grao=.28, esc=15., nucleos=[(bl(p0), .56, lin(0x2b34a8))]); mB = material('Tb', asp=.28, sss=.5, grao=.28, esc=15.); poe(d['P0'], d['F0'], pinta(d, PAL['T']), mT, p0, (0, .6, 0)); mg = material('grao', asp=.3, sss=0, grao=0, brilho=4.)
+    p0 = np.asarray(p0, float); d = np.load(f'{NPZ}/celT.npz'); S, Q = esfera(20); mT = material('T', asp=.28, sss=.5, grao=.28, esc=15., nucleos=[(bl(p0), .56, lin(nuc))]); mB = material('Tb', asp=.28, sss=.5, grao=.28, esc=15.); poe(d['P0'], d['F0'], pinta(d, PAL[pal]), mT, p0, (0, .6, 0)); mg = material('grao', asp=.3, sss=0, grao=0, brilho=4.)
     for v in fib(70, rs, .25): poe(S*(.018 + .022*rs.rand()), Q, lin(0xffc46a), mg, p0 + v*(.93 + .06*rs.rand()))
     for a, L, y in bracos:
         f = p0 + np.array([math.cos(a)*L, -1.2 + y, math.sin(a)*L]); v = f - p0; v /= np.linalg.norm(v); A0 = p0 + v*.55; m0 = (A0 + f)/2 + np.array([0, .95, 0]); u = np.linspace(0, 1, 60)[:, None]; E = (1 - u)**2*A0 + 2*u*(1 - u)*m0 + u*u*f; T = np.gradient(E, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); U = np.cross(T, (.01, 1, .02)); U /= np.linalg.norm(U, axis=1, keepdims=True); V = np.cross(U, T); u = u[:, 0]
-        r = .3 + (.09 - .3)*u**.75 + .2*np.clip(1 - u/.36, 0, 1)**2 + .09*np.exp(-((u - .955)/.05)**2); r = r*np.sqrt(np.maximum(0, 1 - np.clip((u - .94)/.06, 0, 1)**2)); b = np.arange(28)/28*math.tau; P = (E[:, None] + (U[:, None]*np.cos(b)[None, :, None] + V[:, None]*np.sin(b)[None, :, None])*r[:, None, None]).reshape(-1, 3); i, j = np.meshgrid(np.arange(28), np.arange(59)); k = lambda x, y: (y*28 + x % 28).ravel(); poe(P, np.stack([k(i, j), k(i + 1, j), k(i + 1, j + 1), k(i, j + 1)], 1), lin(0x4fb4da), mB)
+        r = .3 + (.09 - .3)*u**.75 + .2*np.clip(1 - u/.36, 0, 1)**2 + .09*np.exp(-((u - .955)/.05)**2); r = r*np.sqrt(np.maximum(0, 1 - np.clip((u - .94)/.06, 0, 1)**2)); b = np.arange(28)/28*math.tau; P = (E[:, None] + (U[:, None]*np.cos(b)[None, :, None] + V[:, None]*np.sin(b)[None, :, None])*r[:, None, None]).reshape(-1, 3); i, j = np.meshgrid(np.arange(28), np.arange(59)); k = lambda x, y: (y*28 + x % 28).ravel(); poe(P, np.stack([k(i, j), k(i + 1, j), k(i + 1, j + 1), k(i, j + 1)], 1), lin(braco), mB)
 
 
 C1 = dict(rot=(.25, .5, 0), esc=.98)
 R = dict(T=(lambda: celulaT((0, .25, 0), [(a, 2., 0) for a in (.35, 1.45, 2.6, 3.9, 5.2)], np.random.RandomState(4)), 6.6, (0, -.1, 0), .9))
+R['tc17'] = ((lambda: celulaT((0, .25, 0), [(a, 2., 0) for a in (.35, 1.45, 2.6, 3.9, 5.2)] + [(.9, 1.5, 3.), (3.3, 1.5, 3.1)], np.random.RandomState(4), 'tc17', 0x4a1a10, 0xe8701a)), 7.4, (0, .15, 0), .9)
 def retrato(nome, dist=4.6, alvo=(0, 0, 0), alto=1.1):
     def deco(f): R[nome] = (f, dist, alvo, alto); return f
     return deco
@@ -121,6 +122,10 @@ retrato('senF', 5.6, (0, 0, 0), 3.4)(lambda: celula('senF', 'sen', nucleos=nucs(
 retrato('pg', 5.6, (0, 0, 0), 3.4)(lambda: celula('senF', 'sen', rot=(0, 1.2, 0), nucleos=nucs(5, True), en=(1.15, .62, 1.15), grao=.05))
 retrato('nk', 4.9)(lambda: celula('nk', 'nk', rot=(.2, .4, 0), nucleos=[(.1, 0, 0, .52)], m1=0x6c8f14))
 retrato('cart', 4.9)(lambda: celula('cart', 'cart', rot=(.2, .4, 0), nucleos=[(0, 0, 0, .54)], m1=0xff6a2c))
+retrato('dc', 6.2, (0, 0, 0), 1.6)(lambda: celula('dc', 'dc', rot=(.15, .5, 0), nucleos=[(.05, .02, 0, .42)], en=(1.1, .85, 1)))
+retrato('qx', 4.4)(lambda: celula('quimio', 'qx', rot=(.1, .5, .2), nucleos=[], m1=0xc4faff, grao=.06))
+retrato('il12', 4.4)(lambda: celula('il2', 'il12', rot=(.1, .5, .2), nucleos=[], m1=0x4aa8ff, grao=.06))
+retrato('il2', 4.4)(lambda: celula('il2', 'il2', rot=(.1, .5, .2), nucleos=[], m1=0xffb84a, grao=.06))
 
 
 @retrato('chemo', 5.2)

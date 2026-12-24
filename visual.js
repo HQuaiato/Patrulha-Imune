@@ -87,7 +87,7 @@ varying vec3 vOc, vNo; uniform vec4 uMexe;
 uniform vec4 uLob[24]; uniform float uLobR; varying float vLob; // lobos da massa: centro e estado (acima de zero incha, abaixo vira cratera)
 #endif
 #ifdef TUBO
-uniform vec3 pA, pB, pC; uniform vec4 uTu; uniform vec2 uPu; varying float vBase, vPu; // uPu: grânulos que descem pelo tentáculo (posição, força)
+uniform vec3 pA, pB, pC; uniform vec4 uTu; uniform vec2 uPu; varying float vBase, vPu, vU; // uPu: grânulos que descem pelo tentáculo (posição, força)
 vec3 bez(float u){ float w = 1. - u; vec3 p = w*w*pA + 2.*w*u*pC + u*u*pB; p.y += sin(u*6.28 + uT*5. + uTu.z)*.34*u*w; p.x += sin(u*5. - uT*3.4 + uTu.z*2.)*.22*u*w; return p; }
 // base larga que nasce do corpo, haste que afina e ponta em ventosa
 float grossura(float u){ float r = mix(uTu.x, uTu.y, pow(u, .75))*(1. + .1*sin(u*34. - uT*6. + uTu.z)*(1. - u)) + uTu.x*.62*(1. - smoothstep(.2, .95, u*uTu.w)) + uTu.y*1.05*exp(-pow((u - .955)/.05, 2.)) + .15*uPu.y*exp(-pow((u - uPu.x)/.075, 2.)); return r*sqrt(max(0., 1. - pow(clamp((u - .94)/.06, 0., 1.), 2.))); }
@@ -106,13 +106,13 @@ uniform vec3 uAr; uniform float uMolha;
 varying float vM2; uniform vec3 uM2;
 #endif
 #ifdef CEL
-varying vec3 vOc, vNo; uniform vec4 uNuc[7]; uniform int uNn; uniform vec3 uEsc, uNucC, uGrao; uniform vec2 uVer; uniform float uSem; uniform mat3 normalMatrix;
+varying vec3 vOc, vNo; uniform vec4 uNuc[7]; uniform int uNn; uniform vec3 uEsc, uNucC, uGrao; uniform float uCar, uMan; uniform vec2 uVer; uniform float uSem; uniform mat3 normalMatrix;
 #endif
 #if defined(VIDRO) || defined(GEL)
 uniform vec2 uAlfa;
 #endif
 #ifdef TUBO
-varying float vBase, vPu;
+varying float vBase, vPu, vU;
 #endif
 #ifdef LOBOS
 varying float vLob;
@@ -178,8 +178,18 @@ const CORPO = `
   for (int i=0;i<7;i++){ if (i >= uNn) break; vec3 a = (vOb - uNuc[i].xyz)/uEsc, d = normalize(rd/uEsc); float r = uNuc[i].w, b = dot(a, d), h = r*r - dot(a, a) + b*b; if (h <= 0.) continue; float s = sqrt(h), p = max(0., -b - s); float k = smoothstep(0., r*r*.32, h)*exp(-p*uVer.y)*step(b, s); if (k > nu){ nu = k; hn = a + d*(-b - s); } }
   if (nu > 0.){ vec3 q = normalize(hn*uEsc + 1e-4); float l = .62 + .55*clamp(dot(q, normalize(vec3(.3, .85, .25))), 0., 1.); vec3 cn = uNucC*l*(.84 + .32*ru(hn*9. + uSem)); cn *= 1. - .45*smoothstep(.66, .8, ru(hn*5.2 + uSem*3.)); nu *= uVer.x*smoothstep(.02, .55, nv); cr = mix(cr, cn, nu); }
 #ifdef GRAO
-  { float b = 0.; for (int k=0;k<3;k++){ vec3 q = (vOb + rd*(.1 + .16*float(k)))*5.2 + float(k)*3.7, i = floor(q), f = fract(q) - .5; float h = h31(i + 7.); f -= (vec3(h31(i + 1.), h31(i + 2.), h31(i + 3.)) - .5)*.5; f -= rd*dot(f, rd); float l = length(f), w = .05 + .1*fract(h*17.); b += (smoothstep(w, w*.5, l) + .3*smoothstep(w*2.4, 0., l))*step(.6, h)*(.75 + .25*sin(uT*1.6 + h*40.)); }
-    totalEmissiveRadiance += uGrao*b*nv*nv*(1. - nu*.6)*(.5 + .5*gOc); }
+  { float b = 0.; for (int k=0;k<3;k++){ vec3 q = (vOb + rd*(.1 + .16*float(k)))*5.2 + float(k)*3.7, i = floor(q), f = fract(q) - .5; float h = h31(i + 7.); f -= (vec3(h31(i + 1.), h31(i + 2.), h31(i + 3.)) - .5)*.5; f -= rd*dot(f, rd); float l = length(f), w = (.05 + .1*fract(h*17.))*(1. + .45*uCar); b += (smoothstep(w, w*.5, l) + .3*smoothstep(w*2.4, 0., l))*step(.6 - .5*uCar, h)*(.75 + .25*sin(uT*(1.6 + 2.*uCar) + h*40.)); }
+    totalEmissiveRadiance += uGrao*b*nv*nv*(1. - nu*.6*(1. - .5*uCar))*(.5 + .5*gOc); }
+#endif
+#ifdef MANTO
+  { float w = ru(vOb*2.7 + vec3(0., -uT*.4, uSem)), v = ru(vOb*4.6 + vec3(uT*.22, w*1.7, 0.));
+#ifdef TUBO
+    float k = smoothstep(-.1, .1, uMan*3. - 1.5 + vU + (w - .5)*.5);
+#else
+    float k = smoothstep(-.1, .1, uMan*3. - 1.75 - vOb.y + (w - .5)*.7);
+#endif
+    float ve = smoothstep(.1, 0., abs(v - .5)), bo = k*(1. - k)*4.; vec3 o = mix(vec3(.30, .03, .002), vec3(.86, .19, .012), smoothstep(.2, .75, gOc)*(.45 + .55*as.z)); o = mix(o, vec3(1., .46, .07), ve*.75);
+    cr = mix(cr, o, k*.96); totalEmissiveRadiance = mix(totalEmissiveRadiance, vec3(.95, .25, .02)*(.05 + ve*.32), k) + vec3(1., .35, .04)*bo*.55; }
 #endif
 #ifdef VIDRO
   diffuseColor.a = max(mix(uAlfa.x, uAlfa.y, pow(1. - nv, 1.7)), nu*.6);
@@ -205,7 +215,7 @@ function patch(sh){
   const o = this.userData; Object.assign(sh.uniforms, U, o.u); let v = sh.vertexShader, f = sh.fragmentShader;
   v = v.replace('#include <common>', '#include <common>\n' + VERT);
   if (this.defines.TUBO !== undefined) v = v.replace('#include <beginnormal_vertex>', `float u_ = position.x; vec3 T_ = normalize(bez(min(1., u_ + .012)) - bez(max(0., u_ - .012))), B_ = cross(pA - pC, pB - pC); if (dot(B_, B_) < 1e-4) B_ = cross(T_, vec3(.01, 1., .02)); B_ = normalize(B_ - T_*dot(B_, T_)); vec3 N_ = cross(B_, T_);
-    vec3 objectNormal = N_*position.y + B_*position.z; vec3 tuP = bez(u_) + objectNormal*grossura(u_); float ua = max(0., u_ - .008), ub = min(1., u_ + .008); objectNormal = normalize(objectNormal - T_*clamp((grossura(ub) - grossura(ua))/max(1e-4, distance(bez(ub), bez(ua))), -8., 8.)); vBase = u_*uTu.w; vPu = uPu.y*exp(-pow((u_ - uPu.x)/.09, 2.));`);
+    vec3 objectNormal = N_*position.y + B_*position.z; vec3 tuP = bez(u_) + objectNormal*grossura(u_); float ua = max(0., u_ - .008), ub = min(1., u_ + .008); objectNormal = normalize(objectNormal - T_*clamp((grossura(ub) - grossura(ua))/max(1e-4, distance(bez(ub), bez(ua))), -8., 8.)); vBase = u_*uTu.w; vU = u_; vPu = uPu.y*exp(-pow((u_ - uPu.x)/.09, 2.));`);
   if (this.defines.LOBOS !== undefined) v = v.replace('#include <beginnormal_vertex>', `vec3 objectNormal = normal, lobP = position; vLob = 0.;
   { float r = length(position), kc = 0., ki = 0.; vec3 u = position/r, gc = vec3(0.), gi = vec3(0.); // tudo medido pela direção a partir do centro: a superfície afunda ou incha sem dobrar
     for (int i=0;i<24;i++){ float w = uLob[i].w; if (w == 0.) continue; vec3 c = uLob[i].xyz; float q = 1. - dot(u - c, u - c)/(uLobR*uLobR); if (q <= 0.) continue; float k = abs(w)*q*q*(3. - 2.*q); vec3 g = c - u*dot(u, c); g *= abs(w)*6.*q*(1. - q)*2./(r*uLobR*uLobR); if (w > 0.){ ki += k; gi += g; } else if (k > kc){ kc = k; gc = g; } }
@@ -241,8 +251,8 @@ const nuc7 = () => [...Array(7)].map(() => new V4(0, 0, 0, .001));
 // célula viva: cor da membrana, luz que atravessa, borda, núcleo por dentro
 function cel(o){
   const c = cor(o.cor), n = nuc7(); (o.nucleos || [[0,0,0,.42]]).forEach((a, i) => n[i].fromArray(a));
-  return mat(Object.assign({CEL:''}, o.vidro ? {VIDRO:''} : {}, o.tubo ? {TUBO:''} : {}, o.graos ? {GRAO:''} : {}, o.lobos ? {LOBOS:''} : {}, o.m2 !== undefined ? {M2:''} : {}), Object.assign({color:c, roughness:o.asp === undefined ? .37 : o.asp}, o.vidro ? {transparent:true} : {}, o.props), {
-    uTrans:{value:cor(o.trans || sobre(c, 1.5))}, uBorda:{value:cor(o.borda || sobre(c, 1.35)).multiplyScalar(o.bk === undefined ? .3 : o.bk)}, uM1:{value:cor(o.m1 || 0xffffff)}, uAj:{value:new V4(o.rk || .7, o.rp || 2.6, .6, o.micro === undefined ? .42 : o.micro)}, uEscD:{value:o.det || .5}, uGrao:{value:cor(o.graos || 0)}, uM2:{value:cor(o.m2 || 0)},
+  return mat(Object.assign({CEL:''}, o.vidro ? {VIDRO:''} : {}, o.tubo ? {TUBO:''} : {}, o.graos ? {GRAO:''} : {}, o.lobos ? {LOBOS:''} : {}, o.manto ? {MANTO:''} : {}, o.m2 !== undefined ? {M2:''} : {}), Object.assign({color:c, roughness:o.asp === undefined ? .37 : o.asp}, o.vidro ? {transparent:true} : {}, o.props), {
+    uTrans:{value:cor(o.trans || sobre(c, 1.5))}, uBorda:{value:cor(o.borda || sobre(c, 1.35)).multiplyScalar(o.bk === undefined ? .3 : o.bk)}, uM1:{value:cor(o.m1 || 0xffffff)}, uAj:{value:new V4(o.rk || .7, o.rp || 2.6, .6, o.micro === undefined ? .42 : o.micro)}, uEscD:{value:o.det || .5}, uGrao:{value:cor(o.graos || 0)}, uCar:{value:0}, uMan:{value:0}, uM2:{value:cor(o.m2 || 0)},
     uMexe:{value:new V4(o.mexe === undefined ? .022 : o.mexe, o.freq || 1.6, Math.random()*30, o.desl || 2.6)}, uNuc:{value:n}, uNn:{value:(o.nucleos || [0]).length}, uEsc:{value:new V3(...(o.esc || [1,1,1]))}, uNucC:{value:cor(o.nuc || 0x2c1050)}, uVer:{value:new V2(o.ver === undefined ? .7 : o.ver, o.fundo || 1.5)}, uSem:{value:Math.random()*20}, uAlfa:{value:new V2(.16, .8)},
     ...(o.tubo ? {pA:{value:new V3()}, pB:{value:new V3()}, pC:{value:new V3()}, uTu:{value:new V4(.3, .1, 0, 1)}, uPu:{value:new V2(0, 0)}} : {}), ...(o.lobos ? {uLob:{value:[...Array(24)].map(() => new V4())}, uLobR:{value:.34}} : {})});
 }

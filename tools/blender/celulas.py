@@ -214,6 +214,36 @@ def quimio():
     finaliza(SAIDA, 'quimio', *c.malha(2), (7000, 2400), None, dist=.35, esp=.5)
 
 
+# ---------- IL-2: feixe de quatro hélices antiparalelas, vista como superfície molecular ----------
+@modelo
+def il2():
+    rs = np.random.RandomState(61); c = Campo(1.3, None, .014); c.esfera((0, 0, 0), .42, .12, (1, 1.45, 1)); X = [(-.3, -.27), (.31, -.25), (.27, .31), (-.29, .28)]; P = []; L = []
+    for k, (x, z) in enumerate(X):  # cada hélice sobe ou desce, um pouco inclinada
+        y = np.linspace(-.74, .74, 24); y = y if k % 2 == 0 else y[::-1]; t = .1*(1 if k % 2 else -1)
+        h = [(x + t*q + .14*math.cos(i*1.75 + k), q, z - t*q*.6 + .14*math.sin(i*1.75 + k)) for i, q in enumerate(y)]
+        if P: a, b = np.array(P[-1]), np.array(h[0]); L += [a + (b - a)*u + np.array([0, .24*math.sin(u*math.pi)*(1 if a[1] > 0 else -1), 0]) for u in np.linspace(.12, .88, 7)]  # alças
+        P += h
+    for p in P: c.esfera(np.array(p) + rs.normal(size=3)*.012, .125 + .02*rs.rand(), .05, m=1)
+    for p in L: c.esfera(p + rs.normal(size=3)*.02, .1 + .03*rs.rand(), .06)
+    finaliza(SAIDA, 'il2', *c.malha(2), (7000, 2400), None, dist=.35, esp=.5)
+
+
+# ---------- célula dendrítica: corpo pequeno e irregular, dendritos longos que se ramificam e véus de membrana ----------
+@modelo
+def dc():
+    rs = np.random.RandomState(71); c = Campo((-2.35, -1.5, -2.35), (2.35, 1.75, 2.35), .021); s = corpo(c, .7, .13, 1.6, 71, (1.05, .92, 1))
+    for i, d in enumerate(fib(15, rs, .2)):
+        d = uni(d*np.array([1.15, .8, 1.15])); L = .85 + .75*rs.rand()*(1 - .4*abs(d[1])); g = .8 + .4*rs.rand()
+        P, R = braco(c, s(d)[0]*.62, d, L + .35, .26*g, .034, rs, .95, 12, .2)
+        for j in (5, 8):  # galhos
+            q = uni(P[j] - P[j-1]); t = tang(q, rs); braco(c, P[j], q + t*.9, .3 + .4*rs.rand(), R[j]*.8, .026, rs, .7, 7, .08)
+        if i % 2 == 0:  # véu: lâmina fina e ondulada na metade de fora do dendrito
+            t = tang(uni(P[8] - P[5]), rs); f = rs.rand()*6; a = None
+            for j in range(4, 11): h = (.2 + .1*rs.rand())*math.sin((j - 3)/8*math.pi); w = t + uni(np.cross(t, P[j] - P[j-1]))*.35*math.sin(j*1.1 + f); q = P[j] + w*h; c.cone(P[j], q, .036, .03, .05); a is not None and c.cone(a, q, .03, .03, .06); a = q
+    bolhas(c, s, 18, (.07, .16), rs, .08)
+    finaliza(SAIDA, 'dc', *c.malha(1), (17000, 5600), fino(.008, 7), dist=.5, esp=.45)
+
+
 
 if __name__ == '__main__':
     bpy.ops.wm.read_factory_settings(use_empty=True); print('Cycles em', gpu(), flush=True)

@@ -68,8 +68,8 @@ if 'fundo' in QUAIS:
         with open(f'{SAI}/fundo-{o}.js', 'w', encoding='utf-8', newline='\n') as W: W.write(f'// Panorama de fundo renderizado no Blender (tools/blender/fundos.py). Gerado, não editar à mão.\n(window.FUNDO = window.FUNDO || {{}}).{o} = "data:image/jpeg;base64,{b64(j)}";\n')
         print('fundo', o, f'{len(j)/1e3:.0f} KB', 'media', v.mean((0, 1)).round(3))
 
-if 'retratos' in QUAIS:  # folha de retratos 5 x 4 (mesma ordem de RET em index.html), ícone, capa e corpo do mapa
-    NOMES = 'T base core pdl1 mhc mdr hif ag emt atg sen senE senF pg nk cart chemo radio pd1 seno'.split(); L = 192; folha = Image.new('RGBA', (L*5, L*4))
+if 'retratos' in QUAIS:  # folha de retratos 5 x 5 (mesma ordem de RET em index.html), ícone, capa e corpo do mapa
+    NOMES = 'T base core pdl1 mhc mdr hif ag emt atg sen senE senF pg nk cart chemo radio pd1 seno dc il2 qx il12 tc17'.split(); L = 192; folha = Image.new('RGBA', (L*5, L*5))
     for i, n in enumerate(NOMES):
         a = Image.open(f'{NPZ}/retrato_{n}.png').convert('RGBA'); x0, y0, x1, y1 = a.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox(); m = max(x1 - x0, y1 - y0)*.53; cx, cy = (x0 + x1)/2, (y0 + y1)/2
         a = a.convert('RGBa').crop((round(cx - m), round(cy - m), round(cx + m), round(cy + m))).resize((L, L), Image.LANCZOS).convert('RGBA'); folha.paste(a, (i % 5*L, i//5*L))

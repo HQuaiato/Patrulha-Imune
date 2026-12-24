@@ -14,12 +14,17 @@ Cada fase começa com o que a anterior ensinou e acrescenta conceitos novos:
 - **Fase 4 · Resistência:** quimio e radio selecionam sobreviventes (resistência a drogas, hipóxia, autofagia, senescência induzida por terapia, com estados E e F). Chegam a CAR-T, e com ela a perda do antígeno-alvo, e o senolítico.
 - **Fase 5 · Recidiva:** tudo junto. O câncer volta no cólon e no fígado, já resistente, evoluindo mais rápido e com senescentes multinucleadas que brotam filhas.
 - **Extra · Placa de cultura:** o tumor retirado na cirurgia foi cultivado numa placa. Sete ondas de células tumorais te cercam e drenam sua viabilidade; elimine todas.
+- **Multiverso · Manto laranja:** fora da história principal. Num tumor cheio de TGF-β e IL-6, a sua célula T vira uma Tc17, que produz IL-17 e não mata. Coberta pelo manto você fica mais rápida e pula mais alto, mas cada golpe faz o clone se dividir. A IL-12, no alto das fibras, arranca o manto; as gotas laranja que saem da massa cobrem você de novo.
 
-Cada fase abre com uma janela mostrando quem é o câncer (cada cor de célula) e como eliminá-lo.
+Cada fase abre com um trecho da história de Helena, a paciente, e de Dendra, a célula dendrítica que encontrou você. A fase 1, a placa e o Multiverso abrem com um curta animado; dá para pular. Depois vem uma janela mostrando quem é o câncer (cada cor de célula) e como eliminá-lo. Cada fase tem três desafios, que valem estrelas no menu.
 
 Os clones rastejam pelo tecido, e os que passam pela transição epitélio-mesênquima (EMT) ficam alongados e correm até os vasos. Lá eles atravessam a parede e seguem a corrente junto com as hemácias: a maioria se desfaz no caminho, cerca de 1 em 4 chega a outro órgão, e dá para pegá-los com o tentáculo enquanto passam. Quanto mais formas de escape um clone acumula, mais deformado ele fica. Há senescência, induzida pelo KRAS enquanto o p53 funciona ou pela quimio e radio, com secreção que acelera os vizinhos. As senescentes nascem no estado E (com extensões) e passam para o estado F (achatadas, crescendo), como descrito em glioblastoma por da Rosa e colegas (2026); a partir da fase 4 há um senolítico que elimina sobretudo as E. Cada dose de quimio ou radio aumenta a fração de sobreviventes que entram em senescência. A partir da fase 4, parte das senescentes é multinucleada: igual por fora (formas E e F, mesma cor, SASP), mas com vários núcleos, e além de acelerar os vizinhos solta filhas por brotamento.
 
 A massa tumoral é feita de lobos. Segurando o clique (ou Atacar), a célula T se prende a ela e injeta grânulos de perforina e granzimas: o lobo incha, estoura em corpos apoptóticos e deixa uma cratera. Os golpes se somam, como descrito por Weigelin e colegas (2021), e o lobo se recupera se ficar sozinho. Quimio, radio e CAR-T também arrancam pedaços.
+
+Os grânulos têm carga, de 0 a 3. As moléculas laranja de IL-2 no tecido sobem um nível cada (menos no Multiverso), e com a carga cheia a massa cai cerca de duas vezes mais rápido. A carga cai um nível a cada 30 s.
+
+Da fase 2 em diante, e no Multiverso, uma célula dendrítica come os restos dos clones mortos. Com quatro restos ela amadurece e vem até você: encoste nela para encher a carga e soltar uma onda de interferon-γ, que devolve o MHC-I a cerca de 70% dos clones translúcidos por perto e deixa parte deles PD-L1+.
 
 Em todas as fases surgem nas fibras sinais azuis de quimiocina (CXCL9 e CXCL10, que guiam células T pelo receptor CXCR3). Cada sinal dá 12 s de quimiotaxia: você rasteja mais rápido e um feixe azul marca o clone vivo mais próximo.
 

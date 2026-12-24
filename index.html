@@ -19,7 +19,7 @@ h1{font:700 clamp(30px,4.2vw,50px)/1.05 Unbounded,Rubik,sans-serif;letter-spacin
 p,ul{margin:0}
 a{color:var(--cy)}
 .small{font-size:14px;color:rgba(255,244,236,.76)}
-.ret{display:block;flex:none;width:64px;aspect-ratio:1;background:url(assets/retratos.webp) 0 0/500% 400%}
+.ret{display:block;flex:none;width:64px;aspect-ratio:1;background:url(assets/retratos.webp) 0 0/500% 500%}
 button,select{font:inherit;min-height:44px;border-radius:10px;cursor:pointer}
 button{padding:10px 20px;border:0;font-weight:600;background:var(--cy);color:#06222b;transition:background .15s,transform .1s}
 button:hover{background:#95e8fb}
@@ -45,6 +45,11 @@ body.menu #hud,body.menu #touch,body.menu #rot{visibility:hidden}
 #org b,#mis b{display:block;font-size:19px;line-height:1.25}
 #stat:empty{display:none}
 #stat{margin-top:4px;color:var(--cy)}
+#ven{display:flex;gap:4px;align-items:center;margin-top:7px;color:rgba(255,244,236,.76)}
+#ven[hidden]{display:none}
+#ven span{margin-right:4px}
+#ven i{flex:1;height:8px;border-radius:4px;background:rgba(255,236,226,.16);overflow:hidden}
+#ven i::after{content:"";display:block;height:100%;width:calc(var(--v,0)*100%);border-radius:4px;background:#ffa63a}
 #mis b{margin-bottom:2px}
 .genl{margin-top:10px}
 .chip{display:inline-block;margin:4px 4px 0 0;padding:2px 9px;border-radius:12px;font-size:13px;background:rgba(255,117,131,.2)}
@@ -69,15 +74,32 @@ body.menu #hud,body.menu #touch,body.menu #rot{visibility:hidden}
 #cross.clone::after{background:var(--warn)}
 #scan{position:absolute;left:50%;bottom:calc(50% + 32px);transform:translateX(-50%);padding:4px 12px;border-radius:9px;background:var(--vidro);font-size:14px;white-space:nowrap}
 #scan:empty{display:none}
-#toasts{position:absolute;left:var(--le);top:34vh;display:grid;gap:6px;justify-items:start;width:min(340px,34vw)}
+#toasts{position:absolute;left:0;top:calc(100% + 8px);display:grid;gap:6px;justify-items:start;width:min(340px,34vw)}
 .toast{position:relative;padding:7px 14px 7px 28px;border-radius:10px;background:var(--vidro);font-size:14px;line-height:1.4;animation:some 4.5s forwards}
 .toast::before{content:"";position:absolute;left:12px;top:13px;width:8px;height:8px;border-radius:50%;background:var(--cy)}
 .toast.warn::before{background:var(--warn)}
 .toast.bad::before{background:var(--mg)}
+.toast.fala{display:flex;gap:10px;align-items:center;padding:6px 14px 6px 6px;border:1px solid rgba(191,234,255,.4);animation-duration:8.5s}
+.toast.fala::before{content:none}
+.toast.fala .ret{width:46px}
 @keyframes some{0%{opacity:0;transform:translateX(-10px)}4%,80%{opacity:1;transform:none}100%{opacity:0}}
 #flash{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s}
 
 /* telas por cima do jogo */
+#ovCena{align-items:flex-end;padding:0;background:linear-gradient(#12060e 7vh,transparent 7.1vh);cursor:pointer}
+#cenaT{display:grid;grid-template-columns:1fr minmax(0,34em) 1fr;align-items:end;gap:18px;width:100%;padding:9vh max(24px,env(safe-area-inset-right)) max(3.2vh,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));background:linear-gradient(transparent,rgba(18,6,14,.78) 45%,#12060e)}
+#cenaT .endb{margin:0;justify-self:end;flex-wrap:nowrap}
+#cenaC{position:absolute;top:0;left:0;right:0;height:7vh;display:grid;place-items:center;font-size:14px;color:var(--warn)}
+#cenaP{grid-column:2;margin:0;min-height:2.9em;font-size:clamp(16px,1.5vw,22px);line-height:1.45;text-align:center;text-wrap:balance;animation:surge .9s}
+@keyframes surge{from{opacity:0;transform:translateY(8px)}}
+#cenaT button{padding:9px 16px;white-space:nowrap}
+@media (max-width:1100px){#cenaT{grid-template-columns:minmax(0,1fr) auto}#cenaP{grid-column:1;text-align:left}}
+@media (max-width:620px){#cenaT{grid-template-columns:1fr}}
+body.cena #hud,body.cena #touch,body.cena #rot{visibility:hidden}
+.est{font-style:normal;font-weight:400;color:var(--warn);letter-spacing:.08em;margin-left:8px}
+.des{list-style:none;padding:0}
+.des li::before{content:"☆";color:var(--warn);margin-right:8px}
+.des li.ok::before{content:"★"}
 .ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(27,10,22,.62)}
 .ov.show{display:flex}
 .card{width:100%;max-width:680px;max-height:92vh;overflow:auto;overscroll-behavior:contain;padding:26px 30px;border-radius:20px;background:#260f1f;border:1px solid var(--linha);box-shadow:0 24px 70px rgba(0,0,0,.5)}
@@ -126,7 +148,7 @@ body.cult [data-a=map]{display:none}
 .fases .ret{width:52px;grid-row:span 2}
 .fases b{align-self:end;font-size:17px;line-height:1.25}
 .fases span{align-self:start;font-weight:400;font-size:14px;line-height:1.35;color:rgba(255,244,236,.8)}
-@media (max-height:860px) and (min-width:760px){.ini{gap:10px;padding-top:20px}.fases{gap:2px}.fases button{padding-top:5px;padding-bottom:5px}.fases span{font-size:13px;line-height:1.3}}
+@media (max-height:860px) and (min-width:760px){.ini{gap:9px;padding-top:16px;width:min(620px,50vw)}.fases{gap:2px}.fases button{padding-top:5px;padding-bottom:5px}.fases span{font-size:13px;line-height:1.3}}
 .graf{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #ovLoad{position:fixed;inset:0;z-index:9;background:#55203a;transition:opacity .9s}
 #ovLoad.fim{opacity:0;pointer-events:none}
@@ -148,9 +170,11 @@ body.touch #keys,body.touch .kb{display:none}
 #tbtns #btT.clone{background:var(--warn);border-color:var(--warn)}
 #tmenu{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:6px}
 #tmenu button{padding:6px 12px;font-size:13px;background:var(--vidro);color:var(--ink);border:1px solid var(--linha)}
-body.touch #toasts{top:33vh;width:min(280px,32vw)}
+body.touch #toasts{top:calc(100% + 6px);gap:4px;width:min(280px,32vw)}
 body.touch .toast{font-size:12px;padding:5px 10px 5px 22px}
 body.touch .toast::before{left:9px;top:9px;width:7px;height:7px}
+body.touch .toast.fala{padding:4px 10px 4px 4px;gap:7px}
+body.touch .toast.fala .ret{width:34px}
 body.touch #abil{gap:5px}
 body.touch .ab{width:54px;height:58px;font-size:10px;border-radius:12px}
 body.touch .ab .ret{width:38px;margin-bottom:1px}
@@ -163,7 +187,7 @@ body.touch .ab .cd{font-size:18px;bottom:16px}
 @media(max-height:500px){#tl,#tr{width:min(230px,calc(50% - 124px))}}
 @media(orientation:portrait){
   body.touch #rot{display:block;position:fixed;left:50%;bottom:240px;transform:translateX(-50%);background:var(--vidro);border-radius:9px;padding:6px 12px;font-size:13px;white-space:nowrap;pointer-events:none}
-  #tl,#tr{width:calc(50% - 20px)}body.touch #abil{bottom:166px}body.touch #tmenu{top:176px}body.touch #toasts{top:232px;width:min(300px,60vw)}
+  #tl,#tr{width:calc(50% - 20px)}body.touch #abil{bottom:166px}body.touch #tmenu{top:176px}body.touch #toasts{position:fixed;left:var(--le);top:232px;width:min(300px,60vw)}
   #ovStart{align-items:flex-end;background:linear-gradient(transparent 14%,rgba(27,10,22,.9) 42%)}.ini{width:100%;max-height:66%;padding-top:0}.ini::before,.ini::after{content:none}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}.toast{animation:none}}
 </style>
@@ -175,7 +199,9 @@ body.touch .ab .cd{font-size:18px;bottom:16px}
     <div class="lbl"><span id="hpL">Saúde do paciente</span><span id="hpN"></span></div>
     <div class="bar"><i id="hp"></i></div>
     <div id="org"></div>
+    <div id="ven" hidden><span>Grânulos</span><i></i><i></i><i></i></div>
     <div id="stat"></div>
+    <div id="toasts"></div>
   </div>
   <div id="tr" class="pan">
     <div class="lbl">Missão</div>
@@ -185,7 +211,6 @@ body.touch .ab .cd{font-size:18px;bottom:16px}
   </div>
   <div id="cross"></div>
   <div id="scan"></div>
-  <div id="toasts"></div>
   <div id="abil"></div>
   <div id="keys">WASD rastejar · mouse câmera · clique: tentáculo (ataca clones; segure para injetar na massa ou se pendurar nas fibras) · Espaço pular · 1–6 tratamentos · M mapa · J diário · Esc pausa</div>
 </div>
@@ -199,7 +224,7 @@ body.touch .ab .cd{font-size:18px;bottom:16px}
 
 <div id="ovStart" class="ov show"><div class="ini">
   <h1>Patrulha Imune</h1>
-  <p>Um tumor começou no cólon do paciente. Você é uma <b>célula T citotóxica</b>: rasteje pelos tecidos com seus tentáculos, reconheça clones tumorais e coordene quimio, radio e imunoterapias enquanto o câncer evolui e tenta escapar.</p>
+  <p>Um tumor começou no cólon de Helena, e ela ainda não sabe. Você é uma <b>célula T citotóxica</b>: rasteje pelos tecidos com seus tentáculos, reconheça os clones tumorais e coordene quimio, radio e imunoterapias enquanto o câncer evolui e tenta escapar.</p>
   <div class="fases">
     <button data-f="f1" class="alt"><i data-r="base"></i><b>Fase 1 · Tutorial</b><span>Tumor no cólon: rastejar, atacar, quimio e radio; KRAS, p53 e senescência</span></button>
     <button data-f="f2" class="alt"><i data-r="pdl1"></i><b>Fase 2 · Escape imune</b><span>O tumor aprende a se esconder: PD&#8209;L1, perda de MHC&#8209;I, anti&#8209;PD&#8209;1 e células NK</span></button>
@@ -207,6 +232,7 @@ body.touch .ab .cd{font-size:18px;bottom:16px}
     <button data-f="f4" class="alt"><i data-r="mdr"></i><b>Fase 4 · Resistência</b><span>Os tratamentos selecionam sobreviventes: resistência, autofagia, senescência e CAR&#8209;T</span></button>
     <button data-f="f5" class="alt"><i data-r="pg"></i><b>Fase 5 · Recidiva</b><span>O câncer volta espalhado e resistente, com senescentes multinucleadas que brotam filhas</span></button>
     <button data-f="cult" class="alt"><i data-r="core"></i><b>Extra · Placa de cultura</b><span>O tumor foi retirado e cultivado: sobreviva às ondas de células que te atacam</span></button>
+    <button data-f="mv" class="alt"><i data-r="tc17"></i><b>Multiverso · Manto laranja</b><span>E se o tumor recrutasse você? Uma célula T que ajuda o câncer, e o caminho de volta</span></button>
   </div>
   <details><summary>Controles</summary><ul class="ctl small" id="ctl">
     <li><b>WASD</b> rastejar · <b>mouse</b> girar a câmera (clique na tela para travar o mouse; sem trava, segure o botão direito)</li>
@@ -220,6 +246,7 @@ body.touch .ab .cd{font-size:18px;bottom:16px}
   <p class="small">Protótipo educativo. Cada mutação e cada tratamento abre um cartão com a biologia e os artigos por trás; o que foi simplificado está no diário (J).</p>
 </div></div>
 
+<div id="ovCena" class="ov"><div id="cenaT"><span id="cenaC"></span><p id="cenaP" aria-live="polite"></p><div class="endb"><button id="cenaN">Continuar</button><button id="cenaX" class="alt">Pular história</button></div></div></div>
 <div id="ovCard" class="ov"><div class="card"><div id="cardBody"></div><button id="cardOk">Continuar<span class="kb"> (Enter)</span></button></div></div>
 
 <div id="ovMap" class="ov"><div class="card wide">
@@ -243,6 +270,7 @@ body.touch .ab .cd{font-size:18px;bottom:16px}
     <label for="ajBri">Brilho</label><input type="range" id="ajBri" min="50" max="150" step="5"><output></output>
     <label for="ajSen">Velocidade da câmera</label><input type="range" id="ajSen" min="30" max="200" step="10"><output></output>
   </div>
+  <h3>Desafios desta fase</h3><div id="des"></div>
   <h3>Ir para outra fase</h3><div class="irf" id="irf"></div>
   <details><summary>Controles</summary><ul class="ctl small" id="ctl2"></ul></details>
 </div></div>
@@ -255,8 +283,8 @@ body.touch .ab .cd{font-size:18px;bottom:16px}
 const $ = id => document.getElementById(id);
 // fase vem do endereço (#f1, #f2, #cult); "-go" pula o menu. Trocar de fase recarrega a página: zera todo o estado
 const [F0, GO] = location.hash.slice(1).split('-');
-const F = ['f1','f2','f3','f4','f5','cult'].includes(F0) ? F0 : 'f1', CULT = F === 'cult';
-function goPhase(f, go){ location.hash = f + (go ? '-go' : ''); location.reload(); }
+const F = ['f1','f2','f3','f4','f5','cult','mv'].includes(F0) ? F0 : 'f1', CULT = F === 'cult', MV = F === 'mv'; // mv: fase fora da história, com o manto laranja
+function goPhase(f, go){ location.hash = f + (go ? '-' + go : ''); location.reload(); } // go: abre com a história; re: direto na fase
 if (!window.THREE || typeof VIS === 'undefined') {
   $('ovLoad').remove();
   document.querySelectorAll('.fases button').forEach(b => b.disabled = true);
@@ -279,6 +307,23 @@ const REFS = {
   poon14:['Poon IK, Lucas CD, Rossi AG, Ravichandran KS. Apoptotic cell clearance: basic biology and therapeutic potential. Nat Rev Immunol. 2014;14:166-80.','10.1038/nri3607'],
   massague16:['Massagué J, Obenauf AC. Metastatic colonization by circulating tumour cells. Nature. 2016;529:298-306.','10.1038/nature17038'],
   vosko:['Voskoboinik I, Whisstock JC, Trapani JA. Perforin and granzymes: function, dysfunction and human pathology. Nat Rev Immunol. 2015;15:388-400.','10.1038/nri3839'],
+  janas05:['Janas ML, Groves P, Kienzle N, Kelso A. IL-2 regulates perforin and granzyme gene expression in CD8+ T cells independently of its effects on survival and proliferation. J Immunol. 2005;175:8003-10.','10.4049/jimmunol.175.12.8003'],
+  tamang06:['Tamang DL, Redelman D, Alves BN, et al. Induction of granzyme B and T cell cytotoxic capacity by IL-2 or IL-15 without antigens. Cytokine. 2006;36:148-59.','10.1016/j.cyto.2006.11.008'],
+  pipkin10:['Pipkin ME, Sacks JA, Cruz-Guilloty F, et al. Interleukin-2 and inflammation induce distinct transcriptional programs that promote the differentiation of effector cytolytic T cells. Immunity. 2010;32:79-90.','10.1016/j.immuni.2009.11.012'],
+  albert98:['Albert ML, Sauter B, Bhardwaj N. Dendritic cells acquire antigen from apoptotic cells and induce class I-restricted CTLs. Nature. 1998;392:86-9.','10.1038/32183'],
+  dipilato21:['Di Pilato M, Kfuri-Rubens R, Pruessmann JN, et al. CXCR6 positions cytotoxic T cells to receive critical survival signals in the tumor microenvironment. Cell. 2021;184:4512-30.','10.1016/j.cell.2021.07.015'],
+  garris18:['Garris CS, Arlauckas SP, Kohler RH, et al. Successful anti-PD-1 cancer immunotherapy requires T cell-dendritic cell crosstalk involving the cytokines IFN-γ and IL-12. Immunity. 2018;49:1148-61.','10.1016/j.immuni.2018.09.024'],
+  spranger17:['Spranger S, Dai D, Horton B, Gajewski TF. Tumor-residing Batf3 dendritic cells are required for effector T cell trafficking and adoptive T cell therapy. Cancer Cell. 2017;31:711-23.','10.1016/j.ccell.2017.04.003'],
+  garrido10:['Garrido F, Cabrera T, Aptsiauri N. “Hard” and “soft” lesions underlying the HLA class I alterations in cancer cells: implications for immunotherapy. Int J Cancer. 2010;127:249-56.','10.1002/ijc.25270'],
+  garcia17:['Garcia-Diaz A, Shin DS, Moreno BH, et al. Interferon receptor signaling pathways regulating PD-L1 and PD-L2 expression. Cell Rep. 2017;19:1189-201.','10.1016/j.celrep.2017.04.031'],
+  liu07:['Liu SJ, Tsai JP, Shen CR, et al. Induction of a distinct CD8 Tnc17 subset by transforming growth factor-beta and interleukin-6. J Leukoc Biol. 2007;82:354-60.','10.1189/jlb.0207111'],
+  yen09:['Yen HR, Harris TJ, Wada S, et al. Tc17 CD8 T cells: functional plasticity and subset diversity. J Immunol. 2009;183:7161-8.','10.4049/jimmunol.0900368'],
+  hinrichs09:['Hinrichs CS, Kaiser A, Paulos CM, et al. Type 17 CD8+ T cells display enhanced antitumor immunity. Blood. 2009;114:596-9.','10.1182/blood-2009-02-203935'],
+  tajima11:['Tajima M, Wakita D, Satoh T, et al. IL-17/IFN-γ double producing CD8+ T (Tc17/IFN-γ) cells: a novel cytotoxic T-cell subset converted from Tc17 cells by IL-12. Int Immunol. 2011;23:751-9.','10.1093/intimm/dxr086'],
+  tosolini11:['Tosolini M, Kirilovsky A, Mlecnik B, et al. Clinical impact of different classes of infiltrating T cytotoxic and helper cells (Th1, Th2, Treg, Th17) in patients with colorectal cancer. Cancer Res. 2011;71:1263-71.','10.1158/0008-5472.CAN-10-2907'],
+  wang14:['Wang K, Kim MK, Di Caro G, et al. Interleukin-17 receptor a signaling in transformed enterocytes promotes early colorectal tumorigenesis. Immunity. 2014;41:1052-63.','10.1016/j.immuni.2014.11.009'],
+  picard23:['Picard FSR, Lutz V, Brichkina A, et al. IL-17A-producing CD8+ T cells promote PDAC via induction of inflammatory cancer-associated fibroblasts. Gut. 2023;72:1510-22.','10.1136/gutjnl-2022-327855'],
+  kaech12:['Kaech SM, Cui W. Transcriptional control of effector and memory CD8+ T cell differentiation. Nat Rev Immunol. 2012;12:749-61.','10.1038/nri3307'],
   tamzalit19:['Tamzalit F, Wang MS, Jin W, et al. Interfacial actin protrusions mechanically enhance killing by cytotoxic T cells. Sci Immunol. 2019;4:eaav5445.','10.1126/sciimmunol.aav5445'],
   dunn:['Dunn GP, Old LJ, Schreiber RD. The three Es of cancer immunoediting. Annu Rev Immunol. 2004;22:329-60.','10.1146/annurev.immunol.22.012703.104803'],
   karre:['Kärre K et al. Selective rejection of H-2-deficient lymphoma variants suggests alternative immune defence strategy. Nature. 1986;319:675-8.','10.1038/319675a0'],
@@ -337,42 +382,53 @@ const LEG = {
   senE:['Senescente E (extensões)','Predomina logo depois do tratamento. O senolítico (6) a elimina bem.'],
   pg:['Senescente multinucleada (bege, vários núcleos)','Igual a uma senescente, mas com vários núcleos: além de acelerar os vizinhos, brota clones filhos. Senolítico no estado E, tentáculo ou NK.'],
   senF:['Senescente F (achatada, crescendo)','Vem da E com o tempo, fica cada vez maior e mais estável. Resiste ao senolítico: tentáculo ou NK.'],
+  qx:['Quimiocina (azul, no alto das fibras)','12 s de velocidade e um feixe que aponta o clone mais próximo.'],
+  il2:['IL-2 (laranja, perto do chão)','Sobe um nível da sua carga de grânulos: você injeta mais rápido.'],
+  tc17:['Você com o manto laranja','Mais velocidade e pulo, mas sem granzimas: seu golpe solta IL-17 e o clone se divide.'],
+  il12:['IL-12 (azul-clara, no alto das fibras)','Arranca um terço do manto. Sem manto, sobe um nível da carga de grânulos.'],
+  dc:['Célula dendrítica (azul-gelo, cheia de braços)','Come os restos dos clones. Com 4 restos ela brilha e vem até você: encoste nela para encher a carga e soltar interferon-γ.'],
 };
-// folha de retratos renderizada no Blender, 5 x 4 (mesma ordem em tools/blender/empacota.py)
-const RET = 'T base core pdl1 mhc mdr hif ag emt atg sen senE senF pg nk cart chemo radio pd1 seno'.split(' ');
-const ret = k => { const i = RET.indexOf(k); return `<i class="ret" style="background-position:${i%5*25}% ${Math.floor(i/5)/3*100}%"></i>`; };
-const legend = ks => '<h3>Quem é o câncer e como eliminá-lo</h3><div class="lg">' + ks.map(k => `${ret(k)}<div><b>${LEG[k][0]}</b><br>${LEG[k][1]}</div>`).join('') + '</div>';
+// folha de retratos renderizada no Blender, 5 x 5 (mesma ordem em tools/blender/empacota.py)
+const RET = 'T base core pdl1 mhc mdr hif ag emt atg sen senE senF pg nk cart chemo radio pd1 seno dc il2 qx il12 tc17'.split(' ');
+const ret = k => { const i = RET.indexOf(k); return `<i class="ret" style="background-position:${i%5*25}% ${Math.floor(i/5)/4*100}%"></i>`; };
+const legend = (ks, t) => `<h3>${t || 'Quem é o câncer e como eliminá-lo'}</h3>`+'<div class="lg">' + ks.map(k => `${ret(k)}<div><b>${LEG[k][0]}</b><br>${LEG[k][1]}</div>`).join('') + '</div>';
+const ajuda = ks => legend(ks, 'Quem te ajuda');
 const BRIEF = {
   f1:{t:'Tumor no cólon', tag:'Fase 1 · Tutorial',
     bio:'Câncer é uma doença de células do próprio corpo que acumularam mutações e ganharam um conjunto de capacidades, os <i>hallmarks</i>: proliferar sem parar, resistir à morte, criar vasos, invadir tecidos e escapar do sistema imune, entre outras. No câncer colorretal essas mutações costumam se somar numa sequência (APC, depois KRAS, depois TP53) enquanto um pólipo vira carcinoma.',
-    html: legend(['base','core','sen']) + '<p class="small">Conforme o tumor evolui aparecem clones de outras cores e formas: quanto mais deformado, mais truques ele acumulou. Cada variante nova abre um cartão dizendo como lidar com ela, e tudo fica guardado no diário (J).</p>',
+    html: legend(['base','core','sen']) + ajuda(['qx','il2']) + '<p class="small">Conforme o tumor evolui aparecem clones de outras cores e formas: quanto mais deformado, mais truques ele acumulou. Cada variante nova abre um cartão dizendo como lidar com ela, e tudo fica guardado no diário (J).</p>',
     jogo:'Você é uma célula T CD8+. O tumor começa no cólon e vai evoluir sozinho. A saúde do paciente cai conforme o tumor cresce. Você vence quando não sobrar clone nem massa tumoral em nenhum órgão.',
     refs:['hanahan11','hanahan22','fearon']},
   f2:{t:'Escape imune', tag:'Fase 2 · Imunoedição',
     bio:'O sistema imune elimina os clones que reconhece e, sem querer, seleciona os que se escondem. Essa imunoedição tem três fases: eliminação, equilíbrio e escape. Dois truques comuns de escape são exibir PD-L1, que aciona o freio PD-1 da célula T, e perder o MHC de classe I, que esconde os antígenos tumorais do receptor da célula T.',
-    html: legend(['base','core','sen','pdl1','mhc']),
+    html: legend(['base','core','sen','pdl1','mhc']) + ajuda(['dc','il2','qx']),
     jogo:'O tumor já tem KRAS e perdeu o p53. Conforme você elimina clones, surgem variantes laranja (PD-L1+) e translúcidas (sem MHC-I), e cada uma libera o tratamento certo: anti-PD-1 e células NK.',
     refs:['dunn','dong','karre']},
   f3:{t:'Invasão', tag:'Fase 3 · Metástase',
     bio:'Para se espalhar, uma célula tumoral precisa invadir o tecido, entrar num vaso (intravasamento), sobreviver na circulação, sair em outro órgão e voltar a crescer lá. Na transição epitélio-mesênquima (EMT) ela perde a adesão às vizinhas e fica móvel e alongada. Mesmo assim a cascata é ineficiente: a maioria das células que chegam ao sangue não forma metástase. Tumores maiores também passam a induzir vasos novos (angiogênese).',
-    html: legend(['base','core','pdl1','mhc','emt']),
+    html: legend(['base','core','pdl1','mhc','emt']) + ajuda(['dc','il2','qx']),
     jogo:'Clones alongados correm até o vaso mais próximo; lá dentro ele segue a corrente junto com as hemácias, e cerca de 1 em 4 chega vivo a outro órgão. Intercepte-os com o tentáculo, mesmo dentro do vaso, e use o mapa (M) para limpar os focos.',
     refs:['kalluri','luzzi','massague16','folkman']},
   f4:{t:'Resistência', tag:'Fase 4 · Seleção pelos tratamentos',
     bio:'Cada tratamento é uma pressão de seleção: os clones que sobrevivem deixam descendentes. Alguns bombeiam a droga para fora ou toleram o dano, outros aguentam a hipóxia, outros reciclam a si mesmos pela autofagia. Muitas células danificadas não morrem: entram em senescência, param de se dividir e secretam sinais inflamatórios. Nesta fase chega a CAR-T, uma célula T modificada em laboratório.',
-    html: legend(['base','core','pdl1','mhc','emt','mdr','hif','atg','senE','senF','pg','ag']),
+    html: legend(['base','core','pdl1','mhc','emt','mdr','hif','atg','senE','senF','pg','ag']) + ajuda(['dc','il2','qx']),
     jogo:'Quimio e radio deixam sobreviventes que podem virar resistentes (verde, azul-escuro, magenta) ou senescentes (bege). A CAR-T (tecla 5) chega na terceira missão ou depois de 70 s; usá-la pode selecionar clones sem o antígeno-alvo. Quando surgir a primeira senescente, chega também o senolítico (tecla 6). Quanto mais quimio e radio, mais senescentes; parte delas é multinucleada e brota filhas.',
     refs:['gottesman','levy','ewald','june','darosa']},
   f5:{t:'Recidiva', tag:'Fase 5 · Difícil',
-    bio:'Dois anos depois da cirurgia e da quimioterapia, os exames de acompanhamento mostram o câncer de volta no cólon e com um foco no fígado. Um tumor que volta depois do tratamento é formado pelos clones que sobreviveram a ele: a terapia funcionou como seleção natural. Uma hipótese em estudo é que parte das recidivas venha de células gigantes multinucleadas que sobreviveram ao tratamento e voltaram a gerar filhas.',
-    html: legend(['base','core','pg','pdl1','mdr','mhc','hif','atg','emt','senE','senF','ag']),
+    bio:'Quando uma resposta imune termina, a maior parte das células T que lutaram morre e uma parte pequena vira células de memória, que reagem mais rápido num reencontro. Você é uma delas, e por isso começa com a carga de grânulos no nível 2. Dois anos depois da cirurgia e da quimioterapia, os exames de acompanhamento mostram o câncer de volta no cólon e com um foco no fígado. Um tumor que volta depois do tratamento é formado pelos clones que sobreviveram a ele: a terapia funcionou como seleção natural. Uma hipótese em estudo é que parte das recidivas venha de células gigantes multinucleadas que sobreviveram ao tratamento e voltaram a gerar filhas.',
+    html: legend(['base','core','pg','pdl1','mdr','mhc','hif','atg','emt','senE','senF','ag']) + ajuda(['dc','il2','qx']),
     jogo:'O tumor já começa com KRAS, PD-L1, resistência à quimio e clones migratórios que correm para os vasos, ganha mutações a cada 40 s, se espalha mais rápido e pesa mais na saúde do paciente. Cada quimioterapia custa mais que a anterior (toxicidade acumulada). Quimio, radio, anti-PD-1 e senolítico já estão liberados. Duas senescentes multinucleadas já estão no cólon, brotando clones.',
-    refs:['nowell','gottesman','dunn']},
+    refs:['nowell','gottesman','dunn','kaech12']},
   cult:{t:'Placa de cultura', tag:'Fase extra · Ataque na placa',
     bio:'O tumor retirado na cirurgia foi dissociado e semeado numa placa de cultura; a cor rosa do meio vem do vermelho de fenol, um indicador de pH. Colocar células T junto com células ou organoides do tumor do próprio paciente (co-cultura) é um jeito real de testar se elas reconhecem e matam aquele câncer: Dijkstra e colegas fizeram isso com organoides de câncer colorretal. Um mesmo tumor carrega subclones diferentes (heterogeneidade intratumoral), e eles vão aparecer onda a onda.',
-    html: legend(['base','pdl1','emt','mdr','mhc','atg','ag','pg','core']) + '<h3>Contra-ataque</h3><p>Células encostadas em você drenam a viabilidade da sua célula T; as laranjas drenam mais, a menos que o anti-PD-1 esteja ativo. Há base para isso: uma linhagem de câncer de cólon com ligante de Fas matou células T em cultura (O’Connell 1996), e o PD-L1 do tumor pode levar células T ativadas à apoptose (Dong 2002). Mas o “contra-ataque por Fas” é debatido: outros grupos não o confirmaram em vários tumores (Restifo 2000). E células tumorais de verdade não perseguem células T: aqui isso é licença de jogo.</p>',
+    html: legend(['base','pdl1','emt','mdr','mhc','atg','ag','pg','core']) + ajuda(['il2']) + '<h3>Contra-ataque</h3><p>Células encostadas em você drenam a viabilidade da sua célula T; as laranjas drenam mais, a menos que o anti-PD-1 esteja ativo. Há base para isso: uma linhagem de câncer de cólon com ligante de Fas matou células T em cultura (O’Connell 1996), e o PD-L1 do tumor pode levar células T ativadas à apoptose (Dong 2002). Mas o “contra-ataque por Fas” é debatido: outros grupos não o confirmaram em vários tumores (Restifo 2000). E células tumorais de verdade não perseguem células T: aqui isso é licença de jogo.</p>',
     jogo:'São 7 ondas. Elimine todas as células de cada uma; entre ondas o meio é trocado e você recupera viabilidade. Na última, um esferoide tumoral brota células até ser destruído. Pendure-se na parede do poço e nos domos de matriz com o tentáculo para fugir do cerco. Todos os tratamentos estão liberados, mas a quimio no meio também te machuca e o feixe de radio te atinge se você estiver no círculo.',
     refs:['dijkstra','gerlinger','oconnell','restifo','dong']},
+  mv:{t:'O manto laranja', tag:'Multiverso · fora da história principal',
+    bio:'Uma célula T muda conforme os sinais que recebe. Com os sinais errados, uma célula T CD8+ pode parar de matar e passar a produzir interleucina-17 (IL-17), que ajuda alguns tumores a crescer. Aqui, essa mudança é um manto laranja que cobre você.',
+    html: legend(['base','core','mhc']) + ajuda(['tc17','il12','dc','qx']),
+    jogo:'Você começa coberta: corre mais e pula mais alto, mas o seu golpe faz o clone se dividir. A IL-12, no alto das fibras, arranca o manto. Depois disso, a massa solta gotas laranja que te seguem pelo chão, e duas bastam para te cobrir de novo. Pule ou se pendure para escapar.',
+    refs:['liu07','picard23']},
 };
 
 const SEN = {t:'Senescência', tag:'Estado celular · parada permanente',
@@ -408,6 +464,21 @@ const QX = {t:'Quimiotaxia', tag:'Sinal químico · CXCL9 e CXCL10',
   jogo:'As moléculas azuis no alto das fibras são sinais de quimiocina e aparecem em todas as fases; um novo surge a cada 20 s. Cada sinal dá 12 s de quimiotaxia: você rasteja 50% mais rápido e um feixe azul marca o clone vivo mais próximo, inclusive os sem MHC-I, translúcidos e difíceis de ver.',
   resp:'Guarde um sinal para quando chegar num órgão novo ou quando faltarem os últimos clones escondidos.', refs:['harlin09','mikucki15','friedl08']};
 
+const IL2 = {t:'Carga de grânulos', tag:'Sinal químico · IL-2', r:'il2',
+  bio:'A perforina e as granzimas ficam guardadas em grânulos, e a quantidade não é fixa. A interleucina-2 (IL-2), liberada sobretudo por células T auxiliares ativadas, aumenta a produção: em células T CD8+ de camundongo, quanto mais IL-2, mais granzimas e mais capacidade de matar (Janas 2005). A IL-15 tem efeito parecido. E ele passa: sem a citocina, as células perderam a capacidade de matar em 24 horas (Tamang 2006).',
+  jogo:'Cada molécula laranja sobe um nível da carga, até o 3. Você vê mais grânulos brilhando dentro da sua célula, derruba a massa até duas vezes mais rápido e demora menos entre um clone e outro. A carga cai um nível a cada 30 s.',
+  resp:'Junte 2 ou 3 antes de se prender à massa tumoral.', refs:['janas05','tamang06','pipkin10']};
+const DEN = {t:'Célula dendrítica', tag:'Aliada · apresentação de antígeno', r:'dc',
+  bio:'Dendríticas engolem restos de células mortas e mostram pedaços deles às células T. Em cultura, dendríticas humanas que captaram células apoptóticas ativaram células T CD8+; macrófagos não fizeram isso (Albert 1998). Em tumores de camundongo elas se juntam em volta dos vasos e oferecem às células T a IL-15, de que elas precisam para sobreviver e se multiplicar ali (Di Pilato 2021), e são uma fonte importante das quimiocinas CXCL9 e CXCL10 (Spranger 2017). O anti-PD-1 também depende delas: sentem o interferon-γ das células T e respondem com IL-12 (Garris 2018).',
+  html:'<h3>Interferon-γ, uma faca de dois gumes</h3><p>Quando a perda do MHC-I é só um desligamento, citocinas podem religá-lo; quando o gene está quebrado, não volta (Garrido 2010). O mesmo interferon-γ que devolve o clone à sua vista também o faz produzir PD-L1 (Garcia-Diaz 2017).</p>',
+  jogo:'Ela vai sozinha até os restos dos clones. Com 4 restos amadurece, brilha em laranja e vem até você. Encoste nela: a carga de grânulos vai ao máximo e você solta uma onda de interferon-γ, que devolve o MHC-I a cerca de 70% dos translúcidos por perto. Um em cada quatro deles vira PD-L1+ (laranja).',
+  resp:'Mate perto dela. Se a onda deixar clones laranja, use o anti-PD-1 (3).', refs:['albert98','dipilato21','spranger17','garris18','garrido10','garcia17']};
+
+const MANTO = {t:'A célula T que mudou de lado', tag:'Multiverso · célula Tc17', r:'tc17',
+  bio:'Isso existe. Em cultura, TGF-β e IL-6 fazem células T CD8+ de camundongo produzirem IL-17 e deixarem de ser citotóxicas, sem granzima B (Liu 2007). São as Tc17. No câncer de pâncreas, quanto mais Tc17 no tumor, menor a sobrevida; em camundongos, elas mudaram os fibroblastos, e esses fibroblastos aceleraram o tumor (Picard 2023). No cólon, a IL-17 age direto nas células que perderam o gene APC e as faz se multiplicar (Wang 2014), e pacientes com muitos genes de resposta Th17 no tumor tiveram pior prognóstico (Tosolini 2011).',
+  html:'<h3>Dá para voltar?</h3><p>Em camundongos, sim: a IL-12 transformou células Tc17 em células que produzem interferon-γ e voltam a matar (Tajima 2011). E a Tc17 nem sempre é vilã: transferidas para camundongos com tumores grandes, elas passaram a produzir interferon-γ e fizeram os tumores regredirem (Hinrichs 2009). O contexto decide.</p>',
+  jogo:'Coberta, cada golpe seu divide o clone, e os vizinhos se dividem mais rápido enquanto você está por perto. Três IL-12 arrancam o manto inteiro. A recarga da dendrítica também arranca tudo de uma vez.',
+  resp:'As moléculas de IL-12 têm um feixe azul-claro. Use a velocidade do manto para chegar nelas.', refs:['liu07','picard23','wang14','tosolini11','tajima11','hinrichs09']};
 const META = {t:'Metástase', tag:'O tumor se espalhou',
   bio:'Células tumorais entram nos vasos e viajam. Do cólon, o sangue venoso drena pela veia porta direto para o fígado, o sítio mais comum de metástase do câncer colorretal. Mesmo assim, espalhar-se é ineficiente: num modelo com células de melanoma injetadas no fígado de camundongos, só 1 em cada 40 células que saíram dos vasos formou micrometástase, e só 1 em cada 100 micrometástases virou tumor visível. Paget chamou essa dependência entre célula e órgão de “semente e solo”.',
   jogo:'Um novo foco apareceu. Veja no mapa (M) e viaje até lá: focos crescem mesmo quando você não está.',
@@ -468,45 +539,56 @@ const MUT = [
 ];
 const TRAIT = {pdl1:'PD-L1+', mhc:'sem MHC-I', mdr:'resiste à quimio', hif:'HIF-1α', ag:'sem antígeno CAR', emt:'migratório (EMT)', atg:'autofagia'};
 
-const REM = {t:'Remissão', d:'Zere clones e massas tumorais em todos os órgãos. Use o mapa para achar os focos.', p:()=>`${total()} clones e ${Object.values(ORG).filter(o => o.core > 0).length} massa(s) no corpo`, ok:()=>false};
+const REM = {t:'Remissão', fala:'Falta pouco. Confira o mapa: pode haver foco em outro órgão.', d:'Zere clones e massas tumorais em todos os órgãos. Use o mapa para achar os focos.', p:()=>`${total()} clones e ${Object.values(ORG).filter(o => o.core > 0).length} massa(s) no corpo`, ok:()=>false};
 const MIS = [
-  {t:'Siga as quimiocinas', d:'Mire numa fibra, segure o tentáculo (clique ou botão) e alcance os 3 sinais azuis no alto das fibras.', p:()=>bDone+'/3', ok:()=>bDone>=3, start:()=>spawnBeacons(),
+  {t:'Siga as quimiocinas', d:'Mire numa fibra, segure o tentáculo (clique ou botão) e alcance os 3 sinais azuis no alto das fibras.', p:()=>bDone+'/3', ok:()=>bDone>=3, start:()=>spawnBeacons(), fala:'As quimiocinas são o meu rastro. Siga as azuis.',
     card:{t:'Siga as quimiocinas', tag:'Missão 1', bio:'Células T não patrulham ao acaso. No tecido elas se movem de forma amebóide, emitindo protrusões e se ancorando na matriz extracelular, guiadas por sinais químicos chamados quimiocinas.',
       jogo:'Os tentáculos exageram essas protrusões. Mire numa fibra de colágeno ou num vaso, segure o clique e você se puxa até lá. Cada sinal azul também dá 12 s de quimiotaxia: mais velocidade e um feixe que aponta o clone mais próximo.', refs:['friedl08','harlin09']}},
-  {t:'Ataque citotóxico', d:'Mire num clone roxo e clique (ou toque em Atacar): o tentáculo leva você até ele.', p:()=>Math.min(kills,3)+'/3', ok:()=>kills>=3,
+  {t:'Ataque citotóxico', d:'Mire num clone roxo e clique (ou toque em Atacar): o tentáculo leva você até ele.', p:()=>Math.min(kills,3)+'/3', ok:()=>kills>=3, fala:'Roxo é tumor. Encoste, confira com o TCR e não hesite.',
     card:{t:'Ataque citotóxico', tag:'Missão 2', bio:'O receptor da célula T (TCR) reconhece pedaços de proteínas mutadas que o tumor exibe na superfície, presos ao MHC de classe I. Ao reconhecer, a célula T se prende ao alvo e pressiona protrusões de actina contra a membrana dele. É na base dessas protrusões que sai a perforina, que abre poros para as granzimas, e estas disparam a apoptose. Essa zona de contato se chama sinapse imunológica.',
       jogo:'Mire num clone e clique (no celular, o botão Tentáculo vira Atacar). O tentáculo se prende nele, puxa você até lá e, no contato, você o mata. É o mesmo tentáculo que te pendura nas fibras.', refs:['tamzalit19','vosko','dunn']}},
-  {t:'Contenha o tumor primário', d:'Elimine 12 clones no total. Eles continuam se dividindo.', p:()=>Math.min(kills,12)+'/12', ok:()=>kills>=12,
-    card:{t:'Uma corrida contra a divisão', tag:'Missão 3', bio:'Um tumor é uma população em evolução: cada divisão pode gerar um clone um pouco diferente, e os que escapam do sistema imune ou dos remédios deixam mais descendentes. Quando quem seleciona é o sistema imune, isso se chama imunoedição.',
+  {t:'Encha os grânulos', d:'Pegue 2 moléculas de IL-2 (laranja, perto do chão): com mais grânulos você injeta mais rápido.', p:()=>Math.min(iDone,2)+'/2', ok:()=>iDone>=2, start:()=>{ pinga(3, 1); }, card:IL2, fala:'Está matando devagar? A IL-2 enche você de grânulos.'},
+  {t:'Contenha o tumor primário', d:'Elimine 12 clones no total. Eles continuam se dividindo.', p:()=>Math.min(kills,12)+'/12', ok:()=>kills>=12, fala:'Eles se dividem enquanto você descansa.',
+    card:{t:'Uma corrida contra a divisão', tag:'Missão 4', bio:'Um tumor é uma população em evolução: cada divisão pode gerar um clone um pouco diferente, e os que escapam do sistema imune ou dos remédios deixam mais descendentes. Quando quem seleciona é o sistema imune, isso se chama imunoedição.',
       jogo:'Os clones se dividem sozinhos. A saúde do paciente cai conforme o tumor cresce.', refs:['nowell','dunn']}},
-  {t:'Tratamento sistêmico', d:'Aplique a quimioterapia (tecla 1).', p:()=>'', ok:()=>used.chemo>=1},
-  {t:'Dose no alvo', d:'Elimine 3 clones com um único disparo de radioterapia (tecla 2, mire no chão).', p:()=>bestRadio+'/3', ok:()=>bestRadio>=3},
-  {t:'Siga a metástase', d:'Abra o mapa (M) e viaje até o fígado.', p:()=>'', ok:()=>cur==='figado', start:()=>{ if (cur !== 'figado' && ORG.figado.b < 1 && !(ORG.figado.core > 0)) seed('figado', 4); }},
+  {t:'Tratamento sistêmico', d:'Aplique a quimioterapia (tecla 1).', p:()=>'', ok:()=>used.chemo>=1, fala:'Acharam o tumor na colonoscopia. A quimio de Helena começa agora.'},
+  {t:'Dose no alvo', d:'Elimine 3 clones com um único disparo de radioterapia (tecla 2, mire no chão).', p:()=>bestRadio+'/3', ok:()=>bestRadio>=3, fala:'Agora a radio. Mire onde há muitos juntos, perto dos vasos.'},
+  {t:'Siga a metástase', d:'Abra o mapa (M) e viaje até o fígado.', p:()=>'', ok:()=>cur==='figado', fala:'Apareceu uma mancha no fígado de Helena. Vá pelo mapa.', start:()=>{ if (cur !== 'figado' && ORG.figado.b < 1 && !(ORG.figado.core > 0)) seed('figado', 4); }},
   REM,
 ];
-const colonMass = {t:'Destrua a massa do cólon', d:'Segure o clique na massa roxa para injetar grânulos e combine com quimio, radio e CAR-T.', p:()=>Math.ceil(ORG.colon.core/ORG.colon.max*100)+'%', ok:()=>!(ORG.colon.core > 0)};
-const ktM = (k, n, t, d) => ({t, d, p:()=>Math.min(kt[k]||0, n)+'/'+n, ok:()=>(kt[k]||0) >= n});
+const dcM = d => ({t:'Alimente a dendrítica', d, p:()=>den ? (den.ok ? 'Ela está pronta!' : den.n + '/4 restos') : '', ok:()=>dDone>=1});
+const colonMass = {t:'Destrua a massa do cólon', fala:'Enquanto a massa existir, ela solta clones novos.', d:'Segure o clique na massa roxa para injetar grânulos e combine com quimio, radio e CAR-T.', p:()=>Math.ceil(ORG.colon.core/ORG.colon.max*100)+'%', ok:()=>!(ORG.colon.core > 0)};
+const ktM = (k, n, t, d, fala) => ({t, d, fala, p:()=>Math.min(kt[k]||0, n)+'/'+n, ok:()=>(kt[k]||0) >= n});
 if (F === 'f2') MIS.splice(0, MIS.length,
-  {t:'Imunoedição', d:'Elimine 8 clones e repare nas variantes que sobram.', p:()=>Math.min(kills,8)+'/8', ok:()=>kills>=8},
-  ktM('pdl1', 3, 'Solte o freio', 'Ative o anti-PD-1 (3) e elimine 3 clones laranja (PD-L1+). Ele é liberado quando eles surgirem.'),
-  ktM('mhc', 3, 'Missing self', 'Chame as células NK (4) para eliminar 3 clones translúcidos (sem MHC-I). Elas são liberadas quando eles surgirem.'),
+  {t:'Imunoedição', d:'Elimine 8 clones e repare nas variantes que sobram.', p:()=>Math.min(kills,8)+'/8', ok:()=>kills>=8, fala:'Repare nas cores: quem sobra é quem aprendeu a escapar.'},
+  Object.assign(dcM('Deixe a dendrítica (azul-gelo) comer 4 restos de clones mortos. Quando ela brilhar, encoste nela.'), {card:DEN, fala:'Mate perto de mim. Eu como os restos e te devolvo carga.'}),
+  ktM('pdl1', 3, 'Solte o freio', 'Ative o anti-PD-1 (3) e elimine 3 clones laranja (PD-L1+). Ele é liberado quando eles surgirem.', 'Os laranjas apertam o seu freio. Com o anti-PD-1 (3) ele não funciona.'),
+  ktM('mhc', 3, 'Missing self', 'Elimine 3 clones translúcidos (sem MHC-I): chame as NK (4) ou traga-os de volta com o interferon da dendrítica.', 'Os translúcidos apagaram a identidade. As NK os enxergam, e o interferon traz parte deles de volta.'),
   REM);
 if (F === 'f3') MIS.splice(0, MIS.length,
-  ktM('emt', 4, 'Corte a fuga', 'Intercepte 4 clones migratórios (alongados) antes que deixem o órgão: no caminho ou já dentro do vaso.'),
+  ktM('emt', 4, 'Corte a fuga', 'Intercepte 4 clones migratórios (alongados) antes que deixem o órgão: no caminho ou já dentro do vaso.', 'Os alongados correm para os vasos. Chegue antes.'),
   Object.assign({}, colonMass, {d:'Segure o clique (ou Atacar) na massa roxa grande para injetar grânulos; quimio e radio também arrancam pedaços.'}),
   REM);
 if (F === 'f4') MIS.splice(0, MIS.length,
-  {t:'Seleção darwiniana', d:'Aplique a quimio (1) duas vezes e repare em quem sobrevive.', p:()=>Math.min(used.chemo,2)+'/2', ok:()=>used.chemo>=2},
-  ktM('sen', 2, 'Limpe os senescentes', 'Elimine 2 clones senescentes (bege): eles aceleram os vizinhos. O senolítico (6) pega as do estado E, com extensões.'),
-  Object.assign({}, colonMass, {t:'CAR-T contra a massa', d:'A CAR-T chegou (tecla 5). Destrua a massa do cólon combinando CAR-T, radio, quimio e o tentáculo.', start:()=>unlock('cart')}),
+  {t:'Seleção darwiniana', d:'Aplique a quimio (1) duas vezes e repare em quem sobrevive.', p:()=>Math.min(used.chemo,2)+'/2', ok:()=>used.chemo>=2, fala:'Cada quimio escolhe quem fica. Veja quem sobra.'},
+  ktM('sen', 2, 'Limpe os senescentes', 'Elimine 2 clones senescentes (bege): eles aceleram os vizinhos. O senolítico (6) pega as do estado E, com extensões.', 'As beges não se dividem, mas aceleram as vizinhas.'),
+  dcM('Deixe a dendrítica comer 4 restos (os da quimio e da radio também servem) e encoste nela quando brilhar.'),
+  Object.assign({}, colonMass, {t:'CAR-T contra a massa', fala:'As células modificadas de Helena chegaram. Abra caminho para elas.', d:'A CAR-T chegou (tecla 5). Destrua a massa do cólon combinando CAR-T, radio, quimio e o tentáculo.', start:()=>unlock('cart')}),
   REM);
 if (F === 'f5') MIS.splice(0, MIS.length,
-  Object.assign(ktM('pg', 2, 'As sementes da recidiva', 'Elimine as 2 senescentes multinucleadas do cólon: parecem senescentes comuns, mas têm vários núcleos e brotam clones novos.'), {card:PGCC}),
+  Object.assign(ktM('pg', 2, 'As sementes da recidiva', 'Elimine as 2 senescentes multinucleadas do cólon: parecem senescentes comuns, mas têm vários núcleos e brotam clones novos.', 'Conte os núcleos. As que têm vários são as que brotam.'), {card:PGCC}),
   colonMass,
-  {t:'Limpe o fígado', d:'Viaje pelo mapa (M) e elimine o foco do fígado.', p:()=>burden('figado')+' clones'+(ORG.figado.core > 0 ? ' + massa' : ''), ok:()=>burden('figado') === 0 && !(ORG.figado.core > 0)},
+  {t:'Limpe o fígado', fala:'O fígado outra vez. Vá pelo mapa.', d:'Viaje pelo mapa (M) e elimine o foco do fígado.', p:()=>burden('figado')+' clones'+(ORG.figado.core > 0 ? ' + massa' : ''), ok:()=>burden('figado') === 0 && !(ORG.figado.core > 0)},
   REM);
 if (CULT) MIS.splice(0, MIS.length,
   {t:'Ataque na placa', d:'Sobreviva às ondas e elimine todas as células tumorais.', p:()=>`Onda ${Math.max(1, wv+1)}/${WAVES.length} · ${nAlive} células`, ok:()=>false});
+
+if (MV) MIS.splice(0, MIS.length,
+  {t:'Teste a força nova', d:'Ataque 3 clones e veja o que acontece.', p:()=>Math.min(golpes,3)+'/3', ok:()=>golpes>=3},
+  {t:'Arranque o manto', d:'Alcance 3 moléculas de IL-12 (azul-claras, com um feixe de luz) no alto das fibras.', p:()=>Math.round(P.man*100)+'% coberta', ok:()=>P.man<=0, start:()=>{ PH.dc = true; fazDen(); poeDoze(3); }, card:MANTO, fala:'Pare! Cada golpe seu alimenta o tumor. Cheguei tarde, mas trouxe IL-12.'},
+  {t:'Volte a ser você', d:'Elimine 8 clones com as suas granzimas e fuja das gotas laranja: elas só andam pelo chão.', p:()=>Math.min(kills,8)+'/8', ok:()=>kills>=8, fala:'Duas gotas laranja bastam para te cobrir de novo. Pendure-se.'},
+  Object.assign({}, colonMass, {t:'Feche a fonte', fala:'As gotas saem da massa. Acabe com ela.', d:'Segure o clique (ou Atacar) na massa roxa: é dela que saem as gotas.'}),
+  REM);
 
 const SOMA = {t:'Golpes que se somam', tag:'Massa tumoral',
   bio:'A célula T não come o alvo: ela injeta. No contato, libera grânulos com perforina, que abre poros na membrana, e granzimas, que entram e disparam a apoptose. Em tumores sólidos um golpe só costuma não bastar: a célula atingida se recupera se ficar sozinha, mas os danos se somam quando os golpes chegam em sequência. No estudo de Weigelin e colegas, 3 golpes seguidos separaram as células que morriam das que se recuperavam. Os restos são engolidos por fagócitos, como os macrófagos.',
@@ -521,6 +603,10 @@ const SIMP = `<ul>
 <li>O ataque da célula T também mata por apoptose (granzimas ativam caspases); no jogo ele aparece como um estouro rápido, e só quimio e radio mostram o encolhimento e as bolhas.</li>
 <li>Na massa, cada lobo leva 3 descargas em um segundo e pouco; na vida real os golpes vêm de várias células T e se somam quando chegam com menos de 50 minutos de intervalo (Weigelin 2021). Os pedaços que se soltam representam células em apoptose.</li>
 <li>O tentáculo que puxa você até o clone é exagero: a célula T real rasteja até encostar no alvo e só usa protrusões curtas no contato.</li>
+<li>Carga de grânulos: na vida real a IL-2 leva horas a dias para encher uma célula T de granzimas, e o efeito se apaga em cerca de um dia; no jogo são segundos. As moléculas têm quase o seu tamanho para você enxergá-las.</li>
+<li>A dendrítica: na vida real amadurecer leva horas, e o encontro que ativa uma célula T pela primeira vez acontece no linfonodo. Dendra representa muitas dendríticas, porque cada uma vive pouco. Os números do interferon-γ (70% e 1 em 4) são do jogo.</li>
+<li>Helena, a médica e a história são inventadas.</li>
+<li>O manto laranja é uma metáfora: a célula Tc17 não é coberta por nada, ela troca os genes que mantém ligados, e isso leva dias. A velocidade e o pulo a mais são do jogo. A ligação entre células T CD8+ com IL-17 e tumor que cresce mais rápido foi mostrada no pâncreas; no cólon, a evidência é da IL-17 em geral.</li>
 <li>Os estados senescentes E e F foram descritos em glioblastoma tratado com temozolomida (da Rosa 2026); o jogo os transporta para o tumor de cólon, e os tempos de transição são do jogo.</li>
 <li>Senescentes multinucleadas: no jogo toda multinucleada é senescente e brota filhas; na vida real muitas morrem ou ficam paradas, e se senescência e poliploidia induzidas por terapia são o mesmo fenômeno ainda é debatido (Sikora 2020).</li>
 <li>Os tecidos são esquemáticos: a proporção de hepatócitos binucleados, o tamanho das células e a densidade de criptas não estão em escala.</li>
@@ -532,8 +618,8 @@ function refHTML(ks){ return '<div class="refs"><h3>Referências</h3>' + ks.map(
 for (const a of AB) a.card.r = a.id;
 for (const m of MUT) m.r = m.clone ? m.id : m.id === 'vegf' ? 'core' : 'base';
 for (const m of MIS) if (m.card && !m.card.r) m.card.r = 'T';
-SEN.r = 'senE'; PGCC.r = 'pg'; META.r = 'emt'; QX.r = 'T';
-['base','pdl1','emt','mdr','pg','core'].forEach((r, i) => Object.values(BRIEF)[i].r = r);
+SEN.r = 'senE'; PGCC.r = 'pg'; META.r = 'emt'; QX.r = 'qx';
+['base','pdl1','emt','mdr','pg','core','tc17'].forEach((r, i) => Object.values(BRIEF)[i].r = r);
 document.querySelectorAll('[data-r]').forEach(e => e.outerHTML = ret(e.dataset.r));
 function cardHTML(c, noTitle){
   return (noTitle ? '' : `<div class="cab">${c.r ? ret(c.r) : ''}<div><p class="tag">${c.tag||''}</p><h2>${c.t}</h2></div></div>`)
@@ -543,6 +629,64 @@ function cardHTML(c, noTitle){
     + (c.resp ? `<h3>Como responder</h3><p>${c.resp}</p>` : '')
     + (c.refs ? refHTML(c.refs) : '');
 }
+
+// ---------- história: planos em 3D na abertura de cada fase ----------
+// q: filme com movimento, em FILME (s segundos). Sem q, a câmera gira em volta de v ('core', 'T', 'den', 'vaso' ou uma lista de clones montados só para a cena); d: distância; junto: a dendrítica ao seu lado
+const HIST = {
+  f1:{t:'Capítulo 1 · O alarme', l:[
+    {q:'colonia', s:11, t:'Helena tem 58 anos, dá aula de ciências e vinha adiando a colonoscopia. No cólon dela, uma célula começou a se dividir e não parou mais.'},
+    {q:'restos', s:8.5, t:'Dendra, uma célula dendrítica, passou por ali, engoliu os restos de duas delas e saiu levando um pedaço.'},
+    {q:'linfonodo', s:10, t:'No linfonodo, ela mostrou o pedaço a uma célula T depois da outra. Quase nenhuma tinha o receptor que encaixa. Você tinha.'},
+    {q:'sangue', s:7, t:'Você se multiplicou e entrou no sangue.'},
+    {q:'chegada', s:9, t:'Agora acaba de chegar ao cólon. Helena ainda não sabe de nada. Você já sabe.'}],
+    fim:'O tratamento começou cedo e o primeiro exame veio melhor do que a médica esperava. Dendra não comemorou: entre os restos havia células que ela nunca tinha visto.'},
+  f2:{t:'Capítulo 2 · Invisíveis', l:[
+    {v:'core', d:17, t:'Três meses de tratamento. O tumor encolheu e depois parou de encolher.'},
+    {v:[{pdl1:1},{mhc:1}], d:9, t:'As células que sobraram são as que aprenderam a se esconder. Umas apertam o seu freio. Outras apagaram a própria identidade.'},
+    {v:'T', junto:1, d:10, t:'Dendra veio do linfonodo trabalhar ao seu lado. Ela come os restos do que você mata e devolve em sinais que te deixam mais forte.'}],
+    fim:'O anti-PD-1 entrou no tratamento e as imagens melhoraram. Na mesma semana, Helena sentiu uma dor nova, do lado direito, embaixo das costelas.'},
+  f3:{t:'Capítulo 3 · A fuga', l:[
+    {v:'vaso', d:11, t:'O sangue que sai do cólon passa primeiro pelo fígado. Para uma célula tumoral, é o caminho mais curto para fora daqui.'},
+    {v:[{emt:1}], d:7.5, t:'Algumas largaram as vizinhas, se alongaram e começaram a rastejar para os vasos.'},
+    {v:'T', junto:1, d:10, t:'Helena faz uma ressonância na sexta. O que vai aparecer nela depende de quantas você alcançar até lá.'}],
+    fim:'A ressonância mostrou uma mancha só, pequena, e ela sumiu nos meses seguintes. Helena voltou a dar aula às terças.'},
+  f4:{t:'Capítulo 4 · Quem sobrou', l:[
+    {v:'core', d:17, t:'A massa do cólon voltou a crescer, e a quimio que funcionava já não funciona igual.'},
+    {v:[{sen:1}], d:9, t:'Algumas células feridas não morreram, mas também não se dividem. Ficaram ali, mandando sinais que aceleram as vizinhas.'},
+    {v:'T', junto:1, d:10, t:'A médica ofereceu a Helena um estudo clínico: células T dela mesma, modificadas em laboratório. O reforço está a caminho.'}],
+    fim:'Helena operou, terminou o tratamento e os exames ficaram limpos. Quase todas as suas irmãs morreram, como acontece quando o alarme passa. Você ficou.'},
+  f5:{t:'Capítulo 5 · A volta', l:[
+    {v:'T', d:9, t:'Dois anos depois. Você virou uma célula T de memória e passa os dias patrulhando sem encontrar nada.'},
+    {v:[{sen:1, pg:5}], d:9, t:'Mas alguma coisa também tinha ficado: uma célula enorme, com vários núcleos, que passou dois anos quieta e voltou a brotar filhas.'},
+    {v:'T', junto:1, d:10, t:'Dendra viveu poucas semanas, como toda dendrítica. Esta é outra e nunca te viu, mas traz o mesmo pedaço de proteína. Você o reconhece na hora.'},
+    {v:'T', d:7.5, t:'Desta vez você não começa do zero: seus grânulos já estão prontos.'}],
+    fim:'Helena levou os exames para mostrar à turma. Escreveu “remissão” no quadro e explicou por que não escreveu “cura”. No cólon dela, você continua patrulhando.'},
+  cult:{t:'Capítulo extra · Enquanto isso, no laboratório', l:[
+    {q:'pipeta', s:10, t:'Um pedaço do tumor retirado de Helena foi desfeito em células soltas, e elas foram parar numa placa de cultura.'},
+    {q:'voce', s:8, t:'Depois, o laboratório pingou células T dela por cima. Uma delas é você.'},
+    {q:'cerco', s:10, t:'Querem saber o que funciona antes de tratar Helena. Cada onda de células é uma pergunta, e você faz parte da resposta.'}],
+    fim:'O resultado coube num gráfico de barras e ajudou a escolher o próximo tratamento de Helena.'},
+  mv:{t:'Multiverso · O manto laranja', l:[
+    {q:'chegada', s:8, t:'Em outro universo, Dendra se atrasou, e você entrou no tumor sem ninguém por perto.'},
+    {q:'gotas', s:8, t:'O tumor soltou TGF-β e IL-6. Juntos, esses sinais mudam os genes que uma célula T liga e desliga.'},
+    {q:'manto', s:9, t:'Uma camada laranja sobe pelos seus tentáculos. Você fica mais rápida e mais solta, e as suas granzimas somem.'},
+    {q:'poder', s:9, t:'As células do tumor não fogem de você. Elas crescem quando você chega perto.'}],
+    fim:'O tumor perdeu a célula que trabalhava para ele. Dendra guardou um pedaço do manto para mostrar às outras: é bom reconhecer esse laranja de longe.'},
+}[F];
+// ---------- desafios: 2 por fase, além de vencer. Valem estrelas guardadas no aparelho ----------
+const DES = { // [texto, condição, 1 = só vale se vencer]
+  f1:[['Chegue à carga 3 de grânulos', ()=>P.ven >= 3], ['Vença com 60% ou mais de saúde', ()=>H >= 60, 1]],
+  f2:[['Receba 2 recargas da dendrítica', ()=>dDone >= 2], ['Traga 3 clones translúcidos de volta com o interferon-γ', ()=>volta >= 3]],
+  f3:[['Pegue 3 clones dentro do vaso', ()=>kt.vaso >= 3], ['Estoure 5 lobos da massa com a carga 3', ()=>kt.lobo >= 5]],
+  f4:[['Elimine 3 senescentes multinucleadas', ()=>kt.pg >= 3], ['Vença com no máximo 3 quimios', ()=>used.chemo <= 3, 1]],
+  f5:[['Receba 3 recargas da dendrítica', ()=>dDone >= 3], ['Destrua as duas massas, do cólon e do fígado', ()=>!(ORG.colon.core > 0) && !(ORG.figado.core > 0)]],
+  mv:[['Vença sem deixar o manto voltar', ()=>!recaidas, 1], ['Estoure 4 lobos da massa com a carga 3', ()=>kt.lobo >= 4]],
+  cult:[['Pegue 5 moléculas de IL-2', ()=>iDone >= 5], ['Vença com 50% ou mais de viabilidade', ()=>H >= 50, 1]],
+}[F];
+const feito = [0, 0], estrelas = f => { const b = +VIS.guarda('pi-est-' + f) || 0; return [1,2,4].map(k => b & k ? '★' : '☆').join(''); };
+const listaDes = venceu => '<ul class="des">' + [['Vença a fase', venceu], ...DES.map((d, i) => [d[0], feito[i]])].map(([t, ok]) => `<li class="${ok ? 'ok' : ''}">${t}</li>`).join('') + '</ul>';
+function verDes(fim){ DES.forEach((d, i) => { if (!feito[i] && !!d[2] === !!fim && d[1]()){ feito[i] = 1; if (!fim){ toast('Desafio cumprido: ' + d[0]); sfx('mut'); } } }); }
+BRIEF[F].html += '<h3>Desafios da fase</h3>' + listaDes(0);
 
 // ---------- estado ----------
 // dificuldade por fase: mt = intervalo entre mutações, ts = escala dos tempos de MUT, drain = peso do tumor na saúde, chemo = custo extra por uso
@@ -558,6 +702,7 @@ const PH = {
   f5:{mt0:25, mt:40, ts:.5, met0:50, met:35, cap:22, drain:1.4, chemo:5, acq:['kras','pdl1','mdr','emt'], on:['chemo','radio','pd1','seno'], pool:MUT.map(m => m.id), can:['chemo','radio','pd1','nk','cart','seno'],
     pg:1, org:{colon:{b:18, core:400, max:400, pg:2}, figado:{b:8, core:160, max:160}}},
   cult:{mt0:1e9, mt:1e9, ts:1, met0:1e9, met:1e9, cap:30, drain:0, chemo:0, acq:[], on:['chemo','radio','pd1','nk','cart','seno'], pool:[], can:['chemo','radio','pd1','nk','cart','seno'], pg:1},
+  mv:{mt0:60, mt:60, ts:1, met0:1e9, met:1e9, cap:18, drain:1.1, chemo:2, acq:['kras','tp53'], on:['chemo','radio'], pool:['mhc'], can:['chemo','radio','nk'], org:{colon:{b:10, core:240, max:240}}},
 }[F];
 const ORG = CULT ? {placa:{n:'Placa de cultura', c:'#c9adc9', fog:0x8c2a48, b:0, x:0, y:0}} : {
   colon:{n:'Cólon', c:'#e9a3bd', fog:0x5a2340, b:14, core:300, max:300, x:114, y:212},
@@ -566,6 +711,7 @@ const ORG = CULT ? {placa:{n:'Placa de cultura', c:'#c9adc9', fog:0x8c2a48, b:0,
   peritonio:{n:'Peritônio', c:'#e9c7a3', fog:0x4a3024, b:0, x:150, y:246},
 };
 if (PH.org) for (const k in PH.org) Object.assign(ORG[k], PH.org[k]);
+if (MV) Object.assign(VIS.CLIMA.colon, {ceu:[.2,.25,.42], sol:0xdfe6ff, contra:0xffa060, carne:0x8a4a78, tom:[.98,1,1.05], sat:.94}); // outro universo: luz fria, para o laranja se destacar
 const ROUTES = CULT ? [] : [['colon','figado'],['colon','peritonio'],['figado','pulmao']];
 const R = 60, RANGE = 34;
 const rnd = (a,b) => a + Math.random()*(b-a);
@@ -573,10 +719,12 @@ let state = 'start', T = 0, cur = CULT ? 'placa' : 'colon', H = 100, kills = 0, 
 let mutT = PH.mt0, metT = PH.met0, hudT = 0, nAlive = 0, metaShown = F === 'f5';
 let wv = -1, wvT = 4, hurtT = 0, senShown = false, pgShown = F === 'f5'; // ondas da placa de cultura
 const WAVES = [[8], [10,'pdl1'], [12,'emt'], [12,'mdr'], [14,'mhc'], [14,'atg'], [14,'ag',200]]; // [células, traço novo, vida do esferoide]
-const used = {chemo:0, radio:0, pd1:0, nk:0, cart:0, seno:0}, buff = {pd1:0, qx:0}; let qT = 6; // qT: tempo até o próximo sinal de quimiocina
+const used = {chemo:0, radio:0, pd1:0, nk:0, cart:0, seno:0}, buff = {pd1:0, qx:0, ifn:0}; let qT = 6; // qT: tempo até o próximo sinal de quimiocina
 const acq = new Set(PH.acq), has = k => acq.has(k);
 const seen = [], cardQ = [];
 if (F === 'f5') seen.push(META);
+let iDone = 0, dDone = 0, volta = 0, gT = 10; // IL-2 pegas, recargas da dendrítica, clones que recuperaram o MHC-I, tempo até a próxima IL-2
+PH.dc = !CULT && !MV && F !== 'f1';
 const kt = {}; // eliminações por traço, para as missões
 PH.acq.forEach(k => seen.push(MUT.find(m => m.id === k)));
 const cap = () => PH.cap + (has('vegf') ? 12 : 0);
@@ -638,7 +786,7 @@ function espalha(k, mats, M, C){
   if (!M.length) return;
   const a = faz(GEO[k], M.length), b = GEO[k] === LEV[k] ? null : faz(LEV[k], M.length),
     ix = M.map((_, x) => x), dist = x => Math.hypot(M[x].elements[12]-cam.position.x, M[x].elements[14]-cam.position.z);
-  relevo.push(p => { let i = 0, j = 0; ix.sort((x, y) => dist(y) - dist(x)); a.renderOrder = -dist(ix[ix.length-1])/1e3; if (b) b.renderOrder = -1; ix.forEach(x => { const m = M[x], e = m.elements, perto = !b || Math.hypot(e[12]-p.x, e[14]-p.z) < 26; if (perto){ a.setMatrixAt(i, m); a.setColorAt(i++, C[x]); } else { b.setMatrixAt(j, m); b.setColorAt(j++, C[x]); } }); for (const [o, n] of b ? [[a,i],[b,j]] : [[a,i]]){ o.count = n; o.instanceMatrix.needsUpdate = o.instanceColor.needsUpdate = true; } });
+  relevo.push(p => { let i = 0, j = 0; ix.sort((x, y) => dist(y) - dist(x)); a.renderOrder = -dist(ix[ix.length-1])/1e3; if (b) b.renderOrder = -1; ix.forEach(x => { const m = M[x], e = m.elements; if (cenas && cenas.r && Math.hypot(e[12]-cenas.p.x, e[14]-cenas.p.z) < cenas.r) return; const perto = !b || Math.hypot(e[12]-p.x, e[14]-p.z) < 26; if (perto){ a.setMatrixAt(i, m); a.setColorAt(i++, C[x]); } else { b.setMatrixAt(j, m); b.setColorAt(j++, C[x]); } }); for (const [o, n] of b ? [[a,i],[b,j]] : [[a,i]]){ o.count = n; o.instanceMatrix.needsUpdate = o.instanceColor.needsUpdate = true; } });
 }
 function build(key){
   if (world){ world.traverse(o => { if (o.isInstancedMesh) o.dispose(); else if (o.geometry && o.userData.minha) o.geometry.dispose(); if (o.userData.livra) o.userData.livra(); }); scene.remove(world); }
@@ -683,10 +831,13 @@ function build(key){
 }
 
 // ---------- jogador: célula T com tentáculos ----------
-const P = {pos:new V3(0,1.1,0), vel:new V3(), r:1.1, exh:0, atk:0};
+const P = {pos:new V3(0,1.1,0), vel:new V3(), r:1.1, exh:0, atk:0, ven:F === 'f5' ? 2 : 0, venT:30, venV:0};
+// carga de grânulos, de 0 a 3: intervalo entre descargas na massa e pausa depois de cada clone. Sem mais citocina, cai um nível a cada 30 s
+const CARGA = 30, INJ = [.42,.3,.22,.16], PAUSA = [.5,.4,.3,.22];
+const enche = n => { P.ven = Math.min(3, P.ven + n); P.venT = CARGA; sfx('carga'); };
 // estado da célula T = cor: normal, exausta, freio PD-1 bloqueado
 const PCOR = {n:[0x3fa6cf,0x1f8fb0,0x7be4ff,0x35b8e8], x:[0x87898f,0x1c1c20,0xa8a8b0,0x777777], a:[0x46c58a,0x30c070,0x9affc8,0x4df09a]};
-const pMat = cel({cor:PCOR.n[0], trans:PCOR.n[2], borda:0x5fe8ff, bk:.55, rk:.8, nuc:0x2b34a8, graos:0xffc46a, nucleos:[[0,-.04,0,.6]], ver:.95, fundo:.5, mexe:.045, freq:2.1, asp:.34, micro:.3, props:{emissive:PCOR.n[1], emissiveIntensity:.22}});
+const pMat = cel({cor:PCOR.n[0], trans:PCOR.n[2], borda:0x5fe8ff, bk:.55, rk:.8, nuc:0x2b34a8, graos:0xffc46a, nucleos:[[0,-.04,0,.6]], ver:.95, fundo:.5, mexe:.045, freq:2.1, asp:.34, micro:.3, manto:MV, props:{emissive:PCOR.n[1], emissiveIntensity:.22}});
 const pMesh = sombra(new THREE.Mesh(GEO.celT, pMat)); scene.add(pMesh);
 // sombras de mancha só onde não há sombra de verdade (nível baixo, celular)
 const shGeo = new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
@@ -695,7 +846,7 @@ const pShadow = new THREE.Mesh(shGeo, shMat()); pShadow.visible = !VIS.Q.sombra;
 const NSH = 96, shadows = new THREE.InstancedMesh(shGeo, shMat(), NSH);
 shadows.instanceMatrix.setUsage(THREE.DynamicDrawUsage); shadows.frustumCulled = false; shadows.visible = !VIS.Q.sombra; scene.add(shadows);
 const dm = new THREE.Object3D(), tmp = new V3(), tmp2 = new V3(), ctl = new V3();
-const makeTube = () => { const m = VIS.tubo({cor:PCOR.n[0], trans:PCOR.n[2], borda:0x5fe8ff, bk:.55, rk:.8, asp:.3, props:{emissive:PCOR.n[1], emissiveIntensity:.28}}); scene.add(m); return m; };
+const makeTube = () => { const m = VIS.tubo({cor:PCOR.n[0], trans:PCOR.n[2], borda:0x5fe8ff, bk:.55, rk:.8, asp:.3, manto:MV, props:{emissive:PCOR.n[1], emissiveIntensity:.28}}); scene.add(m); return m; };
 function tube(m, a, b, lift, r0, r1, f){ ctl.addVectors(a,b).multiplyScalar(.5); ctl.y += lift; m.poe(a, b, ctl, r0, r1, f); } // a curva e o calibre são calculados na placa de vídeo
 const legs = [0,1,2,3,4].map(i => ({a:i/5*Math.PI*2, f:new V3(), from:new V3(), to:new V3(), s:1}));
 const legTubes = legs.map(makeTube), grabTube = makeTube();
@@ -826,8 +977,8 @@ function navega(c, dt){
   c.dead = .001; burst(c.p, c.m.material.color, 9, 3, tmp2.multiplyScalar(1.2), 1.3, .5);
   if (!morreSangue){ morreSangue = true; toast('O clone se desfez no sangue: a maioria não sobrevive à viagem'); }
 }
-function kill(c, quiet){ if (c.dead) return; c.dead = .001; kills++;
-  for (const k in c.tr) kt[k] = (kt[k] || 0) + 1; if (c.sen) kt.sen = (kt.sen || 0) + 1; if (c.pg) kt.pg = (kt.pg || 0) + 1;
+function kill(c, quiet){ if (c.dead) return; c.dead = .001; kills++; if (den && !c.vaso) resto(c, quiet ? -2 : -.4);
+  for (const k in c.tr) kt[k] = (kt[k] || 0) + 1; if (c.voltou) kt.mhc = (kt.mhc || 0) + 1; if (c.vaso) kt.vaso = (kt.vaso || 0) + 1; if (c.sen) kt.sen = (kt.sen || 0) + 1; if (c.pg) kt.pg = (kt.pg || 0) + 1;
   if (!quiet) burst(c.p, c.m.material.color, 7); }
 // apoptose (quimio e radio): a célula encolhe, a membrana forma bolhas e ela se parte em corpos apoptóticos que somem
 const NBL = 200, BPC = 8, AT = 2.1, bls = [], bcol = new THREE.Color(), WHITE = new THREE.Color(0xffffff);
@@ -880,7 +1031,7 @@ function spawnOrgan(k){
     addClone(clampIn(tmp2.set(cx+Math.cos(a)*r, 0, cz+Math.sin(a)*r), R-3), tr);
   }
   clones.slice(0, ORG[k].pg || 0).forEach(c => giant(c, true));
-  makeCore(centers[0][0], centers[0][1]);
+  makeCore(centers[0][0], centers[0][1]); if (PH.dc) fazDen();
 }
 const burden = k => k === cur ? nAlive : Math.ceil(ORG[k].b);
 const total = () => Object.keys(ORG).reduce((s,k) => s + burden(k), 0);
@@ -931,10 +1082,10 @@ function injeta(dt){ // presa à massa: cada descarga leva grânulos pelo tentá
     yaw += (d - (d < 0 ? -.5 : .5))*k*Math.hypot(tmp2.x, tmp2.z); pitch += (.22 + .6*Math.max(0, tmp2.y) - pitch)*k;
   }
   if (!l.x){
-    if ((G.k += dt/.42) < 1) return; G.k = 0;
+    if ((G.k += dt/INJ[P.ven]) < 1) return; G.k = 0;
     if (has('pdl1') && !(buff.pd1 > 0) && Math.random() < .17){ P.exh = 4; G = null; toast('Células PD-L1+ da massa te exauriram', 'bad'); sfx('bad'); return; }
-    l.d += has('mhc') ? .2001 : .3334; sfx('inj'); if (l.d < 1) return;
-    estoura(l, 1); hitCore(O.max/core.l.length); treme = .3;
+    l.d += has('mhc') && !(buff.ifn > 0) ? .2001 : .3334; sfx('inj'); if (l.d < 1) return;
+    estoura(l, 1); hitCore(O.max/core.l.length); treme = .3; if (P.ven === 3) kt.lobo = (kt.lobo || 0) + 1;
   }
   const n = segura && O.core > 0 && loboNa(); G = n ? {p:G.p.clone(), c:core, l:n, e:.4, fim:1.5} : null; // segurando, vai para o próximo
   if (l.x && !somaVista){ somaVista = true; card(SOMA); } // por último: abrir o cartão solta o tentáculo
@@ -973,6 +1124,131 @@ function strike(s){
   if (onCore) hitCore(has('hif') ? 12 : 22, s.p);
   toast(`Radio: ${n} clone(s) eliminado(s)` + (hypSurv ? ` · ${hypSurv} sobreviveram por hipóxia` : '') + (sn ? ` · ${sn} entraram em senescência` : '') + (onCore ? ' · massa atingida (o miolo hipóxico resiste em parte)' : ''), hypSurv ? 'warn' : '');
   s.beam = VIS.feixe(0xffe8a0, 6, 44); s.beam.position.copy(s.p); scene.add(s.beam); sfx('zap');
+}
+
+// ---------- célula dendrítica e IL-2 ----------
+// a dendrítica vai até os restos dos clones, engole e digere um de cada vez; com 4 amadurece e procura você. No contato: carga cheia e onda de interferon-γ
+const FOME = 4, dMat = cel({cor:0x74bff2, trans:0xc4ebff, borda:0xa8e0ff, bk:.55, micro:.2, nuc:0x2f5fa0, graos:0xff9a30, nucleos:[[.05,.02,0,.42]], esc:[1.1,.85,1], ver:.85, fundo:.7, mexe:.05, freq:1.5, asp:.32});
+const dGlow = glow(0xbfeaff, 7, .14), GR0 = VIS.cor(0xff9a30);
+let den = null, restos = [];
+const NR = 14, restoI = sombra(new THREE.InstancedMesh(frag.geometry, bolha, NR*3)); restoI.instanceMatrix.setUsage(THREE.DynamicDrawUsage); restoI.frustumCulled = false; restoI.count = 0; scene.add(restoI);
+for (let i=0;i<NR*3;i++) restoI.setColorAt(i, WHITE);
+function tiraDen(){ if (den) scene.remove(den.m); den = null; restos = []; restoI.count = 0; }
+function fazDen(){ // mora ao lado de um vaso, perto do centro
+  tiraDen(); const v = vesselPts.filter(v => v.y < 8 && Math.hypot(v.x, v.z) > 9).sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))[0] || new V3(12, 0, 0), k = 1 - 3/Math.hypot(v.x, v.z);
+  const m = sombra(new THREE.Mesh(GEO.dc, dMat)); m.scale.setScalar(1.15); m.position.set(v.x*k, 1.15, v.z*k); m.add(dGlow); scene.add(m);
+  den = {m, p:m.position, casa:m.position.clone(), n:0, ok:0, k:0, dig:0, tg:null};
+}
+function resto(c, t){ // t negativo: espera o clone terminar de morrer
+  if (restos.length >= NR) restos.shift();
+  restos.push({p:new V3(c.p.x, .3, c.p.z), t, k:1, cor:c.m.material.color.clone().lerp(WHITE, .15), d:[0,1,2].map(i => new V3(Math.cos(i*2.1 + c.p.x)*.42, .05 + .16*(i === 1), Math.sin(i*2.1 + c.p.x)*.42)), s:[1.9,1.5,1.25]});
+}
+function updDen(dt, t){
+  restos = restos.filter(r => (r.t += dt) < 45 && r.k > 0); let n = 0; dm.rotation.set(0, 0, 0);
+  for (const r of restos) for (let i=0;i<3;i++){ const s = Math.max(0, Math.min(1, r.t*3))*r.k*Math.min(1, (45 - r.t)/3); dm.position.copy(r.d[i]).multiplyScalar(s).add(r.p); dm.scale.setScalar(s*r.s[i]); dm.updateMatrix(); restoI.setColorAt(n, r.cor); restoI.setMatrixAt(n++, dm.matrix); }
+  restoI.count = n; restoI.instanceMatrix.needsUpdate = restoI.instanceColor.needsUpdate = true;
+  const D = den; if (!D) return;
+  D.dig = Math.max(0, D.dig - dt);
+  if (D.tg && !restos.includes(D.tg)) D.tg = null;
+  if (!D.ok && !D.tg && !D.dig){ let bd = 2500; for (const r of restos){ if (r.t < 0) continue; const d = r.p.distanceToSquared(D.p); if (d < bd){ bd = d; D.tg = r; } } }
+  tmp2.subVectors(D.ok ? P.pos : D.tg ? D.tg.p : D.casa, D.p); tmp2.y = 0;
+  const d = tmp2.length(), perto = D.ok ? 2.6 : 1.4;
+  if (d > perto + .02) D.p.addScaledVector(tmp2, Math.min(d - perto, (D.ok ? 7 : 5)*dt)/d);
+  else if (D.tg){ // puxa o resto para dentro
+    const r = D.tg; r.k -= dt/.8; r.p.lerp(D.p, 1 - Math.exp(-4*dt)); if (r.k <= 0){ D.tg = null; D.dig = 3.5; sfx('come'); if (++D.n >= FOME){ D.ok = 1; sfx('mut'); toast('A dendrítica amadureceu: encoste nela para recarregar'); umaVez(DEN, 'pi-viu-dc'); } }
+  }
+  D.k += ((D.ok ? 1 : D.n/FOME*.4) - D.k)*(1 - Math.exp(-3*dt));
+  const pulsa = D.ok ? .5 + .5*Math.sin(t*5) : 0, u = dMat.userData.u; u.uCar.value = D.k; u.uGrao.value.copy(GR0).multiplyScalar(D.k*1.4);
+  dGlow.material.color.set(D.ok ? 0xffa840 : 0xbfeaff); dGlow.material.opacity = D.ok ? .3 + .2*pulsa : .14; D.m.rotation.y += dt*(d > perto ? .5 : .15);
+  D.m.scale.setScalar(1.15*(1 + .04*Math.sin(t*2.3) + .05*pulsa + .1*Math.min(1, D.dig/3.5)));
+  if (D.ok && Math.hypot(P.pos.x - D.p.x, P.pos.z - D.p.z) < 3.8 && P.pos.y < 6) recarga(); // d não serve: no quadro em que amadurece ele ainda é a distância até o resto
+}
+function recarga(){
+  den.ok = den.n = 0; den.dig = 6; dDone++; enche(3); if (P.man) arranca(1); buff.ifn = 20; let n = 0, lig = 0;
+  for (const c of clones){
+    if (c.dead || !c.tr.mhc || c.duro || c.p.distanceTo(P.pos) > 24) continue;
+    if (Math.random() > .7){ c.duro = 1; continue; } // o gene está quebrado: o interferon não o traz de volta
+    delete c.tr.mhc; c.voltou = 1; n++; if (!c.tr.pdl1 && AB[2].on && Math.random() < .25){ c.tr.pdl1 = 1; lig++; } restyle(c);
+  }
+  volta += n; VIS.onda(P.pos, 0xffb050);
+  toast('Carga máxima de grânulos e onda de interferon-γ' + (n ? `: ${n} clone(s) voltaram a exibir MHC-I` : '') + (lig ? `, ${lig} com PD-L1` : ''));
+}
+const umaVez = (c, k) => { if (seen.includes(c)) return; if (VIS.guarda(k)) seen.push(c); else { VIS.guarda(k, 1); card(c); } }; // o cartão abre só na primeira vez neste aparelho
+// IL-2: até 2 moléculas no tecido (3 na missão), com um feixe fraco para achar de longe
+const iMat = cel({cor:0xf08a24, trans:0xffd08a, m1:0xffb84a, borda:0xffe0a0, bk:.6, nucleos:[], ver:0, mexe:.01, asp:.25, props:{emissive:0xff7a10, emissiveIntensity:.42}});
+const gotas = [0,1,2].map(i => { const m = sombra(new THREE.Mesh(GEO.il2, iMat)), b = VIS.feixe(0xffa030, .3, 15); m.scale.setScalar(1.1); m.add(glow(0xffa030, 5, .28)); m.visible = b.visible = false; scene.add(m, b); return {m, b, f:i*2}; });
+function pinga(n, perto){
+  for (const g of gotas){
+    if (n <= 0 || g.m.visible) continue; n--; let x = 0, z = 0;
+    for (let k=0;k<30;k++){
+      const a = rnd(0, 7), r = perto ? rnd(9, 20) : rnd(14, 46); x = (perto ? P.pos.x : 0) + Math.cos(a)*r; z = (perto ? P.pos.z : 0) + Math.sin(a)*r;
+      if (Math.hypot(x, z) < R-6 && Math.hypot(x-P.pos.x, z-P.pos.z) > 8 && !fibers.some(f => Math.hypot(f.position.x-x, f.position.z-z) < 3) && !(CULT && anchors.some(o => Math.hypot(o.position.x-x, o.position.z-z) < (o.geometry.parameters.radius < 9 ? o.geometry.parameters.radius + 2 : 0))) && !gotas.some(o => o !== g && o.m.visible && Math.hypot(o.m.position.x-x, o.m.position.z-z) < 8)) break;
+    }
+    g.m.position.set(x, 1.7, z); g.b.position.set(x, 0, z); g.m.visible = g.b.visible = true;
+  }
+}
+function updIL2(dt, t){
+  for (const g of gotas){
+    if (!g.m.visible) continue; g.m.rotation.y += dt*1.2; g.m.position.y = 1.7 + .22*Math.sin(t*2 + g.f); g.b.material.uniforms.uA.value = .24 + .06*Math.sin(t*2.6 + g.f);
+    if (Math.hypot(g.m.position.x-P.pos.x, g.m.position.z-P.pos.z) > 3 || P.pos.y > 6) continue;
+    g.m.visible = g.b.visible = false; iDone++; enche(1); toast(`IL-2: carga de grânulos ${P.ven}/3`); umaVez(IL2, 'pi-viu-il2');
+  }
+  if (!MV && (F !== 'f1' || mi > 2) && gotas.filter(g => g.m.visible).length < 2 && (gT -= dt) <= 0){ gT = 24; pinga(1); }
+  if (P.ven && (P.venT -= dt) <= 0){ P.ven--; P.venT = CARGA; }
+  P.venV += (P.ven/3 - P.venV)*(1 - Math.exp(-3*dt)); pMat.userData.u.uCar.value = P.venV; buff.ifn = Math.max(0, buff.ifn - dt);
+}
+
+// ---------- multiverso: o manto laranja (célula Tc17) ----------
+// P.man vai de 0 a 1. Com .5 ou mais você está coberta: mais rápida, mas o golpe solta IL-17 e o clone se divide em vez de morrer
+P.man = P.manV = MV ? 1 : 0;
+let golpes = 0, recaidas = 0, lento = 0, limoT = 3, dozeT = 0, limo = [], doze = []; // limo: gotas da massa; doze: IL-12 nas fibras; lento: segundos de câmera lenta
+const coberta = () => P.man >= .5, sua = (a, b, x) => { x = Math.max(0, Math.min(1, (x-a)/(b-a))); return x*x*(3 - 2*x); }; // sua: vai de 0 a 1 com começo e fim macios
+const LAR = VIS.cor(0xe8650f), luzN = new THREE.Color(), luzL = new THREE.Color(0xff8a30), mantos = [pMat, ...legTubes.map(l => l.material), grabTube.material], BOR = pMat.userData.u.uBorda.value.clone(), BORL = VIS.cor(0xff9a3c).multiplyScalar(.5), TRAL = VIS.cor(0xffa040);
+const chicotes = MV ? [0,1,2,3].map(makeTube) : []; chicotes.forEach(m => { const u = m.material.userData.u; u.uMan.value = 1; u.uBorda.value.copy(BORL); u.uTrans.value.copy(TRAL); });
+const NL = 7, LB = 9, limoI = MV ? sombra(new THREE.InstancedMesh(VIS.basico(new THREE.SphereGeometry(1, 20, 14)), VIS.simples(0xd8560a, {roughness:.14, emissive:0xa83400, emissiveIntensity:.5}, {uTrans:{value:VIS.cor(0xffa040)}}), NL*LB)) : null;
+if (limoI){ limoI.instanceMatrix.setUsage(THREE.DynamicDrawUsage); limoI.frustumCulled = false; limoI.count = 0; scene.add(limoI); }
+const gota = (p, sp, perto) => limo.push({p:p.clone().setY(.5), h:[], t:0, ht:0, f:rnd(0, 6), sp, perto:perto || 0, k:1});
+function visManto(dt, t){ // desenho: manto, chicotes nas costas, gotas
+  if (!MV) return;
+  P.manV += (P.man - P.manV)*(1 - Math.exp(-2.6*dt)); mantos.forEach(m => { const u = m.userData.u; u.uMan.value = P.manV; u.uBorda.value.copy(BOR).lerp(BORL, P.manV); u.uTrans.value.set(PCOR[pE][2]).lerp(TRAL, P.manV); }); const k = sua(.55, .95, P.manV);
+  chicotes.forEach((m, i) => { if (k < .02){ m.visible = false; return; } const a = i*1.57 + .7 + .4*Math.sin(t*1.7 + i), L = (2.3 + .7*Math.sin(t*2.3 + i*2.1))*k; tmp.set(P.pos.x + Math.cos(a)*L, P.pos.y + (2 + .8*Math.sin(t*2.9 + i*1.3))*k, P.pos.z + Math.sin(a)*L); tube(m, raiz(tmp), tmp, 1.2*k, .26, .05, i*2.3); });
+  if (VIS.luzP) VIS.luzP.color.copy(luzN.set(PCOR[pE][3])).lerp(luzL, k);
+  let n = 0; dm.rotation.set(0, 0, 0);
+  for (const g of limo.slice(0, NL)) for (let i=0;i<LB;i++){ const q = i ? g.h[i-1] || g.h[g.h.length-1] || g.p : g.p, s = (.62 - i*.055)*Math.min(1, g.t*2)*g.k; dm.position.set(q.x, q.y*.75, q.z); dm.scale.set(s*(1.12 + .1*Math.sin(t*5 + i*2.4 + g.f)), s*(.62 + .1*Math.sin(t*8 + i)), s*(1.12 + .1*Math.cos(t*5 + i*1.9 + g.f))); dm.updateMatrix(); limoI.setMatrixAt(n++, dm.matrix); }
+  limoI.count = n; limoI.instanceMatrix.needsUpdate = true;
+}
+function andaLimo(dt, t){ // rasteja pelo chão atrás de você, com o rastro formando o corpo
+  for (const g of limo){
+    g.t += dt; tmp2.subVectors(P.pos, g.p); tmp2.y = 0; const d = tmp2.length();
+    if (d > g.perto + .05){ tmp2.multiplyScalar(1/d); g.p.addScaledVector(tmp2, Math.min(d - g.perto, g.sp*dt)); const w = Math.cos(t*4 + g.f)*1.3*dt; g.p.x -= tmp2.z*w; g.p.z += tmp2.x*w; }
+    g.p.y = .5 + .22*Math.abs(Math.sin(t*6 + g.f)); if ((g.ht -= dt) <= 0){ g.ht = .05; g.h.unshift(g.p.clone()); if (g.h.length > LB) g.h.pop(); }
+  }
+}
+function arranca(q){ // solta um pedaço do manto; sem ele, as granzimas voltam
+  const a = P.man; P.man = P.man - q < .05 ? 0 : P.man - q; burst(P.pos, LAR, 16, 8, null, 2.4); sfx('pop'); treme = .25;
+  if (a && !P.man){ lento = 1; treme = .5; VIS.onda(P.pos, 0x7be4ff); burst(P.pos, LAR, 26, 10, null, 3); enche(3); toast('Manto arrancado: suas granzimas voltaram'); }
+}
+function cobre(){
+  const a = coberta(); P.man = Math.min(1, P.man + .34); burst(P.pos, LAR, 8, 4, null, 1.8); treme = .2; sfx('bad');
+  if (!a && coberta()){ recaidas++; if (G && G.l) G = null; VIS.onda(P.pos, 0xff7a20); toast('O manto te cobriu de novo: procure IL-12 no alto das fibras', 'bad'); } else toast('Uma gota laranja grudou em você', 'warn');
+}
+function alimenta(c){ // golpe com o manto
+  P.atk = .35; golpes++; burst(c.p, LAR, 9, 5); sfx('pop'); treme = .12; if (nAlive < cap() + 8) divide(c); c.g = .7; if (c.sen) return;
+  for (const o of clones) if (o.p.distanceTo(c.p) < 10) o.div *= .6;
+  toast('Seu golpe soltou IL-17: o clone se dividiu', 'bad');
+}
+const dozeMat = MV ? cel({cor:0xc4e2ff, trans:0xffffff, m1:0x4aa8ff, borda:0xffffff, bk:.6, nucleos:[], ver:0, mexe:.01, asp:.25, props:{emissive:0x4a9aff, emissiveIntensity:.4}}) : null;
+function poeDoze(n){
+  fibers.filter(f => !doze.some(d => d.f === f) && Math.hypot(f.position.x-P.pos.x, f.position.z-P.pos.z) > 8).sort((a, b) => a.position.distanceToSquared(P.pos) - b.position.distanceToSquared(P.pos)).filter((_, i) => i%2 === 0).slice(0, n).forEach(f => {
+    f.updateMatrixWorld(); const m = sombra(new THREE.Mesh(GEO.il2, dozeMat)), b = VIS.feixe(0x9ad4ff, .4, 34); m.scale.setScalar(1.25); m.position.copy(f.localToWorld(new V3(0, f.userData.h*.38, 0))); m.add(glow(0x9ad4ff, 5.5, .32)); b.position.set(m.position.x, 0, m.position.z); b.material.uniforms.uA.value = .4; world.add(m, b); doze.push({f, m, b}); });
+}
+function updManto(dt, t){
+  if (!MV) return;
+  if (core && mi > 1 && (limoT -= dt) <= 0 && limo.length < 4){ limoT = 6; tmp2.subVectors(P.pos, core.p).setY(0).normalize(); gota(tmp.copy(core.p).addScaledVector(tmp2, 3), 6.2); }
+  andaLimo(dt, t);
+  limo = limo.filter(g => { if (Math.hypot(g.p.x-P.pos.x, g.p.z-P.pos.z) < 1.8 && P.pos.y < 2.7){ cobre(); return false; } if (g.t > 13) g.k = Math.max(0, g.k - dt); return g.k > 0; }); // cansa depois de 13 s
+  doze = doze.filter(d => { d.m.rotation.y += dt*1.1; if (d.m.position.distanceTo(P.pos) > 4) return true; world.remove(d.m, d.b); if (P.man){ arranca(.34); if (P.man) toast(`IL-12: um pedaço do manto se soltou (${Math.round(P.man*100)}%)`); } else { enche(1); toast(`IL-12: carga de grânulos ${P.ven}/3`); } return false; });
+  if (mi > 0 && doze.length < (P.man ? 2 : 1) && (dozeT -= dt) <= 0){ dozeT = 7; poeDoze(1); }
 }
 
 // ---------- ações ----------
@@ -1016,7 +1292,8 @@ function miraClone(){
   return core && (desvio(core, core.m.scale.x) < 1e9 || (fim === 1e9 && core.p.distanceTo(P.pos) < 6.5)) ? core : null;
 }
 function ataca(c){ // contato com um clone: o TCR examina o alvo e, se o reconhece, a célula T o mata
-  P.atk = .5;
+  if (MV && coberta()) return alimenta(c);
+  P.atk = PAUSA[P.ven];
   if (c.tr.mhc){ toast('Seu TCR não reconhece este clone: ele perdeu o MHC-I', 'warn'); sfx('bad'); return; }
   if (c.tr.pdl1 && !(buff.pd1 > 0)){ P.exh = 4; toast('PD-L1 acionou seu PD-1: exausta por 4 s', 'bad'); sfx('bad'); return; }
   kill(c); sfx('hit');
@@ -1049,11 +1326,13 @@ function spawnWave(i){
 // ---------- UI ----------
 function show(id){ $(id).classList.add('show'); }
 function hide(id){ $(id).classList.remove('show'); }
-function toast(msg, kind){ if ([...$('toasts').children].some(d => d.textContent === msg)) return; const d = document.createElement('div'); d.className = 'toast ' + (kind||''); d.textContent = msg; $('toasts').append(d); while ($('toasts').children.length > 3) $('toasts').firstChild.remove(); setTimeout(() => d.remove(), 4600); }
+function toast(msg, kind){ if ([...$('toasts').children].some(d => d.textContent === msg)) return; const d = document.createElement('div'); d.className = 'toast ' + (kind||''); d.textContent = msg; $('toasts').append(d); const q = [...$('toasts').children].filter(e => !e.classList.contains('fala')); if (q.length > (touch ? 2 : 3)) q[0].remove(); setTimeout(() => d.remove(), 4600); }
+let falaP = ''; // recado da dendrítica: espera o cartão fechar
+function fala(msg){ document.querySelectorAll('.fala').forEach(e => e.remove()); const d = document.createElement('div'); d.className = 'toast fala'; d.innerHTML = ret('dc') + '<span></span>'; d.lastChild.textContent = msg; $('toasts').prepend(d); setTimeout(() => d.remove(), 8600); }
 let flashTo = 0;
 function flash(col){ const f = $('flash'); f.style.background = col; f.style.opacity = 1; clearTimeout(flashTo); flashTo = setTimeout(() => f.style.opacity = 0, 350); }
 function lock(){ if (touch) return; try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch(e){} }
-function openOv(id, st){ state = st; keys = {}; mouseDown = segura = false; G = null; show(id); if (document.pointerLockElement) document.exitPointerLock(); }
+function openOv(id, st){ if (st === 'pause') $('des').innerHTML = listaDes(0); state = st; keys = {}; mouseDown = segura = false; G = null; show(id); if (document.pointerLockElement) document.exitPointerLock(); }
 function resume(){ ['ovCard','ovMap','ovCodex','ovPause'].forEach(hide); state = 'play'; lock(); }
 function card(c){ if (!seen.includes(c)) seen.push(c); cardQ.push(c); if (state === 'play') nextCard(); }
 function nextCard(){ const c = cardQ.shift(); if (!c) return resume(); $('cardBody').innerHTML = cardHTML(c); $('ovCard').querySelector('.card').scrollTop = 0; openOv('ovCard', 'card'); $('cardOk').focus({preventScroll:true}); }
@@ -1061,12 +1340,12 @@ $('cardOk').onclick = () => { begin(); hide('ovCard'); cardQ.length ? nextCard()
 $('resume').onclick = resume;
 $('mapX').onclick = resume;
 $('codexX').onclick = resume;
-const NEXT = {f1:'f2', f2:'f3', f3:'f4', f4:'f5', f5:'cult'}[F];
-$('again').onclick = () => goPhase(F, 1);
+const NEXT = {f1:'f2', f2:'f3', f3:'f4', f4:'f5', f5:'cult', cult:'mv'}[F];
+$('again').onclick = () => goPhase(F, 're');
 $('menu').onclick = $('sair').onclick = () => goPhase(F, 0);
-$('refaz').onclick = () => goPhase(F, 1);
+$('refaz').onclick = () => goPhase(F, 're');
 $('irf').innerHTML = [...document.querySelectorAll('.fases button')].filter(b => b.dataset.f !== F).map(b => `<button class="alt" data-f="${b.dataset.f}">${b.querySelector('b').textContent}</button>`).join('');
-$('irf').onclick = e => { const b = e.target.closest('button'); if (b) goPhase(b.dataset.f, 1); };
+$('irf').onclick = e => { const b = e.target.closest('button'); if (b) goPhase(b.dataset.f, 'go'); };
 // ajustes da pausa, guardados no aparelho. Volume 70% e brilho 100% são o padrão
 const AJ = {};
 function ajuste(id, padrao, aplica){
@@ -1079,7 +1358,7 @@ let veT = 0;
 $('ajBri').addEventListener('input', () => { $('ovPause').classList.add('ve'); clearTimeout(veT); veT = setTimeout(() => $('ovPause').classList.remove('ve'), 1200); }); // mexendo no brilho, a janela fica transparente para ver o jogo
 $('ajVol').onchange = () => { begin(); sfx('pick'); }; // amostra do volume escolhido
 $('ctl2').innerHTML = $('ctl').innerHTML;
-$('next').onclick = () => goPhase(NEXT, 1);
+$('next').onclick = () => goPhase(NEXT, 'go');
 function openMap(){
   if (CULT){ toast('Na placa não há mapa: todo o tumor está aqui', 'warn'); return; }
   const keysO = Object.keys(ORG);
@@ -1106,6 +1385,7 @@ async function travel(k){
   allies.forEach(a => scene.remove(a.m)); allies = [];
   if (core) scene.remove(core.m);
   strikes.forEach(fimFeixe); strikes = [];
+  tiraDen(); gotas.forEach(g => g.m.visible = g.b.visible = false); gT = 6; doze = []; limo = [];
   cur = k; build(k); qT = 3; P.pos.set(0,4,0); P.vel.set(0,0,0); legReset(); spawnOrgan(k); nAlive = clones.length;
   toast(`Você chegou: ${ORG[k].n}`); resume();
   if (TIS[k] && !seen.includes(TIS[k])) card(TIS[k]);
@@ -1122,7 +1402,9 @@ function renderHUD(){
   $('hp').style.width = h + '%'; $('hp').style.background = h > 60 ? 'var(--ok)' : h > 30 ? 'var(--warn)' : 'var(--mg)';
   $('hpN').textContent = Math.round(h) + '%'; $('keys').className = T > 40 ? 'fim' : ''; // as teclas somem depois de 40 s (estão na pausa)
   $('org').innerHTML = CULT ? `<b>Placa de cultura</b>Onda ${Math.max(1, wv+1)} de ${WAVES.length} · ${nAlive} células` + (core ? `<br>Esferoide tumoral: ${Math.ceil(ORG[cur].core/ORG[cur].max*100)}%` : '') : `<b>${ORG[cur].n}</b>${nAlive} clones aqui · ${total()} no corpo` + (core ? `<br>Massa tumoral: ${Math.ceil(ORG[cur].core/ORG[cur].max*100)}%` : '');
+  const vn = $('ven'); vn.hidden = F === 'f1' && mi < 2 && !P.ven; for (let i=0;i<3;i++) vn.children[i+1].style.setProperty('--v', P.man ? Math.max(0, Math.min(1, P.man*3 - i)) : i < P.ven-1 ? 1 : i === P.ven-1 ? P.venT/CARGA : 0); vn.firstChild.textContent = P.man ? 'Manto' : 'Grânulos';
   const st = [];
+  if (MV && coberta()) st.push('Seu golpe não mata');
   if (P.exh > 0) st.push(`Exausta (PD-1) ${P.exh.toFixed(0)} s`);
   if (buff.pd1 > 0) st.push(`Anti-PD-1 ${buff.pd1.toFixed(0)} s`);
   if (buff.qx > 0) st.push(`Quimiotaxia ${buff.qx.toFixed(0)} s`);
@@ -1132,9 +1414,10 @@ function renderHUD(){
   $('mis').innerHTML = m ? `<b>${m.t}</b><span>${m.d} ${m.p()}</span>` : '';
   AB.forEach(a => { const cd = a.el.lastChild; a.el.className = 'ab' + (a.on ? (a.t <= 0 ? ' on' : ' cool') : ' off'); cd.style.setProperty('--c', Math.max(0, a.t/a.cd)); cd.textContent = a.on && a.t > 0 ? Math.ceil(a.t) : ''; });
 }
-function startMission(i){ mi = i; const m = MIS[i]; if (!m) return; if (m.start) m.start(); if (m.card) card(m.card); }
+function startMission(i){ mi = i; const m = MIS[i]; if (!m) return; if (m.start) m.start(); if (m.fala) falaP = m.fala; if (m.card) card(m.card); }
 function end(win){
   state = 'end'; if (document.pointerLockElement) document.exitPointerLock();
+  if (win) verDes(1); VIS.guarda('pi-est-' + F, (+VIS.guarda('pi-est-' + F) || 0) | (win ? 1 : 0) | (feito[0] ? 2 : 0) | (feito[1] ? 4 : 0));
   const min = (T/60).toFixed(1), tag = `<p class="tag">${BRIEF[F].tag} · ${min} min</p>`;
   $('endBody').innerHTML = CULT ? (win
       ? `${tag}<h2>Placa limpa</h2><p>Você sobreviveu às ${WAVES.length} ondas, eliminou ${kills} células e destruiu o esferoide.</p><h3>Num laboratório</h3><p>Num ensaio de co-cultura de verdade o resultado vira um número: a fração de células tumorais mortas comparada com poços sem células T. É assim que se testa se as células T de um paciente reconhecem o tumor dele.</p>${refHTML(['dijkstra'])}`
@@ -1142,6 +1425,7 @@ function end(win){
     : win
       ? `${tag}<h2>Remissão</h2><p>Nenhum clone visível em nenhum órgão. Você eliminou ${kills} clones e viu o tumor adquirir ${acq.size} mutações.</p><h3>Remissão não é o mesmo que cura</h3><p>Células isoladas podem ficar dormentes por muito tempo: no modelo de Luzzi e colegas, 36% das células injetadas ainda estavam lá no 13º dia como células solitárias, quase todas sem se dividir. Por isso o paciente segue em acompanhamento depois do tratamento.</p>${refHTML(['luzzi'])}`
       : `${tag}<h2>O tumor saiu do controle</h2><p>A saúde do paciente chegou a zero. Você eliminou ${kills} clones; o tumor adquiriu ${acq.size} mutações.</p><h3>Para a próxima</h3><p>Trate cedo e combine terapias: cada tratamento seleciona os clones que resistem a ele, então alternar ataques (tentáculo, quimio, radio, NK, CAR-T) funciona melhor que repetir um só.</p>${refHTML(['nowell','dunn'])}`;
+  $('endBody').querySelector('h2').insertAdjacentHTML('afterend', `<p>${win ? HIST.fim : CULT ? 'O laboratório prepara outra placa. Você pode tentar de novo.' : MV ? 'Neste universo, o manto venceu. Você pode tentar de novo.' : 'A médica de Helena vai tentar outro caminho. Você também pode tentar de novo.'}</p>${listaDes(win)}`);
   $('next').hidden = !(win && NEXT);
   show('ovEnd');
 }
@@ -1150,7 +1434,7 @@ function end(win){
 let ac = null;
 function sfx(k){
   const vol = (AJ.ajVol/70)**2; if (!ac || !vol) return;
-  const f = {hit:[520,880,.15,'triangle'], bad:[220,90,.3,'sawtooth'], mut:[300,620,.45,'square'], zap:[900,120,.5,'sawtooth'], chemo:[150,320,.8,'sine'], pick:[700,1300,.14,'sine'], inj:[240,460,.13,'sine'], pop:[380,55,.34,'triangle']}[k];
+  const f = {hit:[520,880,.15,'triangle'], bad:[220,90,.3,'sawtooth'], mut:[300,620,.45,'square'], zap:[900,120,.5,'sawtooth'], chemo:[150,320,.8,'sine'], pick:[700,1300,.14,'sine'], inj:[240,460,.13,'sine'], carga:[260,1040,.5,'triangle'], come:[190,90,.22,'sine'], pop:[380,55,.34,'triangle']}[k];
   const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime;
   o.type = f[3]; o.frequency.setValueAtTime(f[0], t0); o.frequency.exponentialRampToValueAtTime(f[1], t0+f[2]);
   g.gain.setValueAtTime(.1*vol, t0); g.gain.exponentialRampToValueAtTime(.001*vol, t0+f[2]);
@@ -1162,6 +1446,7 @@ let keys = {}, mouseDown = false, rightDown = false, segura = false, G = null, a
 let yaw = 0, pitch = .38, olhou = -9; // olhou: quando a câmera foi girada pela última vez
 const ray = new THREE.Raycaster(), center = new THREE.Vector2(0,0);
 addEventListener('keydown', e => {
+  if (state === 'cena'){ if (e.code === 'Escape') fimCena(); else if (e.code === 'ArrowRight' || (['Enter','Space'].includes(e.code) && !e.target.closest('button'))){ e.preventDefault(); begin(); proxCena(); } return; } // com um botão em foco, a tecla já aciona o botão
   if (state === 'card' && e.code === 'Enter'){ $('cardOk').click(); return; }
   if (state === 'map' && (e.code === 'KeyM' || e.code === 'Escape')){ resume(); return; }
   if (state === 'codex' && (e.code === 'KeyJ' || e.code === 'Escape')){ resume(); return; }
@@ -1184,12 +1469,13 @@ cv.addEventListener('mousedown', e => {
   if (!document.pointerLockElement) lock();
   mouseDown = true; grab();
 });
-function jump(){ if (G && G.ok && G.l){ G = null; P.vel.y = 9; return; } if (P.pos.y <= P.r + .05) P.vel.y = 13; }
+function jump(){ if (G && G.ok && G.l){ G = null; P.vel.y = 9; return; } if (P.pos.y <= P.r + .05) P.vel.y = MV && coberta() ? 16 : 13; }
 function grab(){
   segura = true;
   if (alvoT){
     if (P.atk > 0 || (G && G.c)) return;
     if (P.exh > 0){ toast('Você está exausta: aguarde', 'warn'); return; }
+    if (MV && alvoT.isCore && coberta()){ toast('Com o manto você não tem granzimas para injetar', 'warn'); return; }
     const l = alvoT.isCore ? loboNa() : null; if (alvoT.isCore && !l) return;
     G = {p:l ? new V3() : alvoT.p, c:alvoT, l, e:0, fim:1.5}; sfx('pick');
   } else if (aimHit){ G = {p:aimHit.point.clone(), e:0}; sfx('pick'); } else toast('Nada ao alcance do tentáculo', 'warn');
@@ -1239,11 +1525,150 @@ function begin(){ // precisa de um toque/clique: áudio e tela cheia
     try { const r = document.documentElement.requestFullscreen(); if (r) r.then(() => screen.orientation.lock('landscape')).catch(() => {}); } catch(e){}
   }
 }
-function startPhase(){ hide('ovStart'); document.body.classList.remove('menu'); state = 'play'; card(BRIEF[F]); (PH.intro || []).forEach(id => card(AB.find(a => a.id === id).card)); startMission(0); renderHUD(); }
+// ---------- cenas da história ----------
+let cenas = null; // i plano, a ângulo da câmera, p palco, t tempo, f clones e o objetos montados só para a cena; q filme: move tudo e diz onde a câmera está (cp) e para onde olha (cl); r raio do palco sem fibras nem relevo
+const comeca = () => { hide('ovStart'); document.body.classList.remove('menu'); GO === 're' ? startPhase() : abreCena(); };
+function abreCena(){
+  clones.forEach(c => { c.g = 1; c.m.scale.setScalar(c.fs || 1); }); scene.updateMatrixWorld(true);
+  cenas = {i:-1, f:[], o:[], p:new V3(), cp:new V3(), cl:new V3()}; state = 'cena'; document.body.classList.add('cena'); $('cenaC').textContent = HIST.t; show('ovCena'); proxCena();
+}
+function limpaCena(){
+  const s = cenas; s.f.forEach(tira); clones = clones.filter(c => !s.f.includes(c)); s.o.forEach(o => scene.remove(o)); s.f = []; s.o = []; clones.forEach(c => c.m.visible = true); if (core) core.m.visible = true;
+  if (s.ceu){ VIS.U.uCeu.value.copy(s.ceu[0]); VIS.U.uNevoa.value.copy(s.ceu[1]); VIS.sol.color.copy(s.ceu[2]); s.ceu = null; } if (s.luz){ VIS.luzP.intensity = s.luz; s.luz = 0; } cv.style.filter = ''; limo = []; s.q = null; s.r = s.semT = s.semPernas = 0; s.esc = 1; P.exh = 0; pMesh.visible = true;
+}
+function proxCena(){
+  const s = cenas, c = HIST.l[++s.i]; if (!c) return fimCena();
+  limpaCena(); s.t = 0; if (c.q) s.q = FILME[c.q](s); else if ((c.v === 'den' || c.junto) && !den) fazDen();
+  if (c.q); else if (Array.isArray(c.v)){ // clones da cena: num lugar aberto perto da massa
+    let x = 0, z = 14; for (let k=0;k<60;k++){ const a = rnd(0, 7), q = rnd(7, 12); x = (core ? core.p.x : 0) + Math.cos(a)*q; z = (core ? core.p.z : 0) + Math.sin(a)*q; if (Math.hypot(x, z) < R-14 && Math.hypot(x, z) > 7 && !fibers.some(f => Math.hypot(f.position.x-x, f.position.z-z) < 5) && dVaso({x, z}) > 5 && !clones.some(o => Math.hypot(o.p.x-x, o.p.z-z) < 3.5)) break; }
+    c.v.forEach((o, i) => { const q = addClone(new V3(x + (i - (c.v.length - 1)/2)*3, 0, z), o.sen ? {} : o); if (o.sen){ q.sen = 'E'; q.fs = 1; q.st = 99; q.nuc = []; restyle(q); q.m.rotation.set(0, 1, 0); for (let k=0;k<(o.pg || 1);k++) addNuc(q); } q.g = 1; q.m.scale.setScalar(1); s.f.push(q); });
+    s.p.set(x, .9, z);
+  } else if (c.v === 'vaso') curves[0].getPointAt(.4, s.p);
+  else { if (c.junto) den.p.set(P.pos.x + 3.7, 1.15, P.pos.z - .6); s.p.copy(c.v === 'core' && core ? core.p : c.v === 'den' ? den.p : P.pos); if (c.junto) s.p.lerp(den.p, .5); }
+  if (!c.q) s.a = rnd(0, 6.28); let livre = c.q ? 99 : -1; const a0 = s.a; // ângulo sem fibra nem vaso entre a câmera e o alvo
+  for (let k=0;k<24 && livre < 99;k++){ const a = a0 + k*2.4; ray.set(s.p, tmp.set(Math.sin(a), .3, Math.cos(a)).normalize()); const h = ray.intersectObjects(anchors, false).find(o => o.object !== ground && o.distance > 1.6 && o.distance < c.d*1.35), v = h ? h.distance : 99; if (v > livre){ livre = v; s.a = a; } }
+  const e = $('cenaP'); e.textContent = c.t; e.style.animation = 'none'; e.offsetWidth; e.style.animation = '';
+  $('cenaN').textContent = s.i < HIST.l.length-1 ? 'Continuar' : 'Começar'; $('cenaN').focus({preventScroll:true}); lodT = 0;
+}
+function fimCena(){ if (!cenas) return; limpaCena(); cenas = null; if (PH.dc) fazDen(); else tiraDen(); P.pos.set(0, 1.1, 0); P.vel.set(0, 0, 0); P.man = MV ? 1 : 0; legReset(); camT.set(0, 2.7, 0); lodT = 0; hide('ovCena'); document.body.classList.remove('cena'); startPhase(); }
+$('ovCena').onclick = () => { begin(); proxCena(); }; $('cenaX').onclick = e => { e.stopPropagation(); begin(); fimCena(); };
+// ---------- filmes da abertura: fase 1, placa e multiverso ----------
+const orb = (p, a, d, e) => { cenas.cl.copy(p); cenas.cp.set(p.x + Math.sin(a)*Math.cos(e)*d, p.y + Math.sin(e)*d, p.z + Math.cos(a)*Math.cos(e)*d); };
+const ator = o => { scene.add(o); cenas.o.push(o); return o; };
+function palco(r, C){ // lugar aberto, longe dos vasos e da massa; o que estiver no meio some durante o plano
+  let bd = -1; if (!C) for (let k=0;k<90;k++){ const a = rnd(0, 7), q = rnd(3, 34), x = Math.cos(a)*q, z = Math.sin(a)*q, d = Math.min(dVaso({x, z}), core ? Math.hypot(core.p.x-x, core.p.z-z)*.7 : 99); if (d > bd){ bd = d; C = new V3(x, 0, z); } }
+  cenas.p.copy(C); cenas.r = r; clones.forEach(c => c.m.visible = Math.hypot(c.p.x-C.x, c.p.z-C.z) > r); if (core) core.m.visible = Math.hypot(core.p.x-C.x, core.p.z-C.z) > r + 3; return C;
+}
+function semLuz(){ if (VIS.luzP && !cenas.luz){ cenas.luz = VIS.luzP.intensity; VIS.luzP.intensity = 0; } }
+const clone = (p, tr) => { const c = addClone(p, tr || {}); c.g = 1; c.m.scale.setScalar(1); cenas.f.push(c); return c; };
+// montinho que nasce de uma célula só: a cada volta, cada célula se divide em duas
+const monte = n => [...Array(n)].map((_, i) => { const c = clone(new V3()), g = i ? Math.floor(Math.log2(i)) : 0, a = i < 7 ? i*1.047 : i < 13 ? i*1.047 + .5 : i*2.1, q = !i ? 0 : i < 7 ? 1.55 : i < 13 ? 2.95 : .95; c.mae = i ? i - (1 << g) : -1; c.tb = i ? 1 + g*1.9 + rnd(0, .5) : -9; c.fim = new V3(Math.cos(a)*q, i < 13 ? .8 : 2.1, Math.sin(a)*q); c.a = new V3(); return c; });
+function cresce(cs, C, t){ cs.forEach((c, i) => { const k = sua(c.tb, c.tb + 1.3, t); c.a.copy(c.fim); if (i) c.a.lerpVectors(cs[c.mae].a, c.fim, k); c.p.copy(c.a).add(C); c.m.visible = t > c.tb; const d = cs.reduce((m, o) => o.mae === i ? Math.max(m, Math.sin(Math.PI*Math.max(0, Math.min(1, (t - o.tb)/1.3)))) : m, 0), s = i ? .55 + .45*k : 1; c.m.scale.set(s*(1 + .18*d), s*(1 - .14*d), s*(1 - .06*d)); }); }
+function anda(x, z, v, dt, t){ tmp2.set(x - P.pos.x, 0, z - P.pos.z); const d = tmp2.length(), k = Math.min(1, d/1.5)*v; P.vel.x = d > .05 ? tmp2.x/d*k : 0; P.vel.z = d > .05 ? tmp2.z/d*k : 0; P.pos.x += P.vel.x*dt; P.pos.z += P.vel.z*dt; updLegs(dt, t, P.pos.y <= 1.15); }
+function cai(dt){ if (P.pos.y > 1.1){ P.vel.y -= 28*dt; P.pos.y += P.vel.y*dt; if (P.pos.y <= 1.1){ P.pos.y = 1.1; treme = .16; return true; } } else P.vel.y *= Math.exp(-7*dt); return false; }
+const pipeta = cor => { const g = new THREE.Group(), v = new THREE.Mesh(VIS.basico(new THREE.CylinderGeometry(1.7, .36, 15, 48, 1, true)), VIS.gel(0xeef6ff, .2, .85, {side:THREE.DoubleSide})), l = new THREE.Mesh(VIS.basico(new THREE.CylinderGeometry(1.2, .27, 10, 40).translate(0, 5, 0)), VIS.simples(cor, {roughness:.12})); v.position.y = 7.4; l.position.y = .15; g.add(l, v); g.l = l; return ator(g); };
+const pingo = () => { const m = ator(new THREE.Mesh(VIS.basico(new THREE.SphereGeometry(1, 40, 28)), VIS.gel(0xff86ae, .42, .92))); m.visible = false; return m; };
+const ROSA = VIS.cor(0xff9cc0), PINGOS = [[-3.2,1.2],[2.6,2.6],[.6,-3.2]], pousa = (i, C) => { const [x, z] = PINGOS[Math.floor(i/3)], a = i*2.1 + 1; return new V3(C.x + x + Math.cos(a)*1.35, .8, C.z + z + Math.sin(a)*1.35); };
+const FILME = {
+  colonia(s){
+    const C = palco(17), cs = monte(16), a = rnd(0, 6), o = C.clone().setY(1.1); s.C = C; semLuz(); s.semT = 1;
+    return t => { cresce(cs, C, t); orb(o, a + t*.07, 5 + 5.5*sua(1.5, 9, t), .42); };
+  },
+  restos(s){
+    const C = palco(20, s.C), cs = monte(16), b = rnd(0, 6), A = new V3(Math.cos(b), 0, Math.sin(b)), L = new V3(-A.z, 0, A.x), o = new V3(); cresce(cs, C, 99); semLuz(); s.semT = 1;
+    const m = [0,1].map(i => clone(new V3().copy(C).addScaledVector(A, 5 + i*1.1).addScaledVector(L, i*1.9 - .4))); let pedaco = null;
+    fazDen(); den.p.copy(C).addScaledVector(A, 12.5).addScaledVector(L, -3).setY(1.15); den.casa.copy(C).addScaledVector(A, 24).addScaledVector(L, 5).setY(1.15);
+    return t => {
+      m.forEach((c, i) => { if (c.foi) return; const k = sua(.3 + i*.3, 1.2 + i*.3, t); c.m.scale.setScalar(1 - .6*k + .05*Math.sin(t*22)*k); if (k >= 1){ c.foi = 1; c.m.visible = false; burst(c.p, c.m.material.color, 8); resto(c, 0); sfx('pop'); } });
+      den.dig = Math.min(den.dig, .15);
+      if (den.n >= 2){ if (!pedaco){ pedaco = ator(new THREE.Mesh(frag.geometry, VIS.simples(0xa44fe0, {roughness:.25, emissive:0x8a30d8, emissiveIntensity:.7}))); pedaco.add(glow(0xb060ff, 1.6, .5)); } pedaco.position.set(den.p.x + .5, den.p.y + 1.75 + .12*Math.sin(t*3), den.p.z); pedaco.scale.setScalar(2.1); }
+      o.lerpVectors(C, den.p, .3 + .55*sua(4.6, 7.5, t)).setY(1.2); orb(o, -b + .3 - t*.03, 11.5 - 2*sua(0, 4, t), .32);
+    };
+  },
+  linfonodo(s){
+    const C = palco(26), n = touch ? 20 : 34, q = [[0,0],[2.9,1]], a = rnd(0, 6), o = new V3(); s.ceu = [VIS.U.uCeu.value.clone(), VIS.U.uNevoa.value.clone(), VIS.sol.color.clone()]; VIS.U.uCeu.value.setRGB(.34, .62, 1.15); VIS.U.uNevoa.value.x = .042; VIS.sol.color.set(0xc6dcff);
+    const m = cel({cor:0x92a4bc, trans:0xe2ecf8, nuc:0x3a4670, nucleos:[[0,-.04,0,.6]], ver:.9, fundo:.6, mexe:.04, asp:.4, micro:.3});
+    for (let k=0;k<900 && q.length<n+2;k++){ const e = rnd(0, 7), d = 3 + Math.sqrt(Math.random())*14, x = Math.cos(e)*d, z = Math.sin(e)*d; if (!q.some(v => Math.hypot(v[0]-x, v[1]-z) < 2.35)) q.push([x, z]); }
+    const g = q.slice(2).map(([x, z], i) => { const c = ator(sombra(new THREE.Mesh(Math.hypot(x, z) < 9 ? GEO.celT : LEV.celT, m))); c.position.set(C.x + x, 1, C.z + z); c.rotation.y = i; return {c, x, z}; }), perto = g.slice().sort((u, v) => Math.hypot(u.x + 2, u.z) - Math.hypot(v.x + 2, v.z));
+    fazDen(); den.p.copy(C).setY(1.15); den.casa.copy(den.p); den.n = 1; P.pos.set(C.x + 2.9, 1.1, C.z + 1); legReset(); P.exh = 1; let foi = 0; semLuz();
+    const braco = ator(VIS.tubo({cor:0x74bff2, trans:0xc4ebff, borda:0xa8e0ff, bk:.55, rk:.7, asp:.3})), ponta = ator(new THREE.Mesh(frag.geometry, VIS.simples(0xa44fe0, {roughness:.25, emissive:0x8a30d8, emissiveIntensity:.7}))); ponta.add(glow(0xb060ff, 1.6, .5)); ponta.scale.setScalar(1.9);
+    const L = [[.6, 2.1, perto[0].c.position], [2.4, 3.9, perto[1].c.position], [4.2, 7.4, P.pos]];
+    return (t, dt, T) => {
+      g.forEach(({c, x, z}, i) => { c.position.set(C.x + x + .3*Math.sin(T*.7 + i), 1 + .05*Math.sin(T*2 + i), C.z + z + .3*Math.cos(T*.6 + i*2)); c.rotation.y += dt*.1; });
+      const l = L.find(v => t < v[1]) || L[2], e = sua(l[0], l[0] + .6, t)*(1 - sua(l[1] - .4, l[1], t)); tmp.subVectors(l[2], den.p); const d = tmp.length(); o.copy(den.p).addScaledVector(tmp, (.5 + (d - 1.5)*e)/d).setY(1.5 + .4*e); braco.visible = e > .02; if (e > .02) tube(braco, den.p, o, .5, .24, .09, 3); ponta.position.copy(o); ponta.position.y += .15; if (e <= .02) ponta.position.y = den.p.y + 1.7;
+      if (t > 5.1 && !foi){ foi = 1; P.exh = 0; if (s.luz){ VIS.luzP.intensity = s.luz; s.luz = 0; } VIS.onda(P.pos, 0x62d8f5); sfx('mut'); }
+      updLegs(dt, T, true); o.set(C.x + 1, 1.2, C.z + .4).lerp(P.pos, sua(4.6, 7, t)*.8); orb(o, a + t*.05, 10 - 3.6*sua(4.2, 8, t), .38);
+    };
+  },
+  sangue(s){
+    tiraDen(); s.semPernas = 1; s.r = 13; s.esc = .72; const c = curves[0], irmas = [-.017,.02,-.036,.042].map((d, i) => ({d, m:ator(sombra(new THREE.Mesh(GEO.celT, pMat))), y:[.2,-.25,-.2,.25][i]})), n = new V3();
+    return (t, dt) => {
+      const u = .3 + .027*t; c.getPointAt(u, P.pos); irmas.forEach(({d, m, y}, i) => { c.getPointAt(u + d, m.position); m.position.y += y; m.scale.setScalar(.6); m.rotation.y += dt; m.rotation.x = i; });
+      c.getTangentAt(u, tmp); n.set(-tmp.z, 0, tmp.x).normalize(); s.p.copy(P.pos); s.cl.copy(P.pos).addScaledVector(tmp, 1); s.cp.copy(P.pos).addScaledVector(n, 7.6 - 1.4*sua(0, 6, t)).addScaledVector(tmp, 2.4 - t*.5); s.cp.y += 1.6;
+    };
+  },
+  chegada(s){ // cai perto do lugar em que a fase começa, de frente para a massa
+    tiraDen(); s.p.set(0, 0, 0); s.r = 13; const d = core ? new V3(core.p.x, 0, core.p.z).normalize() : new V3(0, 0, -1), l = new V3(-d.z, 0, d.x); yaw = Math.atan2(-d.x, -d.z); P.man = P.manV = 0;
+    P.pos.copy(d).multiplyScalar(-4).setY(17); P.vel.set(0, -4, 0); legReset(); legs.forEach(q => q.f.y = 17);
+    return (t, dt, T) => {
+      if (cai(dt)){ burst(P.pos, WHITE, 6, 3); sfx('come'); } anda(t > 2 ? 0 : -d.x*4, t > 2 ? 0 : -d.z*4, 3, dt, T);
+      s.cl.copy(P.pos).addScaledVector(d, 3.5 + 3*sua(2, 6, t)); s.cl.y = Math.min(7, P.pos.y) + .6; s.cp.copy(d).multiplyScalar(-11.5 + 3.4*sua(1.5, 7, t)).addScaledVector(l, 3.4 - 1.2*sua(1.5, 7, t)); s.cp.y = 1.9 + 1.7*sua(1.5, 6, t);
+      if (MV) cv.style.filter = t < 1.8 ? `hue-rotate(${(150*(1 - sua(0, 1.8, t))).toFixed(0)}deg) blur(${(7*(1 - sua(0, 1.5, t))).toFixed(1)}px)` : '';
+    };
+  },
+  pipeta(s){
+    const C = palco(1, new V3()), pi = pipeta(0xf07aa4), cs = [...Array(9)].map(() => clone(new V3(0, -30, 0))), gs = PINGOS.map(pingo), o = new V3(0, 3.4, 0), a = .5; semLuz(); s.semT = 1; const solta = k => 1.9 + k*1.9;
+    return t => {
+      const k = Math.max(0, Math.min(2, (t - 1.9)/1.9)), i = Math.min(1, Math.floor(k)), f = sua(.35, 1, k - i), A = PINGOS[i], B = PINGOS[i+1]; pi.position.set(A[0] + (B[0] - A[0])*f, 20 - 13*sua(0, 1.4, t) + 15*sua(6.6, 9, t), A[1] + (B[1] - A[1])*f); pi.l.scale.y = Math.max(.05, 1 - .3*sua(1.4, 6, t));
+      gs.forEach((g, j) => { const u = t - solta(j), [x, z] = PINGOS[j], y = u < 0 ? pi.position.y - .9 : 6.1 - 14*u*u, r = 1.55*sua(-.75, -.05, u); g.visible = u > -.75 && y > .9; if (g.visible){ g.position.set(x, y, z); g.scale.set(r*(1 - .12*Math.max(0, u)), r*(1 + .3*Math.max(0, u)), r*(1 - .12*Math.max(0, u))); } if (u > 0 && y <= .9 && !g.foi){ g.foi = 1; burst(g.position.setY(.8), ROSA, 16, 6, null, 2); sfx('come'); }
+        for (let q=j*3;q<j*3+3;q++){ const c = cs[q], w = sua(.6, 1.15, u), e = pousa(q, C), b = q*2.1; if (u < -.6){ c.p.y = -30; continue; } c.p.set(x + Math.cos(b)*.6, Math.max(.8, y) + .35*Math.sin(b), z + Math.sin(b)*.6).lerp(e, w); c.p.y += Math.sin(Math.min(1, Math.max(0, (u - .6)/.5))*Math.PI)*1.1; c.m.scale.setScalar(.5 + .5*w); } });
+      o.y = 4.4 - 1.8*sua(4, 8, t); orb(o, a + t*.05, 17.5 - 4*sua(3, 9, t), .2);
+    };
+  },
+  voce(s){
+    const C = palco(1, new V3()), pi = pipeta(0xffc0d4), g = pingo(), o = new V3(); for (let i=0;i<9;i++) clone(pousa(i, C)); P.pos.set(-.6, 30, .4); s.semPernas = 1; let foi = 0;
+    return (t, dt, T) => {
+      pi.position.set(-.6, 18 - 10*sua(0, 1.3, t) + 14*sua(2.6, 5, t), .4); pi.l.scale.y = 1 - .25*sua(1, 2, t); const u = t - 1.9, y = u < 0 ? pi.position.y - .9 : 7.1 - 14*u*u, r = 1.7*sua(-.8, -.05, u);
+      if (!foi){ g.visible = r > .02; g.position.set(-.6, y, .4); g.scale.set(r, r*(1 + .28*Math.max(0, u)), r); P.pos.set(-.6, y, .4); s.esc = .3 + .4*sua(-.8, 0, u); s.semT = r < .1; if (y <= 1.1){ foi = 1; g.visible = false; P.pos.y = 1.1; P.vel.set(0, -11, 0); burst(P.pos, ROSA, 22, 7, null, 2.2); treme = .2; sfx('mut'); VIS.onda(P.pos, 0x62d8f5); s.semPernas = 0; legs.forEach(l => l.f.copy(P.pos)); } }
+      else { s.esc = .7 + .3*sua(2.7, 3.4, t); cai(dt); anda(-.6, .4, 2, dt, T); }
+      o.set(-.4, 1.2 + 3.2*(1 - sua(1.6, 2.7, t)), .3); orb(o, .9 + t*.06, 14.5 - 5.5*sua(2, 6, t), .24);
+    };
+  },
+  cerco(s){
+    palco(1, new V3()); const cs = [...Array(touch ? 12 : 18)].map((_, i) => { const a = i/(touch ? 12 : 18)*6.283 + rnd(-.12, .12), c = clone(new V3(0, 0, 0), i%5 === 2 ? {pdl1:1} : i%5 === 4 ? {emt:1} : {}); return {c, a, d:rnd(15, 21)}; }), o = new V3(0, 1.3, 0); P.pos.set(-.6, 1.1, .4); legReset();
+    return (t, dt, T) => { cs.forEach(({c, a, d}, i) => { const q = d - 9*sua(.5, 10, t); c.p.x = Math.cos(a)*q; c.p.z = Math.sin(a)*q; if (c.tr.emt) c.m.rotation.set(0, Math.PI - a, 0); else c.m.rotation.y += dt*.4; }); anda(0, 0, 1.5, dt, T); orb(o, 1.4 + t*.1, 7.2 + 2.2*sua(1, 9, t), .17 + .1*sua(2, 9, t)); };
+  },
+  gotas(s){
+    s.r = 22; s.p.set(0, 0, 0); P.pos.set(0, 1.1, 0); P.man = P.manV = 0; legReset(); const d = core ? new V3(core.p.x, 0, core.p.z).normalize() : new V3(0, 0, -1), l = new V3(-d.z, 0, d.x), g = new V3();
+    for (let i=0;i<5;i++) gota(tmp.copy(d).multiplyScalar(13 + i*1.3).addScaledVector(l, (i - 2)*1.9), 1.75, 2.3);
+    return (t, dt, T) => { andaLimo(dt, T); updLegs(dt, T, true); g.copy(limo[0].p); s.cl.lerpVectors(g, P.pos, .3 + .4*sua(3, 7, t)).setY(1); s.cp.copy(g).addScaledVector(d, 4.4).addScaledVector(l, 6.4 - 1.2*sua(0, 6, t)).setY(2.1 + .6*sua(2, 7, t)); };
+  },
+  manto(s){
+    s.r = 18; s.p.set(0, 0, 0); P.pos.set(0, 1.1, 0); P.man = P.manV = 0; legReset(); let foi = 0; const a = rnd(0, 6), o = new V3(0, 1.4, 0); for (let i=0;i<5;i++) gota(tmp.set(Math.cos(i*1.257)*2.6, .5, Math.sin(i*1.257)*2.6), 1.7, .2);
+    return (t, dt, T) => {
+      andaLimo(dt, T); limo.forEach(g => g.k = 1 - sua(.9, 2, t)); if (t > 2) limo = []; P.man = P.manV = sua(.8, 5.6, t); const w = sua(1, 3, t)*(1 - sua(5.6, 6.2, t)); P.pos.set(Math.sin(T*19)*.07*w, 1.1 + .5*sua(4.6, 5.6, t) - .5*sua(5.7, 6, t), Math.cos(T*23)*.07*w); updLegs(dt, T, true);
+      if (t > 5.7 && !foi){ foi = 1; VIS.onda(P.pos, 0xff7a20); treme = .5; burst(P.pos, LAR, 20, 9, null, 1.8); sfx('bad'); } orb(o, a + t*.16, 7.6 - 2*sua(0, 5, t) + 2.6*sua(5.7, 7.5, t), .3 - .12*sua(1, 6, t));
+    };
+  },
+  poder(s){
+    s.r = 20; s.p.set(0, 0, 0); P.pos.set(0, 1.1, 0); P.man = P.manV = 1; legReset(); const a = rnd(0, 6), o = new V3(), M = [0,1,2].map(i => { const C = new V3(Math.cos(i*2.1 + .4)*7, 0, Math.sin(i*2.1 + .4)*7), cs = monte(8); cs.forEach(c => c.tb += i*1.1 - .3); return {C, cs}; });
+    return (t, dt, T) => { M.forEach(({C, cs}) => cresce(cs, C, t)); const b = t*1.05, q = 2.9; if (P.pos.y <= 1.1 && Math.sin(t*2.4) > .97) { P.vel.y = 10; P.pos.y = 1.11; } cai(dt); treme = 0; anda(Math.cos(b)*q, Math.sin(b)*q, 7, dt, T); o.set(P.pos.x*.35, 1.6, P.pos.z*.35); orb(o, a - t*.06, 11 + 1.5*sua(2, 8, t), .36); };
+  },
+};
+function quadroCena(dt, t){
+  const s = cenas, c = HIST.l[s.i]; s.t += dt; const pe = innerHeight > innerWidth ? 1.45 : 1; // em pé, a câmera se afasta
+  if (s.q){ s.q(s.t, dt, t); cam.position.copy(s.cp).sub(s.cl).multiplyScalar(pe).add(s.cl); corJogador(); pMesh.position.copy(P.pos); pMesh.visible = !s.semT; if (s.esc !== 1) pMesh.scale.setScalar(s.esc || 1); }
+  else { const a = s.a + .05*s.t, d = c.d*(1.2 - .2*(1 - Math.exp(-.6*s.t)))*pe; orb(s.p, a, d, .3); cam.position.copy(s.cp); }
+  const p = cam.position; p.y = Math.max(p.y, (CULT ? .5 : 1) + VIS.borda(p.x, p.z)); cam.lookAt(tmp.copy(s.cl).setY(s.cl.y - s.cp.distanceTo(s.cl)*.1));
+  if (s.semT || s.semPernas) [...legTubes, grabTube].forEach(m => m.visible = false); else tendrils(dt, t);
+  updFrags(dt); updBlebs(t); if (s.q) updDen(dt, t); visManto(dt, t); if (s.q && s.t > c.s) proxCena();
+}
+function startPhase(){ state = 'play'; mn = 0; card(BRIEF[F]); (PH.intro || []).forEach(id => card(AB.find(a => a.id === id).card)); startMission(0); renderHUD(); }
 document.querySelectorAll('.fases button').forEach(b => b.onclick = () => {
-  if (b.dataset.f !== F) return goPhase(b.dataset.f, 1);
-  begin(); startPhase();
+  if (b.dataset.f !== F) return goPhase(b.dataset.f, 'go');
+  begin(); comeca();
 });
+document.querySelectorAll('.fases button').forEach(b => b.querySelector('b').insertAdjacentHTML('beforeend', `<em class="est" aria-label="estrelas">${estrelas(b.dataset.f)}</em>`));
 
 // ---------- simulação ----------
 const camT = new V3(0,2,0), fwd = new V3(), rt = new V3(), wish = new V3();
@@ -1256,7 +1681,7 @@ function step(dt, t){
     .addScaledVector(rt, (keys.KeyD||keys.ArrowRight ? 1 : 0) - (keys.KeyA||keys.ArrowLeft ? 1 : 0));
   wish.addScaledVector(fwd, -joy.y).addScaledVector(rt, joy.x);
   if (wish.lengthSq() > 1) wish.normalize(); // joystick é analógico; teclado na diagonal é normalizado
-  const acc = (grounded ? 45 : 12) * (P.exh > 0 ? .45 : 1) * (buff.qx > 0 ? 1.5 : 1);
+  const acc = (grounded ? 45 : 12) * (P.exh > 0 ? .45 : 1) * (buff.qx > 0 ? 1.5 : 1) * (MV && coberta() ? 1.4 : 1);
   P.vel.addScaledVector(wish, acc*dt);
   P.vel.y -= 28*dt;
   if (G && G.c && ((G.fim -= dt) <= 0 || (G.l ? G.c !== core : !G.ok && (G.c.dead || G.c.gone)))) G = null;
@@ -1289,7 +1714,7 @@ function step(dt, t){
 
   // tentáculos (pernas + o que ataca e pendura)
   updLegs(dt, t, grounded);
-  tendrils(dt, t); updFrags(dt); updBlebs(t);
+  tendrils(dt, t); visManto(dt, t); updFrags(dt); updBlebs(t);
 
   // sinais da missão 1
   for (let i = beacons.length-1; i >= 0; i--){
@@ -1307,6 +1732,9 @@ function step(dt, t){
     for (const c of clones){ if (c.dead) continue; const d = c.p.distanceToSquared(P.pos); if (d < bd){ bd = d; bp = c.p; } }
     if (!bp && core) bp = core.p;
     if (bp){ qBeam.visible = true; qBeam.position.set(bp.x, 0, bp.z); qBeam.material.uniforms.uA.value = .55*Math.min(1, buff.qx/2); } }
+
+  updIL2(dt, t); updDen(dt, t); updManto(dt, t);
+  if (falaP){ fala(falaP); falaP = ''; }
 
   // clones: crescem, se dividem, morrem
   nAlive = 0;
@@ -1326,6 +1754,7 @@ function step(dt, t){
     if (c.vaso){ navega(c, dt); continue; }
     if (c.g >= 1) crawl(c, dt);
     let k = 1; for (const s of sasp) if (Math.abs(s.p.x-c.p.x) < 8 && Math.abs(s.p.z-c.p.z) < 8){ k = 1.6; break; } // SASP acelera os vizinhos
+    if (MV && coberta() && c.p.distanceToSquared(P.pos) < 196) k = 2.2; // IL-17 por perto
     c.div -= dt*k;
     // crescimento logístico: quanto mais perto do limite do órgão, menos divisões vingam
     if (c.div <= 0){ c.div = has('kras') ? rnd(7,11) : rnd(10,16); if (Math.random() < 1 - nAlive/cap()){ divide(c); nAlive++; } }
@@ -1347,7 +1776,7 @@ function step(dt, t){
     }
     if (dmg){ H -= dmg*dt; hurtT -= dt; if (hurtT <= 0){ hurtT = .7; flash('rgba(255,40,90,.22)'); sfx('bad'); } }
     if (wvT > 0){ wvT -= dt; if (wvT <= 0) spawnWave(++wv); }
-    else if (nAlive === 0 && !core && wv < WAVES.length-1){ wvT = 6; H = Math.min(100, H + 20); toast(`Onda ${wv+1} eliminada. Meio trocado com IL-2: +20 de viabilidade`); }
+    else if (nAlive === 0 && !core && wv < WAVES.length-1){ wvT = 6; H = Math.min(100, H + 20); enche(1); toast(`Onda ${wv+1} eliminada. Meio trocado com IL-2: +20 de viabilidade e +1 de carga`); }
   }
   if (core){
     const O = ORG[cur];
@@ -1438,21 +1867,21 @@ function step(dt, t){
   let near = alvoT && !alvoT.isCore && !alvoT.dead ? alvoT : null, nd = 9;
   if (!near) for (const c of clones){ if (c.dead) continue; const d = c.p.distanceTo(P.pos); if (d < nd){ nd = d; near = c; } }
   $('scan').textContent = near ? (near === alvoT ? 'Alvo: ' : 'Clone: ') + ([near.sen ? (near.pg ? `senescente multinucleada (${near.nuc.length} núcleos; acelera os vizinhos e brota filhas) ` : 'senescente ') + (near.sen === 'E' ? 'estado E (extensões; o senolítico funciona)' : `estado F (achatada, ${Math.round(near.fs*100)}% do tamanho inicial; resiste ao senolítico)`) : '', ...Object.keys(near.tr).map(k => TRAIT[k])].filter(Boolean).join(', ') || 'sem escape conhecido') + (near.vaso ? ' · viajando no sangue' : hypoxic(near.p) ? ' · região hipóxica' : '')
-    : '';
-  if (core && (G && G.l || alvoT === core || !near && core.p.distanceTo(P.pos) < 12)) $('scan').textContent = `Massa tumoral ${Math.ceil(ORG[cur].core/ORG[cur].max*100)}% · ` + (G && G.l ? 'injetando perforina e granzimas' : touch ? 'segure Atacar para injetar' : 'segure o clique para injetar');
+    : den && Math.hypot(den.p.x-P.pos.x, den.p.z-P.pos.z) < 9 ? `Célula dendrítica · ` + (den.ok ? 'madura: encoste nela' : `${den.n} de ${FOME} restos`) : '';
+  if (core && (G && G.l || alvoT === core || !near && core.p.distanceTo(P.pos) < 12)) $('scan').textContent = `Massa tumoral ${Math.ceil(ORG[cur].core/ORG[cur].max*100)}% · ` + (G && G.l ? 'injetando perforina e granzimas' + (P.ven ? ` · carga ${P.ven}` : '') : touch ? 'segure Atacar para injetar' : 'segure o clique para injetar');
 
   // missões e fim
   const m = MIS[mi];
   if (m && m.ok()){ toast(`Missão concluída: ${m.t}`); startMission(mi+1); }
   if (H <= 0) end(false);
   else if (CULT ? wv === WAVES.length-1 && wvT <= 0 && nAlive === 0 && !core : T > 5 && total() === 0 && coreSum() === 0) end(true);
-  hudT -= dt; if (hudT <= 0){ hudT = .15; renderHUD(); }
+  hudT -= dt; if (hudT <= 0){ hudT = .15; verDes(); renderHUD(); }
 }
 
 // ambiente: roda até no menu, para o fundo ficar vivo
 let lodT = 0;
 function ambient(dt, t){
-  if ((lodT -= dt) <= 0){ lodT = .3; relevo.forEach(f => f(P.pos)); for (const c of clones){ const g = (c.p.distanceToSquared(P.pos) > 700 ? LEV : GEO)[c.gk]; if (c.m.geometry !== g) c.m.geometry = g; } } // longe: modelo leve
+  if ((lodT -= dt) <= 0){ lodT = .3; const o = cenas ? cenas.p : P.pos; relevo.forEach(f => f(o)); for (const c of clones){ const g = (c.p.distanceToSquared(o) > 700 ? LEV : GEO)[c.gk]; if (c.m.geometry !== g) c.m.geometry = g; } } // longe: modelo leve
   const vg = curves.length ? clones.filter(c => c.vaso && !c.dead) : [];
   if (curves.length) for (let i=0;i<rbcs.count;i++){ const r = rbc[i];
     r.u = (r.u + r.sp*dt) % 1; let ab = 0; for (const c of vg) if (c.vaso.i === r.v) ab = Math.max(ab, 1 - Math.abs(c.vaso.u - r.u)/.022); // as hemácias abrem caminho para o clone
@@ -1465,7 +1894,7 @@ function ambient(dt, t){
   let n = 0; dm.rotation.set(0,0,0);
   const put = (p, s) => { if (n >= NSH) return; dm.position.set(p.x, .28, p.z); dm.scale.setScalar(s); dm.updateMatrix(); shadows.setMatrixAt(n++, dm.matrix); };
   for (const c of clones) if (!c.dead && !c.vaso) put(c.p, 2.6*c.g);
-  for (const a of allies) put(a.p, 1.8);
+  for (const a of allies) put(a.p, 1.8); if (den) put(den.p, 3.4);
   if (core) put(core.p, core.m.scale.x*2.4);
   shadows.count = n; shadows.instanceMatrix.needsUpdate = true;
 }
@@ -1473,7 +1902,7 @@ let last = performance.now();
 let junto = 0, mn = GO ? 0 : 1; // 1 = câmera do menu, 0 = câmera de jogo
 function loop(now){
   requestAnimationFrame(loop);
-  const raw = (now-last)/1000, dt = Math.max(0, Math.min(.05, raw)); last = now; const t = now/1000;
+  const raw = (now-last)/1000, dt = Math.max(0, Math.min(.05, raw))*(lento > 0 ? .3 : 1); last = now; lento -= raw; const t = now/1000;
   VIS.mede(raw); VIS.tempo(dt, t);
   if (state === 'play'){ T += dt; step(dt, t); }
   if (state === 'start') yaw += dt*.045; // menu: passeio lento pelo tecido
@@ -1490,15 +1919,16 @@ function loop(now){
     cam.position.y = piso;
     cam.lookAt(tmp.set(-Math.sin(yaw)*Math.cos(pitch), -Math.sin(pitch), -Math.cos(yaw)*Math.cos(pitch)).add(cam.position));
   } else { const dp = innerWidth > innerHeight; cam.lookAt(tmp.set(camT.x - Math.cos(yaw)*mn*(dp ? 2.3 : 0), camT.y - mn*(dp ? .5 : 5.7), camT.z + Math.sin(yaw)*mn*(dp ? 2.3 : 0))); }
+  if (cenas) quadroCena(dt, t);
   if (treme > .004){ treme *= Math.exp(-7*dt); cam.position.x += Math.sin(now*.071)*treme*.5; cam.position.y += Math.sin(now*.093)*treme*.5; }
-  VIS.desenha(P.pos);
+  VIS.desenha(cenas ? cenas.p : P.pos);
 }
 if (CULT) document.body.classList.add('cult');
 $('hpL').textContent = CULT ? 'Viabilidade da sua célula T' : 'Saúde do paciente';
 document.querySelector(`.fases [data-f=${F}]`).classList.remove('alt');
 if (TIS[cur]) seen.push(TIS[cur]);
-build(cur); if (!CULT) spawnOrgan(cur); nAlive = clones.length; legReset(); tendrils(0, 0); updFrags(0); updBlebs(0); renderGenome(); renderHUD();
-if (GO === 'go') startPhase(); // veio de "próxima fase" ou "jogar de novo": abre direto a janela da fase
+build(cur); if (!CULT) spawnOrgan(cur); nAlive = clones.length; legReset(); tendrils(0, 0); visManto(0, 0); updFrags(0); updBlebs(0); renderGenome(); renderHUD();
+if (GO) comeca(); // veio de "próxima fase" ou "jogar de novo"
 await barra(.9); await VIS.compila(p => { barra(.9 + .1*p); });
 requestAnimationFrame(loop);
 $('graf').value = VIS.pedido; $('graf').onchange = e => { VIS.escolhe(e.target.value); location.reload(); };
