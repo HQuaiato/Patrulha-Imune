@@ -187,7 +187,7 @@ body.touch .ab .cd{font-size:18px;bottom:16px}
   <div id="scan"></div>
   <div id="toasts"></div>
   <div id="abil"></div>
-  <div id="keys">WASD rastejar · mouse câmera · clique: tentáculo (ataca clones; nas fibras, segure para se pendurar) · Espaço pular · 1–6 tratamentos · M mapa · J diário · Esc pausa</div>
+  <div id="keys">WASD rastejar · mouse câmera · clique: tentáculo (ataca clones; segure para injetar na massa ou se pendurar nas fibras) · Espaço pular · 1–6 tratamentos · M mapa · J diário · Esc pausa</div>
 </div>
 <div id="flash"></div>
 <div id="touch">
@@ -211,6 +211,7 @@ body.touch .ab .cd{font-size:18px;bottom:16px}
   <details><summary>Controles</summary><ul class="ctl small" id="ctl">
     <li><b>WASD</b> rastejar · <b>mouse</b> girar a câmera (clique na tela para travar o mouse; sem trava, segure o botão direito)</li>
     <li><b>Clique</b> num clone: o tentáculo se prende nele, puxa você até lá e o mata no contato</li>
+    <li><b>Segurar clique</b> na massa tumoral: você se prende nela e injeta grânulos até arrancar pedaços</li>
     <li><b>Segurar clique</b> numa fibra ou num vaso: o tentáculo puxa você até lá e te deixa pendurada</li>
     <li><b>Espaço</b> pular · <b>1–6</b> tratamentos · <b>M</b> mapa do corpo · <b>J</b> diário com referências · <b>Esc</b> pausa</li>
     <li><b>No celular:</b> joystick à esquerda para rastejar, arraste a tela para girar a câmera, botões à direita (Tentáculo vira Atacar quando há um clone na mira) e toque nos tratamentos embaixo</li>
@@ -274,6 +275,9 @@ const REFS = {
   harlin09:['Harlin H, Meng Y, Peterson AC, et al. Chemokine expression in melanoma metastases associated with CD8+ T-cell recruitment. Cancer Res. 2009;69:3077-85.','10.1158/0008-5472.CAN-08-2281'],
   mikucki15:['Mikucki ME, Fisher DT, Matsuzaki J, et al. Non-redundant requirement for CXCR3 signalling during tumoricidal T-cell trafficking across tumour vascular checkpoints. Nat Commun. 2015;6:7458.','10.1038/ncomms8458'],
   friedl08:['Friedl P, Weigelin B. Interstitial leukocyte migration and immune function. Nat Immunol. 2008;9:960-9.','10.1038/ni.f.212'],
+  weigelin21:['Weigelin B, den Boer AT, Wagena E, et al. Cytotoxic T cells are able to efficiently eliminate cancer cells by additive cytotoxicity. Nat Commun. 2021;12:5217.','10.1038/s41467-021-25282-3'],
+  poon14:['Poon IK, Lucas CD, Rossi AG, Ravichandran KS. Apoptotic cell clearance: basic biology and therapeutic potential. Nat Rev Immunol. 2014;14:166-80.','10.1038/nri3607'],
+  massague16:['Massagué J, Obenauf AC. Metastatic colonization by circulating tumour cells. Nature. 2016;529:298-306.','10.1038/nature17038'],
   vosko:['Voskoboinik I, Whisstock JC, Trapani JA. Perforin and granzymes: function, dysfunction and human pathology. Nat Rev Immunol. 2015;15:388-400.','10.1038/nri3839'],
   tamzalit19:['Tamzalit F, Wang MS, Jin W, et al. Interfacial actin protrusions mechanically enhance killing by cytotoxic T cells. Sci Immunol. 2019;4:eaav5445.','10.1126/sciimmunol.aav5445'],
   dunn:['Dunn GP, Old LJ, Schreiber RD. The three Es of cancer immunoediting. Annu Rev Immunol. 2004;22:329-60.','10.1146/annurev.immunol.22.012703.104803'],
@@ -321,13 +325,13 @@ const REFS = {
 // janela de abertura de cada fase: quem é o câncer e como eliminá-lo
 const LEG = {
   base:['Clone tumoral (roxo)','Mire nele e clique (ou toque em <b>Atacar</b>): o tentáculo leva você até lá e o mata.'],
-  core:['Massa tumoral (roxa, grande, flutuando)','O tentáculo só arranha: use quimio (1), radio (2) mirando nela e CAR-T (5).'],
+  core:['Massa tumoral (roxa, grande, flutuando)','<b>Segure</b> o clique (ou <b>Atacar</b>) nela: você se prende e injeta grânulos até o lobo estourar. Quimio (1), radio (2) e CAR-T (5) também arrancam pedaços.'],
   pdl1:['PD-L1+ (laranja)','Ative o anti-PD-1 (3) antes de atacar, senão você fica exausta.'],
   mhc:['Sem MHC-I (translúcido)','Seu TCR não o enxerga: chame células NK (4).'],
   mdr:['Resiste à quimio (verde)','Tentáculo, radio ou CAR-T.'],
   hif:['HIF-1α (azul-escuro)','Resiste à radio: tentáculo, quimio ou CAR-T.'],
   ag:['Sem antígeno da CAR-T (cinza-claro)','As CAR-T o ignoram: tentáculo, NK ou quimio.'],
-  emt:['Migratório (alongado, rasteja)','Corre até um vaso para entrar no sangue: intercepte com o tentáculo antes que chegue.'],
+  emt:['Migratório (alongado, rasteja)','Corre até um vaso, atravessa a parede e segue no sangue: intercepte com o tentáculo, antes ou dentro do vaso.'],
   atg:['Autofagia (magenta)','Aguenta quimio e radio: tentáculo, NK ou CAR-T.'],
   sen:['Senescente (bege, um núcleo)','Não se divide, mas acelera os vizinhos. Começa com extensões (estado E) e depois achata (estado F). Tentáculo; as NK também o caçam.'],
   senE:['Senescente E (extensões)','Predomina logo depois do tratamento. O senolítico (6) a elimina bem.'],
@@ -352,8 +356,8 @@ const BRIEF = {
   f3:{t:'Invasão', tag:'Fase 3 · Metástase',
     bio:'Para se espalhar, uma célula tumoral precisa invadir o tecido, entrar num vaso (intravasamento), sobreviver na circulação, sair em outro órgão e voltar a crescer lá. Na transição epitélio-mesênquima (EMT) ela perde a adesão às vizinhas e fica móvel e alongada. Mesmo assim a cascata é ineficiente: a maioria das células que chegam ao sangue não forma metástase. Tumores maiores também passam a induzir vasos novos (angiogênese).',
     html: legend(['base','core','pdl1','mhc','emt']),
-    jogo:'Clones alongados correm até o vaso mais próximo; cada um que entra pode abrir um foco em outro órgão. Intercepte-os com o tentáculo e use o mapa (M) para limpar os focos.',
-    refs:['kalluri','luzzi','folkman']},
+    jogo:'Clones alongados correm até o vaso mais próximo; lá dentro ele segue a corrente junto com as hemácias, e cerca de 1 em 4 chega vivo a outro órgão. Intercepte-os com o tentáculo, mesmo dentro do vaso, e use o mapa (M) para limpar os focos.',
+    refs:['kalluri','luzzi','massague16','folkman']},
   f4:{t:'Resistência', tag:'Fase 4 · Seleção pelos tratamentos',
     bio:'Cada tratamento é uma pressão de seleção: os clones que sobrevivem deixam descendentes. Alguns bombeiam a droga para fora ou toleram o dano, outros aguentam a hipóxia, outros reciclam a si mesmos pela autofagia. Muitas células danificadas não morrem: entram em senescência, param de se dividir e secretam sinais inflamatórios. Nesta fase chega a CAR-T, uma célula T modificada em laboratório.',
     html: legend(['base','core','pdl1','mhc','emt','mdr','hif','atg','senE','senF','pg','ag']),
@@ -457,7 +461,7 @@ const MUT = [
     jogo:'Clones magenta sobrevivem mais à quimio e à radio.', resp:'Tentáculo, NK ou CAR-T; não conte só com tratamentos que danificam o DNA.', refs:['levy']},
   {id:'emt', clone:1, t:'Transição epitélio-mesênquima', tag:'Mutação do tumor · invasão e metástase', c:()=>T>400*PH.ts,
     bio:'Na EMT, células epiteliais perdem adesão entre si (E-caderina), mudam de forma para fusiformes e ganham mobilidade, o que facilita invadir tecidos e entrar na circulação (intravasamento). A maior parte das células que chegam ao sangue morre no caminho; poucas formam um foco novo.',
-    jogo:'Clones alongados rastejam até o vaso mais próximo, sobem nele e somem na circulação; cerca de 1 em 4 abre um foco de metástase. Na placa de cultura eles são os mais rápidos.', resp:'Intercepte os alongados antes que alcancem um vaso.', refs:['kalluri','luzzi']},
+    jogo:'Clones alongados rastejam até o vaso mais próximo, atravessam a parede e seguem a corrente junto com as hemácias. A maioria se desfaz no caminho; cerca de 1 em 4 chega a outro órgão e abre um foco. Na placa de cultura eles são os mais rápidos.', resp:'Intercepte os alongados antes do vaso. Se um entrar, ainda dá para pegá-lo com o tentáculo enquanto ele passa.', refs:['kalluri','luzzi','massague16']},
   {id:'ag', clone:1, t:'Perda do antígeno-alvo', tag:'Mutação do tumor · escape da CAR-T', c:()=>used.cart>=1,
     bio:'Sob pressão de CAR-T podem sobrar clones sem o antígeno-alvo. Em leucemias tratadas com CAR anti-CD19, recaídas CD19-negativas trazem mutações no próprio gene CD19.',
     jogo:'Clones cinza-claros são ignorados pelas CAR-T.', resp:'Combine alvos: tentáculo, NK e quimio.', refs:['orlando','june']},
@@ -480,7 +484,7 @@ const MIS = [
   {t:'Siga a metástase', d:'Abra o mapa (M) e viaje até o fígado.', p:()=>'', ok:()=>cur==='figado', start:()=>{ if (cur !== 'figado' && ORG.figado.b < 1 && !(ORG.figado.core > 0)) seed('figado', 4); }},
   REM,
 ];
-const colonMass = {t:'Destrua a massa do cólon', d:'Combine quimio, radio e CAR-T contra a massa roxa grande.', p:()=>Math.ceil(ORG.colon.core/ORG.colon.max*100)+'%', ok:()=>!(ORG.colon.core > 0)};
+const colonMass = {t:'Destrua a massa do cólon', d:'Segure o clique na massa roxa para injetar grânulos e combine com quimio, radio e CAR-T.', p:()=>Math.ceil(ORG.colon.core/ORG.colon.max*100)+'%', ok:()=>!(ORG.colon.core > 0)};
 const ktM = (k, n, t, d) => ({t, d, p:()=>Math.min(kt[k]||0, n)+'/'+n, ok:()=>(kt[k]||0) >= n});
 if (F === 'f2') MIS.splice(0, MIS.length,
   {t:'Imunoedição', d:'Elimine 8 clones e repare nas variantes que sobram.', p:()=>Math.min(kills,8)+'/8', ok:()=>kills>=8},
@@ -488,13 +492,13 @@ if (F === 'f2') MIS.splice(0, MIS.length,
   ktM('mhc', 3, 'Missing self', 'Chame as células NK (4) para eliminar 3 clones translúcidos (sem MHC-I). Elas são liberadas quando eles surgirem.'),
   REM);
 if (F === 'f3') MIS.splice(0, MIS.length,
-  ktM('emt', 4, 'Corte a fuga', 'Intercepte 4 clones migratórios (alongados) antes que alcancem um vaso.'),
-  Object.assign({}, colonMass, {d:'Combine quimio e radio contra a massa roxa grande.'}),
+  ktM('emt', 4, 'Corte a fuga', 'Intercepte 4 clones migratórios (alongados) antes que deixem o órgão: no caminho ou já dentro do vaso.'),
+  Object.assign({}, colonMass, {d:'Segure o clique (ou Atacar) na massa roxa grande para injetar grânulos; quimio e radio também arrancam pedaços.'}),
   REM);
 if (F === 'f4') MIS.splice(0, MIS.length,
   {t:'Seleção darwiniana', d:'Aplique a quimio (1) duas vezes e repare em quem sobrevive.', p:()=>Math.min(used.chemo,2)+'/2', ok:()=>used.chemo>=2},
   ktM('sen', 2, 'Limpe os senescentes', 'Elimine 2 clones senescentes (bege): eles aceleram os vizinhos. O senolítico (6) pega as do estado E, com extensões.'),
-  Object.assign({}, colonMass, {t:'CAR-T contra a massa', d:'A CAR-T chegou (tecla 5). Destrua a massa do cólon combinando CAR-T, radio e quimio.', start:()=>unlock('cart')}),
+  Object.assign({}, colonMass, {t:'CAR-T contra a massa', d:'A CAR-T chegou (tecla 5). Destrua a massa do cólon combinando CAR-T, radio, quimio e o tentáculo.', start:()=>unlock('cart')}),
   REM);
 if (F === 'f5') MIS.splice(0, MIS.length,
   Object.assign(ktM('pg', 2, 'As sementes da recidiva', 'Elimine as 2 senescentes multinucleadas do cólon: parecem senescentes comuns, mas têm vários núcleos e brotam clones novos.'), {card:PGCC}),
@@ -504,6 +508,10 @@ if (F === 'f5') MIS.splice(0, MIS.length,
 if (CULT) MIS.splice(0, MIS.length,
   {t:'Ataque na placa', d:'Sobreviva às ondas e elimine todas as células tumorais.', p:()=>`Onda ${Math.max(1, wv+1)}/${WAVES.length} · ${nAlive} células`, ok:()=>false});
 
+const SOMA = {t:'Golpes que se somam', tag:'Massa tumoral',
+  bio:'A célula T não come o alvo: ela injeta. No contato, libera grânulos com perforina, que abre poros na membrana, e granzimas, que entram e disparam a apoptose. Em tumores sólidos um golpe só costuma não bastar: a célula atingida se recupera se ficar sozinha, mas os danos se somam quando os golpes chegam em sequência. No estudo de Weigelin e colegas, 3 golpes seguidos separaram as células que morriam das que se recuperavam. Os restos são engolidos por fagócitos, como os macrófagos.',
+  jogo:'Segure o clique (ou Atacar) na massa. A cada descarga o lobo incha e brilha; na terceira ele estoura em corpos apoptóticos e deixa uma cratera. Continue segurando e você passa para o lobo que estiver na mira. Se largar no meio, o lobo se recupera aos poucos. Quimio, radio e CAR-T também arrancam pedaços.',
+  resp:'Com PD-L1 no tumor, ative o anti-PD-1 (3) antes, senão você se exaure no meio. Sem MHC-I, são precisas 5 descargas por lobo.', refs:['weigelin21','vosko','poon14']};
 const SIMP = `<ul>
 <li>Você representa muitas células T reais; uma célula T mede cerca de 10 µm e o tecido do jogo é uma caricatura.</li>
 <li>Tratamentos viram habilidades com recarga; na clínica seguem ciclos de semanas e decisões da equipe médica.</li>
@@ -511,12 +519,13 @@ const SIMP = `<ul>
 <li>A ordem e o ritmo das mutações são do jogo, não uma previsão; porcentagens e tempos foram ajustados para jogar.</li>
 <li>PD-L1, MHC-I e os alvos de CAR-T variam de tumor para tumor e de paciente para paciente.</li>
 <li>O ataque da célula T também mata por apoptose (granzimas ativam caspases); no jogo ele aparece como um estouro rápido, e só quimio e radio mostram o encolhimento e as bolhas.</li>
+<li>Na massa, cada lobo leva 3 descargas em um segundo e pouco; na vida real os golpes vêm de várias células T e se somam quando chegam com menos de 50 minutos de intervalo (Weigelin 2021). Os pedaços que se soltam representam células em apoptose.</li>
 <li>O tentáculo que puxa você até o clone é exagero: a célula T real rasteja até encostar no alvo e só usa protrusões curtas no contato.</li>
 <li>Os estados senescentes E e F foram descritos em glioblastoma tratado com temozolomida (da Rosa 2026); o jogo os transporta para o tumor de cólon, e os tempos de transição são do jogo.</li>
 <li>Senescentes multinucleadas: no jogo toda multinucleada é senescente e brota filhas; na vida real muitas morrem ou ficam paradas, e se senescência e poliploidia induzidas por terapia são o mesmo fenômeno ainda é debatido (Sikora 2020).</li>
 <li>Os tecidos são esquemáticos: a proporção de hepatócitos binucleados, o tamanho das células e a densidade de criptas não estão em escala.</li>
 <li>Atipia (núcleo e forma irregulares) é um sinal real de malignidade, mas o formato de cada variante no jogo é invenção para você reconhecer o perigo de longe.</li>
-<li>No jogo, 1 em 4 clones migratórios que chegam ao vaso abre um foco; na vida real a metástase é bem mais ineficiente (Luzzi 1998).</li>
+<li>No jogo, 1 em 4 clones migratórios que entram no vaso abre um foco; na vida real a metástase é bem mais ineficiente (Luzzi 1998). A viagem no sangue foi desacelerada para você acompanhar, e o tentáculo que alcança o clone através da parede do vaso é invenção.</li>
 <li>Placa de cultura: células tumorais não perseguem células T, e o “contra-ataque” por ligante de Fas, descrito numa linhagem de cólon, é debatido (Restifo 2000).</li></ul>` + refHTML(['vogel13','restifo']);
 
 function refHTML(ks){ return '<div class="refs"><h3>Referências</h3>' + ks.map(k=>`<p>${REFS[k][0]} <a href="https://doi.org/${REFS[k][1]}" target="_blank" rel="noopener">doi:${REFS[k][1]}</a></p>`).join('') + '</div>'; }
@@ -590,6 +599,7 @@ const shadowTex = radial([[0,'rgba(30,0,16,.6)'],[.45,'rgba(30,0,16,.3)'],[1,'rg
 const glow = (col, sc, op) => { const g = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex, color:col, transparent:true, opacity:op, blending:THREE.AdditiveBlending, depthWrite:false, fog:false})); g.scale.setScalar(sc); return g; };
 const sombra = o => { o.castShadow = o.receiveShadow = VIS.Q.sombra > 0; return o; };
 
+const X1 = new THREE.Vector3(1, 0, 0), giraQ = new THREE.Quaternion();
 let world = null, ground = null, chaoV = null, relevo = [], anchors = [], fibers = [], vesselPts = [], beacons = [], curves = [];
 const FIBRA = VIS.colageno(), VASO = [VIS.vaso(THREE.BackSide), VIS.vaso(THREE.FrontSide)], NADA = new THREE.MeshBasicMaterial();
 const rbcGeo = (() => { // hemácia: disco bicôncavo
@@ -694,7 +704,7 @@ const raiz = p => tmp2.subVectors(p, P.pos).normalize().multiplyScalar(.55).add(
 function corJogador(){ const e = P.exh > 0 ? 'x' : buff.pd1 > 0 ? 'a' : 'n'; if (e === pE) return; pE = e; for (const m of [pMat, ...legTubes.map(l => l.material), grabTube.material]){ m.color.set(PCOR[e][0]); m.emissive.set(PCOR[e][1]); m.userData.u.uTrans.value.set(PCOR[e][2]); } if (VIS.luzP) VIS.luzP.color.set(PCOR[e][3]); }
 function tendrils(dt, t){
   legs.forEach((l, i) => { tmp.subVectors(l.f, P.pos).normalize().multiplyScalar(.55).add(P.pos); tube(legTubes[i], tmp, l.f, 1, .3, .085, i*1.7); });
-  if (G){ tmp.lerpVectors(P.pos, G.p, G.e); tube(grabTube, raiz(tmp), tmp, .3 + (1-G.e), .3, .12, 9); } else grabTube.visible = false;
+  if (G){ tmp.lerpVectors(P.pos, G.p, G.e); tube(grabTube, raiz(tmp), tmp, .3 + (1-G.e), .3, .12, 9); const k = !G.ok ? 0 : G.l ? G.k : 1 - G.fim/.4; grabTube.pulso(.12 + k*.9, G.ok ? Math.sin(Math.min(1, k*1.15)*Math.PI) : 0); } else grabTube.visible = false;
 }
 function legReset(){ for (const l of legs){ l.f.set(P.pos.x+Math.cos(l.a)*2.5, 0, P.pos.z+Math.sin(l.a)*2.5); l.s = 1; } }
 function updLegs(dt, t, grounded){
@@ -733,7 +743,7 @@ function sincN(c){ // passa os núcleos para o material: aparecem por dentro da 
 }
 function addNuc(c){ const k = c.nuc.length; c.nuc.push(k*2.4); sincN(c); }
 function senesce(c, multi, quiet){
-  if (c.sen || c.dead) return; c.sen = 'E'; c.st = rnd(20,35); c.fs = 1; restyle(c); c.m.rotation.set(0, rnd(0,6), 0);
+  if (c.sen || c.dead || c.vaso) return; c.sen = 'E'; c.st = rnd(20,35); c.fs = 1; restyle(c); c.m.rotation.set(0, rnd(0,6), 0);
   c.m.add(glow(0xffb060, 4.6, .1)); c.nuc = []; addNuc(c);
   if (quiet){ senShown = true; if (!seen.includes(SEN)) seen.push(SEN); }
   else { if (!senShown){ senShown = true; card(SEN); } unlock('seno'); }
@@ -767,7 +777,7 @@ function pgStep(c, dt){ // endorreplicação repõe núcleos; brotamento solta f
   c.g = .85;
 }
 // cada dose acumula dano: mais sobreviventes entram em senescência, parte delas multinucleada
-const fate = c => { if (c.sen || Math.random() >= Math.min(.6, .25 + .04*(used.chemo + used.radio))) return false; senesce(c, Math.random() < .4); return true; };
+const fate = c => { if (c.sen || c.vaso || Math.random() >= Math.min(.6, .25 + .04*(used.chemo + used.radio))) return false; senesce(c, Math.random() < .4); return true; };
 const birth = c => { if (!CULT && has('kras') && !has('tp53') && Math.random() < .15) senesce(c); }; // senescência induzida por oncogene: barreira até perder p53
 let clones = [];
 reserva.forEach(m => { const o = sombra(new THREE.Mesh(GEO.c0, m)); o.scale.setScalar(.001); o.position.y = -40; o.frustumCulled = false; scene.add(o); });
@@ -784,7 +794,7 @@ function divide(c){
   for (const m of MUT) if (m.clone && has(m.id) && !tr[m.id] && Math.random() < .06) tr[m.id] = 1;
   birth(addClone(clampIn(tmp2.set(c.p.x+Math.cos(a)*d, 0, c.p.z+Math.sin(a)*d), R-3), tr));
 }
-// migração: clones comuns rastejam devagar; os de EMT vão até um vaso, sobem por ele e entram na circulação
+// migração: clones comuns rastejam devagar; os de EMT vão até um vaso, atravessam a parede e seguem a corrente
 function crawl(c, dt){
   if (c.tr.emt && vesselPts.length){
     if (!c.goal){ let bd = 1e9; for (const v of vesselPts){ if (v.y > 6 || v.x*v.x + v.z*v.z > (R-4)*(R-4)) continue; const d = (v.x-c.p.x)**2 + (v.z-c.p.z)**2; if (d < bd){ bd = d; c.goal = v; } } }
@@ -798,12 +808,23 @@ function crawl(c, dt){
   c.wt = (c.wt || 0) - dt; if (c.wt <= 0){ c.wt = rnd(2,5); c.dir = rnd(0,7); }
   c.p.x += Math.cos(c.dir)*.25*dt; c.p.z += Math.sin(c.dir)*.25*dt; clampIn(c.p, R-3);
 }
-function intravasate(c){
-  c.gone = true;
-  const out = ROUTES.filter(([a,b]) => a === cur).map(r => r[1]), pool = out.length ? out : Object.keys(ORG).filter(k => k !== cur);
-  if (Math.random() < .25) seed(pool[Math.floor(Math.random()*pool.length)], 2); // a maioria das células circulantes morre no caminho
-  else toast('Um clone migratório entrou na circulação, mas morreu no caminho', 'warn');
-  sfx('bad');
+function intravasate(c){ // cerca de 1 em 4 sai vivo do órgão; os outros se desfazem no caminho
+  const i = Math.floor(vesselPts.indexOf(c.goal)/41); let u = 0, bd = 1e9;
+  for (let k=0;k<100;k++){ const d = curves[i].getPointAt(k/100, tmp2).distanceToSquared(c.goal); if (d < bd){ bd = d; u = k/100; } }
+  const vive = Math.random() < .25;
+  u += rnd(0, .01); c.vaso = {i, u, sp:rnd(.03, .037), k:0, de:c.p.clone(), vive, falta:vive ? (u < .5 ? 1 : 2) - u : rnd(.3,.8)}; // quem entra perto do fim do vaso ainda dá mais uma volta: a circulação é fechada
+  if (T - avisoSangue > 15){ avisoSangue = T; toast('Um clone migratório entrou no sangue: ainda dá para pegá-lo no vaso', 'bad'); sfx('bad'); } // vários costumam entrar juntos
+}
+let morreSangue = false, avisoSangue = -99;
+function navega(c, dt){
+  const s = c.vaso, atras = clones.some(o => { const v = o.vaso, d = v && v.i === s.i && o !== c && !o.dead ? (v.u - s.u + 1) % 1 : 1; return d < .035; }), du = s.sp*dt*s.k*(atras ? .3 : 1), e = (s.k = Math.min(1, s.k + dt*.8))*s.k*(3 - 2*s.k);
+  s.u = (s.u + du) % 1; s.falta -= du;
+  c.p.lerpVectors(s.de, curves[s.i].getPointAt(s.u, tmp), e); curves[s.i].getTangentAt(s.u, tmp2);
+  c.m.quaternion.slerp(giraQ.setFromUnitVectors(X1, tmp2), 1 - Math.exp(-4*dt)); c.m.scale.set(1 - .12*e, 1 - .3*e, 1 - .3*e); // espreme para caber
+  if (s.falta > 0) return;
+  if (s.vive){ c.gone = true; const out = ROUTES.filter(([a]) => a === cur).map(r => r[1]), pool = out.length ? out : Object.keys(ORG).filter(k => k !== cur); seed(pool[Math.floor(Math.random()*pool.length)], 2); return; }
+  c.dead = .001; burst(c.p, c.m.material.color, 9, 3, tmp2.multiplyScalar(1.2), 1.3, .5);
+  if (!morreSangue){ morreSangue = true; toast('O clone se desfez no sangue: a maioria não sobrevive à viagem'); }
 }
 function kill(c, quiet){ if (c.dead) return; c.dead = .001; kills++;
   for (const k in c.tr) kt[k] = (kt[k] || 0) + 1; if (c.sen) kt.sen = (kt.sen || 0) + 1; if (c.pg) kt.pg = (kt.pg || 0) + 1;
@@ -839,14 +860,14 @@ const NF = 120, frag = sombra(new THREE.InstancedMesh(VIS.basico(new THREE.Spher
 frag.instanceMatrix.setUsage(THREE.DynamicDrawUsage); frag.frustumCulled = false; scene.add(frag);
 for (let i=0;i<NF;i++){ frags.push({p:new V3(), v:new V3(), life:0}); frag.setColorAt(i, new THREE.Color(0xffffff)); }
 let fi = 0;
-function burst(p, col, n, sp){
-  for (let k=0;k<n;k++){ const f = frags[fi]; f.p.copy(p); f.v.set(rnd(-1,1), rnd(.6,1.4), rnd(-1,1)).multiplyScalar(sp || 5); f.life = rnd(.6,1.1); frag.setColorAt(fi, col); fi = (fi+1) % NF; }
+function burst(p, col, n, sp, dir, tam, g){ // dir: para onde os pedaços saem; tam: o maior deles; g: gravidade (no sangue, pouca)
+  for (let k=0;k<n;k++){ const f = frags[fi]; f.p.copy(p); f.v.set(rnd(-1,1), rnd(.6,1.4), rnd(-1,1)); if (dir) f.v.set(rnd(-.7,.7), rnd(-.3,.9), rnd(-.7,.7)).add(dir); f.v.multiplyScalar(sp || 5); f.s = tam ? rnd(.7, tam) : 1; f.g = g === undefined ? 14 : g; f.life = rnd(.6,1.1)*(tam ? 1.7 : 1); frag.setColorAt(fi, col); fi = (fi+1) % NF; }
   frag.instanceColor.needsUpdate = true;
 }
 function updFrags(dt){
   for (let i=0;i<NF;i++){ const f = frags[i];
-    if (f.life > 0){ f.life -= dt; f.v.y -= 14*dt; f.p.addScaledVector(f.v, dt); if (f.p.y < .2){ f.p.y = .2; f.v.multiplyScalar(.4); } }
-    dm.position.copy(f.p); dm.rotation.set(0,0,0); dm.scale.setScalar(f.life > 0 ? Math.min(1, f.life*2) : 0); dm.updateMatrix(); frag.setMatrixAt(i, dm.matrix);
+    if (f.life > 0){ f.life -= dt; f.v.y -= f.g*dt; f.p.addScaledVector(f.v, dt); const y = .2*f.s; if (f.p.y < y){ f.p.y = y; f.v.multiplyScalar(.4); } }
+    dm.position.copy(f.p); dm.rotation.set(0,0,0); dm.scale.setScalar(f.life > 0 ? Math.min(1, f.life*2)*f.s : 0); dm.updateMatrix(); frag.setMatrixAt(i, dm.matrix);
   }
   frag.instanceMatrix.needsUpdate = true;
 }
@@ -869,15 +890,55 @@ function seed(k, n){
   toast(`Novo foco de metástase: ${ORG[k].n}`, 'bad');
   if (!metaShown){ metaShown = true; card(META); }
 }
-// massa tumoral: brota clones; só os tratamentos a destroem de fato
-let core = null;
-const coreMat = cel({cor:0x5e2286, trans:0xa94fe0, m1:0xa8203c, m2:0x1c0836, nucleos:[], ver:0, mexe:.01, freq:4, desl:7, det:1.6, bk:.22});
+// massa tumoral: brota clones. É feita de lobos: cada um incha com as descargas da célula T (os golpes se somam) e estoura, deixando uma cratera.
+// A porcentagem de vida e os lobos inteiros andam juntos, então quimio, radio e CAR-T também arrancam pedaços
+let core = null, treme = 0, somaVista = false;
+const coreMat = cel({cor:0x5e2286, trans:0xa94fe0, m1:0xa8203c, m2:0x1c0836, nucleos:[], ver:0, mexe:.01, freq:4, desl:7, det:1.6, bk:.22, lobos:1}), pedaco = VIS.cor(0x8a4ac0), esfera = new THREE.Sphere();
+const lobosDe = n => { // centros espalhados pela parte de cima, na superfície do modelo
+  const p = GEO.core.attributes.position, d = [...Array(n)].map((_, i) => { const y = 1 - (i + .5)/n*1.3, r = Math.sqrt(1 - y*y), a = i*2.39996; return {n:new V3(Math.cos(a)*r, y, Math.sin(a)*r), p:new V3(), b:-1}; });
+  for (let i=0;i<p.count;i++){ const l = tmp.fromBufferAttribute(p, i).length(); for (const o of d){ const c = tmp.dot(o.n)/l; if (c > o.b){ o.b = c; o.p.copy(tmp); } } }
+  return d;
+};
 function makeCore(x, z){
   core = null; if (!(ORG[cur].core > 0)) return;
   const m = sombra(new THREE.Mesh(GEO.core, coreMat)); m.position.set(x, 2.2, z); m.add(glow(0x9b3dff, 4, .07)); scene.add(m);
-  core = {m, p:m.position, bud:3, isCore:true};
+  const O = ORG[cur], n = Math.max(8, Math.min(24, Math.round(O.max/10))), u = coreMat.userData.u, fora = Math.floor((1 - O.core/O.max)*n + 1e-6);
+  u.uLobR.value = 1.66/Math.sqrt(n); u.uLob.value.forEach(v => v.set(0, 9, 0, 0));
+  const l = lobosDe(n).map((o, i) => { const v = u.uLob.value[i].set(o.n.x, o.n.y, o.n.z, 0); return {n:o.n, p:o.p, v, d:0, a:0, x:0}; });
+  l.slice().sort(() => Math.random()-.5).slice(0, fora).forEach(o => { o.x = 1; o.a = o.v.w = -1; });
+  core = {m, p:m.position, bud:3, isCore:true, l, q:0, de:null}; m.scale.setScalar(escCore());
 }
-function hitCore(d){ ORG[cur].core = Math.max(0, ORG[cur].core - d); }
+const escCore = () => 3.5*(.62 + .38*ORG[cur].core/ORG[cur].max);
+function hitCore(d, de){ const O = ORG[cur]; O.core = O.core - d < .05 ? 0 : O.core - d; if (core) core.de = de ? de.clone() : null; } // de: de onde veio o dano
+function estoura(l, meu){
+  l.x = 1; l.d = 0; core.m.localToWorld(tmp.copy(l.p)); tmp2.subVectors(tmp, core.p).normalize();
+  burst(tmp, pedaco, meu ? 9 : 6, meu ? 6 : 5, tmp2, 3.4); burst(tmp, ouro, 4, 7, tmp2); sfx('pop');
+}
+const ouro = VIS.cor(0xffb050);
+function loboNa(){ // lobo inteiro mais perto da mira; sem mira na massa, o mais perto de você
+  const o = ray.ray, r = core.m.scale.x;
+  if (o.distanceToPoint(core.p) < r + 1.5 && tmp.subVectors(core.p, o.origin).dot(o.direction) > 0) o.intersectSphere(esfera.set(core.p, r), tmp) || o.closestPointToPoint(core.p, tmp); else tmp.copy(P.pos);
+  core.m.worldToLocal(tmp).normalize(); let m = null, b = -2;
+  for (const l of core.l){ const d = l.x ? -2 : l.n.dot(tmp); if (d > b){ b = d; m = l; } }
+  return m;
+}
+function injeta(dt){ // presa à massa: cada descarga leva grânulos pelo tentáculo; 3 seguidas estouram o lobo (5 se parte do tumor perdeu o MHC-I)
+  const O = ORG[cur], l = G.l; G.fim = 1;
+  tmp2.subVectors(G.p, core.p).normalize(); tmp.copy(G.p).addScaledVector(tmp2, 2.6); tmp.y = Math.max(P.r + .3, tmp.y);
+  P.vel.subVectors(tmp, P.pos).multiplyScalar(7); if (P.vel.length() > 16) P.vel.setLength(16);
+  if (T - olhou > .8){ // sem mexer na câmera, ela acompanha: mostra a massa e o tentáculo um pouco de lado
+    let d = (Math.atan2(tmp2.x, tmp2.z) - yaw) % (Math.PI*2); d -= Math.PI*2*Math.round(d/(Math.PI*2)); const k = 1 - Math.exp(-2.2*dt);
+    yaw += (d - (d < 0 ? -.5 : .5))*k*Math.hypot(tmp2.x, tmp2.z); pitch += (.22 + .6*Math.max(0, tmp2.y) - pitch)*k;
+  }
+  if (!l.x){
+    if ((G.k += dt/.42) < 1) return; G.k = 0;
+    if (has('pdl1') && !(buff.pd1 > 0) && Math.random() < .17){ P.exh = 4; G = null; toast('Células PD-L1+ da massa te exauriram', 'bad'); sfx('bad'); return; }
+    l.d += has('mhc') ? .2001 : .3334; sfx('inj'); if (l.d < 1) return;
+    estoura(l, 1); hitCore(O.max/core.l.length); treme = .3;
+  }
+  const n = segura && O.core > 0 && loboNa(); G = n ? {p:G.p.clone(), c:core, l:n, e:.4, fim:1.5} : null; // segurando, vai para o próximo
+  if (l.x && !somaVista){ somaVista = true; card(SOMA); } // por último: abrir o cartão solta o tentáculo
+}
 
 // ---------- aliados (NK, CAR-T) e radioterapia ----------
 const AM = {nk:cel({cor:0xb9dc4c, trans:0xf0ff9a, nuc:0x5a6a1c, m1:0x6c8f14, nucleos:[[.12,0,0,.52]], ver:.6, mexe:.035, freq:2, bk:.35}), // NK com grânulos
@@ -909,7 +970,7 @@ function strike(s){
   if (!CULT) H -= 1.5;
   else if (Math.hypot(P.pos.x-s.p.x, P.pos.z-s.p.z) < 6){ H -= 15; flash('rgba(255,240,150,.4)'); toast('O feixe também te atingiu: −15 de viabilidade', 'bad'); }
   const onCore = core && Math.hypot(core.p.x-s.p.x, core.p.z-s.p.z) < 9;
-  if (onCore) hitCore(has('hif') ? 12 : 22);
+  if (onCore) hitCore(has('hif') ? 12 : 22, s.p);
   toast(`Radio: ${n} clone(s) eliminado(s)` + (hypSurv ? ` · ${hypSurv} sobreviveram por hipóxia` : '') + (sn ? ` · ${sn} entraram em senescência` : '') + (onCore ? ' · massa atingida (o miolo hipóxico resiste em parte)' : ''), hypSurv ? 'warn' : '');
   s.beam = VIS.feixe(0xffe8a0, 6, 44); s.beam.position.copy(s.p); scene.add(s.beam); sfx('zap');
 }
@@ -939,10 +1000,10 @@ function useAb(i){
 }
 function unlock(id){ const a = AB.find(x => x.id === id); if (a.on || !PH.can.includes(id)) return; a.on = true; card(a.card); }
 // alvo do tentáculo: o clone na mira; sem fibra, vaso ou parede na mira, vale também o que já está encostado. A massa tumoral só quando não há clone
-const GARRA = 14, toca = c => c.isCore ? 6.5 : 3.8;
+const GARRA = 14;
 function miraClone(){
   const o = ray.ray, fim = aimHit && aimHit.object !== ground ? aimHit.distance : 1e9, folga = fim < 1e9 ? 0 : touch ? 1.4 : .8; // mirando exatamente numa fibra, o clone ao lado não atrapalha
-  const desvio = (c, r) => { const s = tmp.subVectors(c.p, o.origin).dot(o.direction), f = o.distanceToPoint(c.p); return s > 0 && s < fim && f < r + folga && c.p.distanceTo(P.pos) < GARRA + r ? f : 1e9; };
+  const desvio = (c, r) => { const s = tmp.subVectors(c.p, o.origin).dot(o.direction), f = o.distanceToPoint(c.p); return s > 0 && s < fim + (c.vaso ? 3 : 0) && f < r + (c.vaso ? .8 : folga) && c.p.distanceTo(P.pos) < GARRA + r ? f : 1e9; };
   let best = null, bd = 1e9, perto = null, pd = 3.8;
   for (const c of clones){
     if (c.dead) continue;
@@ -952,14 +1013,10 @@ function miraClone(){
   }
   if (best) return best;
   if (fim === 1e9 && perto) return perto;
-  return core && (desvio(core, 3.5) < 1e9 || (fim === 1e9 && core.p.distanceTo(P.pos) < 6.5)) ? core : null;
+  return core && (desvio(core, core.m.scale.x) < 1e9 || (fim === 1e9 && core.p.distanceTo(P.pos) < 6.5)) ? core : null;
 }
-function ataca(c){ // contato: o TCR examina o alvo e, se o reconhece, a célula T o mata
+function ataca(c){ // contato com um clone: o TCR examina o alvo e, se o reconhece, a célula T o mata
   P.atk = .5;
-  if (c.isCore){
-    if (has('pdl1') && !(buff.pd1 > 0) && Math.random() < .5){ P.exh = 4; toast('Células PD-L1+ da massa te exauriram', 'bad'); sfx('bad'); return; }
-    hitCore(has('mhc') ? .7 : 1.5); sfx('hit'); return;
-  }
   if (c.tr.mhc){ toast('Seu TCR não reconhece este clone: ele perdeu o MHC-I', 'warn'); sfx('bad'); return; }
   if (c.tr.pdl1 && !(buff.pd1 > 0)){ P.exh = 4; toast('PD-L1 acionou seu PD-1: exausta por 4 s', 'bad'); sfx('bad'); return; }
   kill(c); sfx('hit');
@@ -996,7 +1053,7 @@ function toast(msg, kind){ if ([...$('toasts').children].some(d => d.textContent
 let flashTo = 0;
 function flash(col){ const f = $('flash'); f.style.background = col; f.style.opacity = 1; clearTimeout(flashTo); flashTo = setTimeout(() => f.style.opacity = 0, 350); }
 function lock(){ if (touch) return; try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch(e){} }
-function openOv(id, st){ state = st; keys = {}; mouseDown = false; G = null; show(id); if (document.pointerLockElement) document.exitPointerLock(); }
+function openOv(id, st){ state = st; keys = {}; mouseDown = segura = false; G = null; show(id); if (document.pointerLockElement) document.exitPointerLock(); }
 function resume(){ ['ovCard','ovMap','ovCodex','ovPause'].forEach(hide); state = 'play'; lock(); }
 function card(c){ if (!seen.includes(c)) seen.push(c); cardQ.push(c); if (state === 'play') nextCard(); }
 function nextCard(){ const c = cardQ.shift(); if (!c) return resume(); $('cardBody').innerHTML = cardHTML(c); $('ovCard').querySelector('.card').scrollTop = 0; openOv('ovCard', 'card'); $('cardOk').focus({preventScroll:true}); }
@@ -1093,7 +1150,7 @@ function end(win){
 let ac = null;
 function sfx(k){
   const vol = (AJ.ajVol/70)**2; if (!ac || !vol) return;
-  const f = {hit:[520,880,.15,'triangle'], bad:[220,90,.3,'sawtooth'], mut:[300,620,.45,'square'], zap:[900,120,.5,'sawtooth'], chemo:[150,320,.8,'sine'], pick:[700,1300,.14,'sine']}[k];
+  const f = {hit:[520,880,.15,'triangle'], bad:[220,90,.3,'sawtooth'], mut:[300,620,.45,'square'], zap:[900,120,.5,'sawtooth'], chemo:[150,320,.8,'sine'], pick:[700,1300,.14,'sine'], inj:[240,460,.13,'sine'], pop:[380,55,.34,'triangle']}[k];
   const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime;
   o.type = f[3]; o.frequency.setValueAtTime(f[0], t0); o.frequency.exponentialRampToValueAtTime(f[1], t0+f[2]);
   g.gain.setValueAtTime(.1*vol, t0); g.gain.exponentialRampToValueAtTime(.001*vol, t0+f[2]);
@@ -1101,8 +1158,8 @@ function sfx(k){
 }
 
 // ---------- entrada ----------
-let keys = {}, mouseDown = false, rightDown = false, G = null, aimHit = null, alvoT = null; // G: tentáculo lançado (p ponto, e extensão, c clone)
-let yaw = 0, pitch = .38;
+let keys = {}, mouseDown = false, rightDown = false, segura = false, G = null, aimHit = null, alvoT = null; // G: tentáculo lançado (p ponto, e extensão, c clone ou massa, l lobo, k descarga); segura: botão apertado
+let yaw = 0, pitch = .38, olhou = -9; // olhou: quando a câmera foi girada pela última vez
 const ray = new THREE.Raycaster(), center = new THREE.Vector2(0,0);
 addEventListener('keydown', e => {
   if (state === 'card' && e.code === 'Enter'){ $('cardOk').click(); return; }
@@ -1127,15 +1184,17 @@ cv.addEventListener('mousedown', e => {
   if (!document.pointerLockElement) lock();
   mouseDown = true; grab();
 });
-function jump(){ if (P.pos.y <= P.r + .05) P.vel.y = 13; }
+function jump(){ if (G && G.ok && G.l){ G = null; P.vel.y = 9; return; } if (P.pos.y <= P.r + .05) P.vel.y = 13; }
 function grab(){
+  segura = true;
   if (alvoT){
     if (P.atk > 0 || (G && G.c)) return;
     if (P.exh > 0){ toast('Você está exausta: aguarde', 'warn'); return; }
-    G = {p:alvoT.p, c:alvoT, e:0, fim:1.5}; sfx('pick');
+    const l = alvoT.isCore ? loboNa() : null; if (alvoT.isCore && !l) return;
+    G = {p:l ? new V3() : alvoT.p, c:alvoT, l, e:0, fim:1.5}; sfx('pick');
   } else if (aimHit){ G = {p:aimHit.point.clone(), e:0}; sfx('pick'); } else toast('Nada ao alcance do tentáculo', 'warn');
 }
-function solta(){ if (G && !G.c) G = null; } // preso a um clone, o tentáculo segue até o contato mesmo com um clique curto
+function solta(){ segura = false; if (G && !G.c) G = null; } // preso a um alvo, o tentáculo termina o serviço mesmo com um clique curto
 // toque: joystick, arrastar a tela para girar a câmera, botões
 const joy = {x:0, y:0, id:null}, stick = $('stick'), knob = stick.firstElementChild;
 function moveJoy(e){
@@ -1152,7 +1211,7 @@ let look = null;
 cv.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; e.preventDefault(); if (!look) look = {id:e.pointerId, x:e.clientX, y:e.clientY}; });
 cv.addEventListener('pointermove', e => {
   if (!look || e.pointerId !== look.id || state !== 'play') return;
-  const k = .006*AJ.ajSen/100; yaw -= (e.clientX - look.x)*k; pitch = Math.min(1.2, Math.max(-1.1, pitch + (e.clientY - look.y)*k));
+  const k = .006*AJ.ajSen/100; olhou = T; yaw -= (e.clientX - look.x)*k; pitch = Math.min(1.2, Math.max(-1.1, pitch + (e.clientY - look.y)*k));
   look.x = e.clientX; look.y = e.clientY;
 });
 const endLook = e => { if (look && e.pointerId === look.id) look = null; };
@@ -1170,7 +1229,7 @@ document.querySelectorAll('#touch button').forEach(b => {
 addEventListener('mouseup', e => { if (e.button === 2) rightDown = false; if (e.button === 0){ mouseDown = false; solta(); } });
 addEventListener('mousemove', e => {
   if (state !== 'play' || !(document.pointerLockElement === cv || rightDown)) return;
-  const k = .0025*AJ.ajSen/100; yaw -= e.movementX*k; pitch = Math.min(1.2, Math.max(-1.1, pitch + e.movementY*k));
+  const k = .0025*AJ.ajSen/100; olhou = T; yaw -= e.movementX*k; pitch = Math.min(1.2, Math.max(-1.1, pitch + e.movementY*k));
 });
 let begun = false;
 function begin(){ // precisa de um toque/clique: áudio e tela cheia
@@ -1200,12 +1259,13 @@ function step(dt, t){
   const acc = (grounded ? 45 : 12) * (P.exh > 0 ? .45 : 1) * (buff.qx > 0 ? 1.5 : 1);
   P.vel.addScaledVector(wish, acc*dt);
   P.vel.y -= 28*dt;
-  if (G && G.c && ((G.fim -= dt) <= 0 || (!G.ok && (G.c.isCore ? G.c !== core : G.c.dead || G.c.gone)))) G = null;
+  if (G && G.c && ((G.fim -= dt) <= 0 || (G.l ? G.c !== core : !G.ok && (G.c.dead || G.c.gone)))) G = null;
+  if (G && G.l){ core.m.localToWorld(G.p.copy(G.l.p)); if (G.ok) injeta(dt); }
   if (G && !G.ok){
     G.e = Math.min(1, G.e + dt*7);
     if (G.e >= 1){
       tmp.subVectors(G.p, P.pos); const d = tmp.length();
-      if (G.c && d < toca(G.c)){ G.ok = 1; G.fim = .4; P.vel.multiplyScalar(.35); ataca(G.c); } // encostou: freia e ataca
+      if (G.c && d < 3.8){ G.ok = 1; G.k = 0; G.fim = .4; P.vel.multiplyScalar(.35); if (!G.l) ataca(G.c); } // encostou: freia e ataca
       else if (d > 2.2){ P.vel.addScaledVector(tmp.multiplyScalar(1/d), 70*dt); P.vel.y += 20*dt; }
       else { P.vel.multiplyScalar(Math.exp(-6*dt)); P.vel.y += 28*dt; } // agarrada: anula a gravidade
     }
@@ -1252,8 +1312,8 @@ function step(dt, t){
   nAlive = 0;
   for (const c of clones){
     if (c.dead){ c.dead += dt;
-      if (c.at !== undefined){ c.at += dt; const s = apoS(c.at/AT); c.m.scale.setScalar(s*(c.fs || 1)); c.p.y = c.y0*(.35 + .65*s); }
-      else { c.m.scale.setScalar(Math.max(0, 1-c.dead*2.5)); c.p.y -= dt*1.2; }
+      if (c.at !== undefined){ c.at += dt; const s = apoS(c.at/AT); c.m.scale.setScalar(s*(c.fs || 1)); if (!c.vaso) c.p.y = c.y0*(.35 + .65*s); }
+      else { c.m.scale.setScalar(Math.max(0, 1-c.dead*2.5)); if (!c.vaso) c.p.y -= dt*1.2; }
       continue; }
     nAlive++;
     if (c.sen) senState(c, dt);
@@ -1263,6 +1323,7 @@ function step(dt, t){
   const sasp = clones.filter(c => c.sen && !c.dead);
   if (!CULT) for (const c of clones){
     if (c.dead || c.sen || c.pg) continue;
+    if (c.vaso){ navega(c, dt); continue; }
     if (c.g >= 1) crawl(c, dt);
     let k = 1; for (const s of sasp) if (Math.abs(s.p.x-c.p.x) < 8 && Math.abs(s.p.z-c.p.z) < 8){ k = 1.6; break; } // SASP acelera os vizinhos
     c.div -= dt*k;
@@ -1290,7 +1351,16 @@ function step(dt, t){
   }
   if (core){
     const O = ORG[cur];
-    core.m.rotation.y += dt*.1; core.m.scale.setScalar(3.5*(.5 + .5*O.core/O.max)*(1 + .03*Math.sin(t*2)));
+    const K = core.l.length, alvo = Math.floor((1 - O.core/O.max)*K + 1e-6);
+    core.m.rotation.y += dt*.1; core.r = (core.r || escCore()) + (escCore() - (core.r || escCore()))*(1 - Math.exp(-3*dt)); core.m.scale.setScalar(core.r*(1 + .015*Math.sin(t*2)));
+    if ((core.q -= dt) <= 0 && core.l.filter(l => l.x).length < alvo){ // dano dos tratamentos: estoura o lobo mais perto de onde ele veio
+      core.q = .14; const s = core.l.filter(l => !l.x), d = l => core.m.localToWorld(tmp.copy(l.p)).distanceToSquared(core.de);
+      estoura(core.de ? s.reduce((a, b) => d(b) < d(a) ? b : a) : s[Math.floor(Math.random()*s.length)]);
+    }
+    for (const l of core.l){
+      if (!l.x && !(G && G.l === l)) l.d = Math.max(0, l.d - dt*.12); // sem novos golpes, recupera
+      l.a += ((l.x ? -1 : l.d*(1 + .12*Math.sin(t*17))) - l.a)*(1 - Math.exp(-(l.x ? 14 : 8)*dt)); l.v.w = l.a;
+    }
     core.bud -= dt;
     if (core.bud <= 0){
       core.bud = has('kras') ? 3 : 5;
@@ -1300,20 +1370,20 @@ function step(dt, t){
         birth(addClone(clampIn(tmp2.set(core.p.x+Math.cos(a)*5, 0, core.p.z+Math.sin(a)*5), R-3), tr)); nAlive++;
       }
     }
-    if (O.core <= 0){ burst(core.p, coreMat.color, 30, 10); scene.remove(core.m); core = null; toast(`Massa tumoral destruída: ${O.n}`); sfx('zap'); }
+    if (O.core <= 0){ burst(core.p, pedaco, 34, 8, null, 4); burst(core.p, ouro, 14, 11); treme = .6; if (G && G.l) G = null; scene.remove(core.m); core = null; toast(`Massa tumoral destruída: ${O.n}`); sfx('zap'); }
   }
 
   // aliados
   for (const a of allies){
     a.life -= dt;
-    if (!a.tg || a.tg.dead || (a.tg.isCore && a.tg !== core)){
+    if (!a.tg || a.tg.dead || a.tg.vaso || (a.tg.isCore && a.tg !== core)){
       a.tg = null; let bd = 1e9;
-      for (const c of clones){ if (c.dead || !allyCan(a,c)) continue; const d = c.p.distanceTo(a.p); if (d < bd){ bd = d; a.tg = c; } }
+      for (const c of clones){ if (c.dead || c.vaso || !allyCan(a,c)) continue; const d = c.p.distanceTo(a.p); if (d < bd){ bd = d; a.tg = c; } }
       if (!a.tg && a.kind === 'cart' && core) a.tg = core;
     }
     const goal = a.tg ? a.tg.p : tmp.set(P.pos.x + Math.cos(t+a.life)*4, 0, P.pos.z + Math.sin(t+a.life)*4);
     tmp2.subVectors(goal, a.p); tmp2.y = 0; const d = tmp2.length();
-    if (a.tg && d < (a.tg.isCore ? 4.5 : 1.6)){ a.ct += dt; if (a.ct > .4){ if (a.tg.isCore) hitCore(1.5); else { kill(a.tg); a.tg = null; } a.ct = 0; sfx('hit'); } }
+    if (a.tg && d < (a.tg.isCore ? 4.5 : 1.6)){ a.ct += dt; if (a.ct > .4){ if (a.tg.isCore) hitCore(1.5, a.p); else { kill(a.tg); a.tg = null; } a.ct = 0; sfx('hit'); } }
     else if (d > .1) a.p.addScaledVector(tmp2.multiplyScalar(1/d), Math.min(d, (a.kind === 'cart' ? 11 : 8)*dt));
     a.p.y = .7 + Math.abs(Math.sin(t*6 + a.life))*.4;
   }
@@ -1367,8 +1437,9 @@ function step(dt, t){
   // scanner do clone mais próximo
   let near = alvoT && !alvoT.isCore && !alvoT.dead ? alvoT : null, nd = 9;
   if (!near) for (const c of clones){ if (c.dead) continue; const d = c.p.distanceTo(P.pos); if (d < nd){ nd = d; near = c; } }
-  $('scan').textContent = near ? (near === alvoT ? 'Alvo: ' : 'Clone: ') + ([near.sen ? (near.pg ? `senescente multinucleada (${near.nuc.length} núcleos; acelera os vizinhos e brota filhas) ` : 'senescente ') + (near.sen === 'E' ? 'estado E (extensões; o senolítico funciona)' : `estado F (achatada, ${Math.round(near.fs*100)}% do tamanho inicial; resiste ao senolítico)`) : '', ...Object.keys(near.tr).map(k => TRAIT[k])].filter(Boolean).join(', ') || 'sem escape conhecido') + (hypoxic(near.p) ? ' · região hipóxica' : '')
-    : core && core.p.distanceTo(P.pos) < 12 ? `Massa tumoral ${Math.ceil(ORG[cur].core/ORG[cur].max*100)}% · miolo hipóxico: o tentáculo só arranha, use tratamentos` : '';
+  $('scan').textContent = near ? (near === alvoT ? 'Alvo: ' : 'Clone: ') + ([near.sen ? (near.pg ? `senescente multinucleada (${near.nuc.length} núcleos; acelera os vizinhos e brota filhas) ` : 'senescente ') + (near.sen === 'E' ? 'estado E (extensões; o senolítico funciona)' : `estado F (achatada, ${Math.round(near.fs*100)}% do tamanho inicial; resiste ao senolítico)`) : '', ...Object.keys(near.tr).map(k => TRAIT[k])].filter(Boolean).join(', ') || 'sem escape conhecido') + (near.vaso ? ' · viajando no sangue' : hypoxic(near.p) ? ' · região hipóxica' : '')
+    : '';
+  if (core && (G && G.l || alvoT === core || !near && core.p.distanceTo(P.pos) < 12)) $('scan').textContent = `Massa tumoral ${Math.ceil(ORG[cur].core/ORG[cur].max*100)}% · ` + (G && G.l ? 'injetando perforina e granzimas' : touch ? 'segure Atacar para injetar' : 'segure o clique para injetar');
 
   // missões e fim
   const m = MIS[mi];
@@ -1382,8 +1453,10 @@ function step(dt, t){
 let lodT = 0;
 function ambient(dt, t){
   if ((lodT -= dt) <= 0){ lodT = .3; relevo.forEach(f => f(P.pos)); for (const c of clones){ const g = (c.p.distanceToSquared(P.pos) > 700 ? LEV : GEO)[c.gk]; if (c.m.geometry !== g) c.m.geometry = g; } } // longe: modelo leve
+  const vg = curves.length ? clones.filter(c => c.vaso && !c.dead) : [];
   if (curves.length) for (let i=0;i<rbcs.count;i++){ const r = rbc[i];
-    r.u = (r.u + r.sp*dt) % 1; curves[r.v].getPointAt(r.u, dm.position).add(r.off);
+    r.u = (r.u + r.sp*dt) % 1; let ab = 0; for (const c of vg) if (c.vaso.i === r.v) ab = Math.max(ab, 1 - Math.abs(c.vaso.u - r.u)/.022); // as hemácias abrem caminho para o clone
+    curves[r.v].getPointAt(r.u, dm.position).addScaledVector(r.off, 1 + Math.min(1, ab*2)*Math.max(0, .92/r.off.length() - 1));
     r.r.x += dt*r.s; r.r.y += dt*r.s*.7; dm.rotation.copy(r.r); dm.scale.setScalar(1); dm.updateMatrix(); rbcs.setMatrixAt(i, dm.matrix);
   }
   rbcs.instanceMatrix.needsUpdate = true;
@@ -1391,13 +1464,13 @@ function ambient(dt, t){
   const hg = Math.max(0, P.pos.y - P.r); pShadow.position.set(P.pos.x, .3, P.pos.z); pShadow.scale.setScalar(3.4/(1 + hg*.1)); pShadow.material.opacity = Math.max(.2, 1 - hg*.05);
   let n = 0; dm.rotation.set(0,0,0);
   const put = (p, s) => { if (n >= NSH) return; dm.position.set(p.x, .28, p.z); dm.scale.setScalar(s); dm.updateMatrix(); shadows.setMatrixAt(n++, dm.matrix); };
-  for (const c of clones) if (!c.dead) put(c.p, 2.6*c.g);
+  for (const c of clones) if (!c.dead && !c.vaso) put(c.p, 2.6*c.g);
   for (const a of allies) put(a.p, 1.8);
   if (core) put(core.p, core.m.scale.x*2.4);
   shadows.count = n; shadows.instanceMatrix.needsUpdate = true;
 }
 let last = performance.now();
-let mn = GO ? 0 : 1; // 1 = câmera do menu, 0 = câmera de jogo
+let junto = 0, mn = GO ? 0 : 1; // 1 = câmera do menu, 0 = câmera de jogo
 function loop(now){
   requestAnimationFrame(loop);
   const raw = (now-last)/1000, dt = Math.max(0, Math.min(.05, raw)); last = now; const t = now/1000;
@@ -1409,13 +1482,15 @@ function loop(now){
   const sq = 1 + Math.max(-.22, Math.min(.22, P.vel.y*.02)); pMesh.scale.set(1/Math.sqrt(sq), sq, 1/Math.sqrt(sq));
   camT.lerp(tmp.set(P.pos.x, P.pos.y+1.6, P.pos.z), 1 - Math.exp(-10*dt));
   mn = state === 'start' ? 1 : mn < .002 ? 0 : mn*Math.exp(-2.4*dt);
-  const cd = (pitch < 0 ? 11 + pitch*4 : 11)*(1 - .32*mn), pt = pitch + (.13 - pitch)*mn; // olhando para cima, a câmera se aproxima
+  junto += ((G && G.l ? 1 : 0) - junto)*(1 - Math.exp(-2.5*dt)); // presa à massa, a câmera chega mais perto
+  const cd = (pitch < 0 ? 11 + pitch*4 : 11)*(1 - .32*mn)*(1 - .22*junto), pt = pitch + (.13 - pitch)*mn; // olhando para cima, a câmera se aproxima
   cam.position.set(camT.x + Math.sin(yaw)*Math.cos(pt)*cd, camT.y + Math.sin(pt)*cd, camT.z + Math.cos(yaw)*Math.cos(pt)*cd);
   const piso = CULT ? .6 : .95 + VIS.borda(cam.position.x, cam.position.z);
   if (cam.position.y < piso){ // encostou no chão: continua inclinando a vista para cima
     cam.position.y = piso;
     cam.lookAt(tmp.set(-Math.sin(yaw)*Math.cos(pitch), -Math.sin(pitch), -Math.cos(yaw)*Math.cos(pitch)).add(cam.position));
   } else { const dp = innerWidth > innerHeight; cam.lookAt(tmp.set(camT.x - Math.cos(yaw)*mn*(dp ? 2.3 : 0), camT.y - mn*(dp ? .5 : 5.7), camT.z + Math.sin(yaw)*mn*(dp ? 2.3 : 0))); }
+  if (treme > .004){ treme *= Math.exp(-7*dt); cam.position.x += Math.sin(now*.071)*treme*.5; cam.position.y += Math.sin(now*.093)*treme*.5; }
   VIS.desenha(P.pos);
 }
 if (CULT) document.body.classList.add('cult');

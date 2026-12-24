@@ -83,11 +83,14 @@ attribute float aM2; varying float vM2;
 #ifdef CEL
 varying vec3 vOc, vNo; uniform vec4 uMexe;
 #endif
+#ifdef LOBOS
+uniform vec4 uLob[24]; uniform float uLobR; varying float vLob; // lobos da massa: centro e estado (acima de zero incha, abaixo vira cratera)
+#endif
 #ifdef TUBO
-uniform vec3 pA, pB, pC; uniform vec4 uTu; varying float vBase;
+uniform vec3 pA, pB, pC; uniform vec4 uTu; uniform vec2 uPu; varying float vBase, vPu; // uPu: grânulos que descem pelo tentáculo (posição, força)
 vec3 bez(float u){ float w = 1. - u; vec3 p = w*w*pA + 2.*w*u*pC + u*u*pB; p.y += sin(u*6.28 + uT*5. + uTu.z)*.34*u*w; p.x += sin(u*5. - uT*3.4 + uTu.z*2.)*.22*u*w; return p; }
 // base larga que nasce do corpo, haste que afina e ponta em ventosa
-float grossura(float u){ float r = mix(uTu.x, uTu.y, pow(u, .75))*(1. + .1*sin(u*34. - uT*6. + uTu.z)*(1. - u)) + uTu.x*.62*(1. - smoothstep(.2, .95, u*uTu.w)) + uTu.y*1.05*exp(-pow((u - .955)/.05, 2.)); return r*sqrt(max(0., 1. - pow(clamp((u - .94)/.06, 0., 1.), 2.))); }
+float grossura(float u){ float r = mix(uTu.x, uTu.y, pow(u, .75))*(1. + .1*sin(u*34. - uT*6. + uTu.z)*(1. - u)) + uTu.x*.62*(1. - smoothstep(.2, .95, u*uTu.w)) + uTu.y*1.05*exp(-pow((u - .955)/.05, 2.)) + .15*uPu.y*exp(-pow((u - uPu.x)/.075, 2.)); return r*sqrt(max(0., 1. - pow(clamp((u - .94)/.06, 0., 1.), 2.))); }
 #endif
 `;
 const FRAG = `
@@ -109,7 +112,10 @@ varying vec3 vOc, vNo; uniform vec4 uNuc[7]; uniform int uNn; uniform vec3 uEsc,
 uniform vec2 uAlfa;
 #endif
 #ifdef TUBO
-varying float vBase;
+varying float vBase, vPu;
+#endif
+#ifdef LOBOS
+varying float vLob;
 #endif
 ${RUIDO}
 #ifdef MICRO
@@ -160,6 +166,12 @@ const CORPO = `
   cr = mix(cr, uM2, clamp(vM2, 0., 1.)*.62);
 #endif
   cr = mix(cr, uM1, as.w*.85);
+#ifdef LOBOS
+  { float ca = smoothstep(.08, .55, -vLob), qu = clamp(vLob, 0., 1.); cr = mix(cr, vec3(.3, .018, .05)*(.55 + .9*ru(vOb*11.)), ca*.88); gOc *= 1. - .4*ca; totalEmissiveRadiance += vec3(1., .32, .05)*qu*(.22 + .62*ru(vOb*7. - uT*1.6)); } // cratera: carne exposta; inchado: granzimas agindo
+#endif
+#ifdef TUBO
+  cr = mix(cr, vec3(.95, .33, .03), min(1., vPu*1.1)); totalEmissiveRadiance += vec3(1., .3, .02)*vPu*.45; // grânulos passando
+#endif
   // organelas logo abaixo da membrana (paralaxe) e núcleos por dentro
   cr *= 1. - .2*uVer.x*nv*smoothstep(.58, .8, ru((vOb + rd*.2)*8. + uSem));
   float nu = 0.; vec3 hn = vec3(0.);
@@ -193,8 +205,13 @@ function patch(sh){
   const o = this.userData; Object.assign(sh.uniforms, U, o.u); let v = sh.vertexShader, f = sh.fragmentShader;
   v = v.replace('#include <common>', '#include <common>\n' + VERT);
   if (this.defines.TUBO !== undefined) v = v.replace('#include <beginnormal_vertex>', `float u_ = position.x; vec3 T_ = normalize(bez(min(1., u_ + .012)) - bez(max(0., u_ - .012))), B_ = cross(pA - pC, pB - pC); if (dot(B_, B_) < 1e-4) B_ = cross(T_, vec3(.01, 1., .02)); B_ = normalize(B_ - T_*dot(B_, T_)); vec3 N_ = cross(B_, T_);
-    vec3 objectNormal = N_*position.y + B_*position.z; vec3 tuP = bez(u_) + objectNormal*grossura(u_); float ua = max(0., u_ - .008), ub = min(1., u_ + .008); objectNormal = normalize(objectNormal - T_*clamp((grossura(ub) - grossura(ua))/max(1e-4, distance(bez(ub), bez(ua))), -8., 8.)); vBase = u_*uTu.w;`);
-  v = v.replace('#include <begin_vertex>', `vec3 transformed = ${this.defines.TUBO !== undefined ? 'tuP' : 'position'}; vAss = aAss; vOb = transformed;
+    vec3 objectNormal = N_*position.y + B_*position.z; vec3 tuP = bez(u_) + objectNormal*grossura(u_); float ua = max(0., u_ - .008), ub = min(1., u_ + .008); objectNormal = normalize(objectNormal - T_*clamp((grossura(ub) - grossura(ua))/max(1e-4, distance(bez(ub), bez(ua))), -8., 8.)); vBase = u_*uTu.w; vPu = uPu.y*exp(-pow((u_ - uPu.x)/.09, 2.));`);
+  if (this.defines.LOBOS !== undefined) v = v.replace('#include <beginnormal_vertex>', `vec3 objectNormal = normal, lobP = position; vLob = 0.;
+  { float r = length(position), kc = 0., ki = 0.; vec3 u = position/r, gc = vec3(0.), gi = vec3(0.); // tudo medido pela direção a partir do centro: a superfície afunda ou incha sem dobrar
+    for (int i=0;i<24;i++){ float w = uLob[i].w; if (w == 0.) continue; vec3 c = uLob[i].xyz; float q = 1. - dot(u - c, u - c)/(uLobR*uLobR); if (q <= 0.) continue; float k = abs(w)*q*q*(3. - 2.*q); vec3 g = c - u*dot(u, c); g *= abs(w)*6.*q*(1. - q)*2./(r*uLobR*uLobR); if (w > 0.){ ki += k; gi += g; } else if (k > kc){ kc = k; gc = g; } }
+    float rt = .6 + .22*(r - 1.), s = 1. + kc*(rt/r - 1.) + .17*ki; vec3 g = gc*(rt/r - 1.) - kc*position*(rt - .22*r)/(r*r*r) + gi*.17; vLob = ki - kc;
+    lobP = position*s; objectNormal = normalize(objectNormal*(s + dot(g, position)) - g*dot(position, objectNormal)); }`);
+  v = v.replace('#include <begin_vertex>', `vec3 transformed = ${this.defines.TUBO !== undefined ? 'tuP' : this.defines.LOBOS !== undefined ? 'lobP' : 'position'}; vAss = aAss; vOb = transformed;
 #if defined(TECIDO) || defined(M2)
   vM2 = aM2;
 #endif
@@ -224,10 +241,10 @@ const nuc7 = () => [...Array(7)].map(() => new V4(0, 0, 0, .001));
 // célula viva: cor da membrana, luz que atravessa, borda, núcleo por dentro
 function cel(o){
   const c = cor(o.cor), n = nuc7(); (o.nucleos || [[0,0,0,.42]]).forEach((a, i) => n[i].fromArray(a));
-  return mat(Object.assign({CEL:''}, o.vidro ? {VIDRO:''} : {}, o.tubo ? {TUBO:''} : {}, o.graos ? {GRAO:''} : {}, o.m2 !== undefined ? {M2:''} : {}), Object.assign({color:c, roughness:o.asp === undefined ? .37 : o.asp}, o.vidro ? {transparent:true} : {}, o.props), {
+  return mat(Object.assign({CEL:''}, o.vidro ? {VIDRO:''} : {}, o.tubo ? {TUBO:''} : {}, o.graos ? {GRAO:''} : {}, o.lobos ? {LOBOS:''} : {}, o.m2 !== undefined ? {M2:''} : {}), Object.assign({color:c, roughness:o.asp === undefined ? .37 : o.asp}, o.vidro ? {transparent:true} : {}, o.props), {
     uTrans:{value:cor(o.trans || sobre(c, 1.5))}, uBorda:{value:cor(o.borda || sobre(c, 1.35)).multiplyScalar(o.bk === undefined ? .3 : o.bk)}, uM1:{value:cor(o.m1 || 0xffffff)}, uAj:{value:new V4(o.rk || .7, o.rp || 2.6, .6, o.micro === undefined ? .42 : o.micro)}, uEscD:{value:o.det || .5}, uGrao:{value:cor(o.graos || 0)}, uM2:{value:cor(o.m2 || 0)},
     uMexe:{value:new V4(o.mexe === undefined ? .022 : o.mexe, o.freq || 1.6, Math.random()*30, o.desl || 2.6)}, uNuc:{value:n}, uNn:{value:(o.nucleos || [0]).length}, uEsc:{value:new V3(...(o.esc || [1,1,1]))}, uNucC:{value:cor(o.nuc || 0x2c1050)}, uVer:{value:new V2(o.ver === undefined ? .7 : o.ver, o.fundo || 1.5)}, uSem:{value:Math.random()*20}, uAlfa:{value:new V2(.16, .8)},
-    ...(o.tubo ? {pA:{value:new V3()}, pB:{value:new V3()}, pC:{value:new V3()}, uTu:{value:new V4(.3, .1, 0, 1)}} : {})});
+    ...(o.tubo ? {pA:{value:new V3()}, pB:{value:new V3()}, pC:{value:new V3()}, uTu:{value:new V4(.3, .1, 0, 1)}, uPu:{value:new V2(0, 0)}} : {}), ...(o.lobos ? {uLob:{value:[...Array(24)].map(() => new V4())}, uLobR:{value:.34}} : {})});
 }
 const tecido = o => mat({TECIDO:''}, Object.assign({color:cor(o.cor), roughness:o.asp || .5}, o.props), {uTrans:{value:cor(o.trans || sobre(o.cor, 1.3))}, uM1:{value:cor(o.m1 || 0x6a4080)}, uM2:{value:cor(o.m2 || 0xffffff)}, uAr:{value:cor(o.sulco || 0x9a5a60)}, uMolha:{value:o.molha || 0}, uAj:{value:new V4(o.rk || .1, 3, .5, o.micro === undefined ? .34 : o.micro)}, uEscD:{value:o.det || .34}});
 const simples = (c, props, u) => mat({}, Object.assign({color:cor(c)}, props), Object.assign({uAj:{value:new V4(.5, 2.6, .55, .12)}}, u));
@@ -240,7 +257,7 @@ const geoTubo = (() => { const S = Q.leve ? 28 : 56, R = Q.leve ? 9 : 16, P = []
 function tubo(o){
   const m = cel(Object.assign({tubo:1, nucleos:[], mexe:0, desl:2}, o)); m.alphaToCoverage = true; const k = new T.Mesh(geoTubo, m); k.frustumCulled = false; k.visible = false; k.castShadow = k.receiveShadow = Q.sombra > 0;
   const d = new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}); d.onBeforeCompile = sh => { Object.assign(sh.uniforms, U, m.userData.u); sh.vertexShader = '#define TUBO\n' + sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <begin_vertex>', `float u_ = position.x; vec3 T_ = normalize(bez(min(1., u_ + .012)) - bez(max(0., u_ - .012))), B_ = cross(pA - pC, pB - pC); if (dot(B_, B_) < 1e-4) B_ = cross(T_, vec3(.01, 1., .02)); B_ = normalize(B_ - T_*dot(B_, T_)); vec3 transformed = bez(u_) + (cross(B_, T_)*position.y + B_*position.z)*grossura(u_);`); }; k.customDepthMaterial = d;
-  k.poe = (a, b, c, r0, r1, f) => { const u = m.userData.u; k.visible = true; u.pA.value.copy(a); u.pB.value.copy(b); u.pC.value.copy(c); u.uTu.value.set(r0, r1, f, (a.distanceTo(c) + c.distanceTo(b) + a.distanceTo(b))*.5); }; return k;
+  k.poe = (a, b, c, r0, r1, f) => { const u = m.userData.u; k.visible = true; u.pA.value.copy(a); u.pB.value.copy(b); u.pC.value.copy(c); u.uTu.value.set(r0, r1, f, (a.distanceTo(c) + c.distanceTo(b) + a.distanceTo(b))*.5); }; k.pulso = (u, f) => m.userData.u.uPu.value.set(u, f); return k;
 }
 
 // ---------- vaso: parede translúcida com células endoteliais ----------

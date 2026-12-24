@@ -10,14 +10,16 @@ Cada fase começa com o que a anterior ensinou e acrescenta conceitos novos:
 
 - **Fase 1 · Tutorial:** tumor no cólon. Rastejar, se pendurar e atacar com os tentáculos, quimio e radio; KRAS, perda de p53 e senescência induzida por oncogene.
 - **Fase 2 · Escape imune:** imunoedição. Surgem clones PD-L1+ e sem MHC-I, que liberam o anti-PD-1 e as células NK.
-- **Fase 3 · Invasão:** transição epitélio-mesênquima. Clones migratórios correm para os vasos e semeiam outros órgãos; angiogênese.
+- **Fase 3 · Invasão:** transição epitélio-mesênquima. Clones migratórios correm para os vasos, viajam no sangue e semeiam outros órgãos; angiogênese.
 - **Fase 4 · Resistência:** quimio e radio selecionam sobreviventes (resistência a drogas, hipóxia, autofagia, senescência induzida por terapia, com estados E e F). Chegam a CAR-T, e com ela a perda do antígeno-alvo, e o senolítico.
 - **Fase 5 · Recidiva:** tudo junto. O câncer volta no cólon e no fígado, já resistente, evoluindo mais rápido e com senescentes multinucleadas que brotam filhas.
 - **Extra · Placa de cultura:** o tumor retirado na cirurgia foi cultivado numa placa. Sete ondas de células tumorais te cercam e drenam sua viabilidade; elimine todas.
 
 Cada fase abre com uma janela mostrando quem é o câncer (cada cor de célula) e como eliminá-lo.
 
-Os clones rastejam pelo tecido, e os que passam pela transição epitélio-mesênquima (EMT) ficam alongados e correm até os vasos para entrar na circulação. Quanto mais formas de escape um clone acumula, mais deformado ele fica. Há senescência, induzida pelo KRAS enquanto o p53 funciona ou pela quimio e radio, com secreção que acelera os vizinhos. As senescentes nascem no estado E (com extensões) e passam para o estado F (achatadas, crescendo), como descrito em glioblastoma por da Rosa e colegas (2026); a partir da fase 4 há um senolítico que elimina sobretudo as E. Cada dose de quimio ou radio aumenta a fração de sobreviventes que entram em senescência. A partir da fase 4, parte das senescentes é multinucleada: igual por fora (formas E e F, mesma cor, SASP), mas com vários núcleos, e além de acelerar os vizinhos solta filhas por brotamento.
+Os clones rastejam pelo tecido, e os que passam pela transição epitélio-mesênquima (EMT) ficam alongados e correm até os vasos. Lá eles atravessam a parede e seguem a corrente junto com as hemácias: a maioria se desfaz no caminho, cerca de 1 em 4 chega a outro órgão, e dá para pegá-los com o tentáculo enquanto passam. Quanto mais formas de escape um clone acumula, mais deformado ele fica. Há senescência, induzida pelo KRAS enquanto o p53 funciona ou pela quimio e radio, com secreção que acelera os vizinhos. As senescentes nascem no estado E (com extensões) e passam para o estado F (achatadas, crescendo), como descrito em glioblastoma por da Rosa e colegas (2026); a partir da fase 4 há um senolítico que elimina sobretudo as E. Cada dose de quimio ou radio aumenta a fração de sobreviventes que entram em senescência. A partir da fase 4, parte das senescentes é multinucleada: igual por fora (formas E e F, mesma cor, SASP), mas com vários núcleos, e além de acelerar os vizinhos solta filhas por brotamento.
+
+A massa tumoral é feita de lobos. Segurando o clique (ou Atacar), a célula T se prende a ela e injeta grânulos de perforina e granzimas: o lobo incha, estoura em corpos apoptóticos e deixa uma cratera. Os golpes se somam, como descrito por Weigelin e colegas (2021), e o lobo se recupera se ficar sozinho. Quimio, radio e CAR-T também arrancam pedaços.
 
 Em todas as fases surgem nas fibras sinais azuis de quimiocina (CXCL9 e CXCL10, que guiam células T pelo receptor CXCR3). Cada sinal dá 12 s de quimiotaxia: você rasteja mais rápido e um feixe azul marca o clone vivo mais próximo.
 
