@@ -83,6 +83,9 @@ attribute float aM2; varying float vM2;
 #ifdef CEL
 varying vec3 vOc, vNo; uniform vec4 uMexe;
 #endif
+#ifdef MITO
+uniform vec2 uRd; uniform vec4 uMt; // uRd: quanto a célula arredonda e o raio; uMt: direção e tamanho da ponte com a outra metade
+#endif
 #ifdef LOBOS
 uniform vec4 uLob[24]; uniform float uLobR; varying float vLob; // lobos da massa: centro e estado (acima de zero incha, abaixo vira cratera)
 #endif
@@ -107,6 +110,9 @@ varying float vM2; uniform vec3 uM2;
 #endif
 #ifdef CEL
 varying vec3 vOc, vNo; uniform vec4 uNuc[7]; uniform int uNn; uniform vec3 uEsc, uNucC, uGrao; uniform float uCar, uMan; uniform vec2 uVer; uniform float uSem; uniform mat3 normalMatrix;
+#endif
+#ifdef MITO
+uniform vec4 uPl, uFu; uniform vec3 uCe; // uPl: eixo da divisão e achatamento do núcleo; uFu: fuso, distância dos polos, cromatina condensada; uCe: centro do fuso
 #endif
 #if defined(VIDRO) || defined(GEL)
 uniform vec2 uAlfa;
@@ -174,9 +180,24 @@ const CORPO = `
 #endif
   // organelas logo abaixo da membrana (paralaxe) e núcleos por dentro
   cr *= 1. - .2*uVer.x*nv*smoothstep(.58, .8, ru((vOb + rd*.2)*8. + uSem));
-  float nu = 0.; vec3 hn = vec3(0.);
-  for (int i=0;i<7;i++){ if (i >= uNn) break; vec3 a = (vOb - uNuc[i].xyz)/uEsc, d = normalize(rd/uEsc); float r = uNuc[i].w, b = dot(a, d), h = r*r - dot(a, a) + b*b; if (h <= 0.) continue; float s = sqrt(h), p = max(0., -b - s); float k = smoothstep(0., r*r*.32, h)*exp(-p*uVer.y)*step(b, s); if (k > nu){ nu = k; hn = a + d*(-b - s); } }
-  if (nu > 0.){ vec3 q = normalize(hn*uEsc + 1e-4); float l = .62 + .55*clamp(dot(q, normalize(vec3(.3, .85, .25))), 0., 1.); vec3 cn = uNucC*l*(.84 + .32*ru(hn*9. + uSem)); cn *= 1. - .45*smoothstep(.66, .8, ru(hn*5.2 + uSem*3.)); nu *= uVer.x*smoothstep(.02, .55, nv); cr = mix(cr, cn, nu); }
+  float nu = 0., bn = 0.; vec3 hn = vec3(0.);
+  for (int i=0;i<7;i++){ if (i >= uNn) break; vec3 a = (vOb - uNuc[i].xyz)/uEsc, d = rd/uEsc;
+#ifdef MITO
+    a += uPl.xyz*dot(a, uPl.xyz)*uPl.w; d += uPl.xyz*dot(d, uPl.xyz)*uPl.w; // placa: esfera achatada no eixo da divisão
+#endif
+    d = normalize(d); float r = uNuc[i].w, b = dot(a, d), h = r*r - dot(a, a) + b*b; if (h <= 0.) continue; float s = sqrt(h), p = max(0., -b - s); float k = smoothstep(0., r*r*.32, h)*exp(-p*uVer.y)*step(b, s); if (k > nu){ nu = k; hn = a + d*(-b - s); bn = h/(r*r); } }
+  if (nu > 0.){ vec3 q = normalize(hn*uEsc + 1e-4); float l = .62 + .55*clamp(dot(q, normalize(vec3(.3, .85, .25))), 0., 1.); vec3 cn = uNucC*l*(.84 + .32*ru(hn*9. + uSem)); cn *= 1. - .45*smoothstep(.66, .8, ru(hn*5.2 + uSem*3.)); nu *= uVer.x*smoothstep(.02, .55, nv);
+#ifdef MITO
+    cn = mix(cn, uNucC*2.6 + .05, (1. - smoothstep(.0, .42, bn))*.75*(1. - uFu.z)); // envelope nuclear: contorno claro
+    { float bt = ru(hn*vec3(8., 9., 8.5) + uSem), cs = smoothstep(.13, .05, abs(bt - .5)); cn = mix(cn, mix(vec3(.10, .10, .42), vec3(.5, .74, 1.)*(.75 + .5*ru(hn*23.)), cs), uFu.z); nu *= mix(1., .5 + .5*cs, uFu.z); totalEmissiveRadiance += vec3(.16, .36, .8)*cs*nu*uFu.z*.6; } // cromossomos
+#endif
+    cr = mix(cr, cn, nu); }
+#ifdef MITO
+  if (uFu.x > 0.){ // fuso mitótico: feixes entre os dois polos, vistos por dentro da célula
+    vec3 o = vOb - uCe, ax = uPl.xyz; float b = dot(rd, ax), q0 = max(0., (b*dot(o, ax) - dot(o, rd))/max(.08, 1. - b*b)); vec3 q = o + rd*q0; float x = dot(q, ax)/uFu.y, y = dot(q, normalize(cross(ax, rd) + 1e-4)), W = .5*sqrt(max(0., 1. - x*x)) + .015, n = y/W;
+    float fx = smoothstep(.2, .02, abs(fract(n*5.5) - .5))*step(abs(x), 1.)*smoothstep(1., .8, abs(n)), po = exp(-(pow((abs(x) - 1.)*uFu.y, 2.) + y*y)*130.);
+    totalEmissiveRadiance += (vec3(.14, .55, .30)*fx*.6 + vec3(.6, 1., .65)*po)*uFu.x*nv*(1. - nu*.8); }
+#endif
 #ifdef GRAO
   { float b = 0.; for (int k=0;k<3;k++){ vec3 q = (vOb + rd*(.1 + .16*float(k)))*5.2 + float(k)*3.7, i = floor(q), f = fract(q) - .5; float h = h31(i + 7.); f -= (vec3(h31(i + 1.), h31(i + 2.), h31(i + 3.)) - .5)*.5; f -= rd*dot(f, rd); float l = length(f), w = (.05 + .1*fract(h*17.))*(1. + .45*uCar); b += (smoothstep(w, w*.5, l) + .3*smoothstep(w*2.4, 0., l))*step(.6 - .5*uCar, h)*(.75 + .25*sin(uT*(1.6 + 2.*uCar) + h*40.)); }
     totalEmissiveRadiance += uGrao*b*nv*nv*(1. - nu*.6*(1. - .5*uCar))*(.5 + .5*gOc); }
@@ -221,7 +242,13 @@ function patch(sh){
     for (int i=0;i<24;i++){ float w = uLob[i].w; if (w == 0.) continue; vec3 c = uLob[i].xyz; float q = 1. - dot(u - c, u - c)/(uLobR*uLobR); if (q <= 0.) continue; float k = abs(w)*q*q*(3. - 2.*q); vec3 g = c - u*dot(u, c); g *= abs(w)*6.*q*(1. - q)*2./(r*uLobR*uLobR); if (w > 0.){ ki += k; gi += g; } else if (k > kc){ kc = k; gc = g; } }
     float rt = .6 + .22*(r - 1.), s = 1. + kc*(rt/r - 1.) + .17*ki; vec3 g = gc*(rt/r - 1.) - kc*position*(rt - .22*r)/(r*r*r) + gi*.17; vLob = ki - kc;
     lobP = position*s; objectNormal = normalize(objectNormal*(s + dot(g, position)) - g*dot(position, objectNormal)); }`);
-  v = v.replace('#include <begin_vertex>', `vec3 transformed = ${this.defines.TUBO !== undefined ? 'tuP' : this.defines.LOBOS !== undefined ? 'lobP' : 'position'}; vAss = aAss; vOb = transformed;
+  if (this.defines.MITO !== undefined) v = v.replace('#include <beginnormal_vertex>', `vec3 objectNormal = normal, mitP = position;
+  if (uRd.x > 0.){ vec3 u = normalize(position); mitP = mix(position, u*uRd.y, uRd.x); objectNormal = normalize(mix(normal, u, uRd.x)); } // a célula arredonda para se dividir
+  if (uMt.w > 0.){ float s = dot(mitP, uMt.xyz), w = smoothstep(.1, 1., s/uRd.y); mitP = uMt.xyz*(s + uMt.w*w*w) + (mitP - uMt.xyz*s)*(1. - .8*w*min(1., uMt.w*2.5)); objectNormal = normalize(objectNormal - uMt.xyz*dot(objectNormal, uMt.xyz)*w*.8*min(1., uMt.w*2.5)); } // ponte entre as filhas`);
+  v = v.replace('#include <begin_vertex>', `vec3 transformed = ${this.defines.TUBO !== undefined ? 'tuP' : this.defines.LOBOS !== undefined ? 'lobP' : this.defines.MITO !== undefined ? 'mitP' : 'position'}; vAss = aAss; vOb = transformed;
+#ifdef MITO
+  vAss.x = mix(vAss.x, 1., uRd.x*.85);
+#endif
 #if defined(TECIDO) || defined(M2)
   vM2 = aM2;
 #endif
@@ -251,10 +278,10 @@ const nuc7 = () => [...Array(7)].map(() => new V4(0, 0, 0, .001));
 // célula viva: cor da membrana, luz que atravessa, borda, núcleo por dentro
 function cel(o){
   const c = cor(o.cor), n = nuc7(); (o.nucleos || [[0,0,0,.42]]).forEach((a, i) => n[i].fromArray(a));
-  return mat(Object.assign({CEL:''}, o.vidro ? {VIDRO:''} : {}, o.tubo ? {TUBO:''} : {}, o.graos ? {GRAO:''} : {}, o.lobos ? {LOBOS:''} : {}, o.manto ? {MANTO:''} : {}, o.m2 !== undefined ? {M2:''} : {}), Object.assign({color:c, roughness:o.asp === undefined ? .37 : o.asp}, o.vidro ? {transparent:true} : {}, o.props), {
+  return mat(Object.assign({CEL:''}, o.vidro ? {VIDRO:''} : {}, o.tubo ? {TUBO:''} : {}, o.graos ? {GRAO:''} : {}, o.lobos ? {LOBOS:''} : {}, o.manto ? {MANTO:''} : {}, o.mito ? {MITO:''} : {}, o.m2 !== undefined ? {M2:''} : {}), Object.assign({color:c, roughness:o.asp === undefined ? .37 : o.asp}, o.vidro ? {transparent:true} : {}, o.props), {
     uTrans:{value:cor(o.trans || sobre(c, 1.5))}, uBorda:{value:cor(o.borda || sobre(c, 1.35)).multiplyScalar(o.bk === undefined ? .3 : o.bk)}, uM1:{value:cor(o.m1 || 0xffffff)}, uAj:{value:new V4(o.rk || .7, o.rp || 2.6, .6, o.micro === undefined ? .42 : o.micro)}, uEscD:{value:o.det || .5}, uGrao:{value:cor(o.graos || 0)}, uCar:{value:0}, uMan:{value:0}, uM2:{value:cor(o.m2 || 0)},
     uMexe:{value:new V4(o.mexe === undefined ? .022 : o.mexe, o.freq || 1.6, Math.random()*30, o.desl || 2.6)}, uNuc:{value:n}, uNn:{value:(o.nucleos || [0]).length}, uEsc:{value:new V3(...(o.esc || [1,1,1]))}, uNucC:{value:cor(o.nuc || 0x2c1050)}, uVer:{value:new V2(o.ver === undefined ? .7 : o.ver, o.fundo || 1.5)}, uSem:{value:Math.random()*20}, uAlfa:{value:new V2(.16, .8)},
-    ...(o.tubo ? {pA:{value:new V3()}, pB:{value:new V3()}, pC:{value:new V3()}, uTu:{value:new V4(.3, .1, 0, 1)}, uPu:{value:new V2(0, 0)}} : {}), ...(o.lobos ? {uLob:{value:[...Array(24)].map(() => new V4())}, uLobR:{value:.34}} : {})});
+    ...(o.mito ? {uPl:{value:new V4(1, 0, 0, 0)}, uFu:{value:new V4(0, 1, 0, 0)}, uCe:{value:new V3()}, uRd:{value:new V2(o.liso || 0, o.raio || .98)}, uMt:{value:new V4(1, 0, 0, 0)}} : {}), ...(o.tubo ? {pA:{value:new V3()}, pB:{value:new V3()}, pC:{value:new V3()}, uTu:{value:new V4(.3, .1, 0, 1)}, uPu:{value:new V2(0, 0)}} : {}), ...(o.lobos ? {uLob:{value:[...Array(24)].map(() => new V4())}, uLobR:{value:.34}} : {})});
 }
 const tecido = o => mat({TECIDO:''}, Object.assign({color:cor(o.cor), roughness:o.asp || .5}, o.props), {uTrans:{value:cor(o.trans || sobre(o.cor, 1.3))}, uM1:{value:cor(o.m1 || 0x6a4080)}, uM2:{value:cor(o.m2 || 0xffffff)}, uAr:{value:cor(o.sulco || 0x9a5a60)}, uMolha:{value:o.molha || 0}, uAj:{value:new V4(o.rk || .1, 3, .5, o.micro === undefined ? .34 : o.micro)}, uEscD:{value:o.det || .34}});
 const simples = (c, props, u) => mat({}, Object.assign({color:cor(c)}, props), Object.assign({uAj:{value:new V4(.5, 2.6, .55, .12)}}, u));

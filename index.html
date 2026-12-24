@@ -232,7 +232,7 @@ body.touch .ab .cd{font-size:18px;bottom:16px}
     <button data-f="f4" class="alt"><i data-r="mdr"></i><b>Fase 4 · Resistência</b><span>Os tratamentos selecionam sobreviventes: resistência, autofagia, senescência e CAR&#8209;T</span></button>
     <button data-f="f5" class="alt"><i data-r="pg"></i><b>Fase 5 · Recidiva</b><span>O câncer volta espalhado e resistente, com senescentes multinucleadas que brotam filhas</span></button>
     <button data-f="cult" class="alt"><i data-r="core"></i><b>Extra · Placa de cultura</b><span>O tumor foi retirado e cultivado: sobreviva às ondas de células que te atacam</span></button>
-    <button data-f="mv" class="alt"><i data-r="tc17"></i><b>Multiverso · Manto laranja</b><span>E se o tumor recrutasse você? Uma célula T que ajuda o câncer, e o caminho de volta</span></button>
+    <button data-f="mv" class="alt"><i data-r="tc17"></i><b>Multiverso · Manto laranja</b><span>Um manto laranja, uma força nova e uma voz que diz quem atacar. Dá para confiar nela?</span></button>
   </div>
   <details><summary>Controles</summary><ul class="ctl small" id="ctl">
     <li><b>WASD</b> rastejar · <b>mouse</b> girar a câmera (clique na tela para travar o mouse; sem trava, segure o botão direito)</li>
@@ -283,7 +283,7 @@ body.touch .ab .cd{font-size:18px;bottom:16px}
 const $ = id => document.getElementById(id);
 // fase vem do endereço (#f1, #f2, #cult); "-go" pula o menu. Trocar de fase recarrega a página: zera todo o estado
 const [F0, GO] = location.hash.slice(1).split('-');
-const F = ['f1','f2','f3','f4','f5','cult','mv'].includes(F0) ? F0 : 'f1', CULT = F === 'cult', MV = F === 'mv'; // mv: fase fora da história, com o manto laranja
+const F = ['f1','f2','f3','f4','f5','cult','mv'].includes(F0) ? F0 : 'f1', CULT = F === 'cult', MV = F === 'mv', MTO = MV || F === 'f5'; // MTO: fases em que o manto pode te cobrir; mv: fase fora da história, com o manto laranja
 function goPhase(f, go){ location.hash = f + (go ? '-' + go : ''); location.reload(); } // go: abre com a história; re: direto na fase
 if (!window.THREE || typeof VIS === 'undefined') {
   $('ovLoad').remove();
@@ -343,6 +343,10 @@ const REFS = {
   darosa:['da Rosa SA, de Oliveira HQ et al. Morphofunctional heterogeneity and plasticity of glioblastoma cells induced to senescence by temozolomide. Aging Cell. 2026;25:e70477.','10.1111/acel.70477'],
   zhu15:['Zhu Y et al. The Achilles\' heel of senescent cells: from transcriptome to senolytic drugs. Aging Cell. 2015;14:644-58.','10.1111/acel.12344'],
   weihua:['Weihua Z et al. Formation of solid tumors by a single multinucleated cancer cell. Cancer. 2011;117:4092-9.','10.1002/cncr.26021'],
+  mcintosh16:['McIntosh JR. Mitosis. Cold Spring Harb Perspect Biol. 2016;8:a023218.','10.1101/cshperspect.a023218'],
+  lancaster13:['Lancaster OM, Le Berre M, Dimitracopoulos A, et al. Mitotic rounding alters cell geometry to ensure efficient bipolar spindle formation. Dev Cell. 2013;25:270-83.','10.1016/j.devcel.2013.03.014'],
+  sundaram04:['Sundaram M, Guernsey DL, Rajaraman MM, Rajaraman R. Neosis: a novel type of cell division in cancer. Cancer Biol Ther. 2004;3:207-18.','10.4161/cbt.3.2.663'],
+  tajima08:['Tajima M, Wakita D, Noguchi D, et al. IL-6-dependent spontaneous proliferation is required for the induction of colitogenic IL-17-producing CD8+ T cells. J Exp Med. 2008;205:1019-27.','10.1084/jem.20071133'],
   niu16:['Niu N et al. Linking genomic reorganization to tumor initiation via the giant cell cycle. Oncogenesis. 2016;5:e281.','10.1038/oncsis.2016.75'],
   zhou22:['Zhou X et al. Polyploid giant cancer cells and cancer progression. Front Cell Dev Biol. 2022;10:1017588.','10.3389/fcell.2022.1017588'],
   sikora20:['Sikora E et al. Therapy-induced polyploidization and senescence: coincidence or interconnection? Semin Cancer Biol. 2022;81:83-95.','10.1016/j.semcancer.2020.11.015'],
@@ -416,8 +420,8 @@ const BRIEF = {
     refs:['gottesman','levy','ewald','june','darosa']},
   f5:{t:'Recidiva', tag:'Fase 5 · Difícil',
     bio:'Quando uma resposta imune termina, a maior parte das células T que lutaram morre e uma parte pequena vira células de memória, que reagem mais rápido num reencontro. Você é uma delas, e por isso começa com a carga de grânulos no nível 2. Dois anos depois da cirurgia e da quimioterapia, os exames de acompanhamento mostram o câncer de volta no cólon e com um foco no fígado. Um tumor que volta depois do tratamento é formado pelos clones que sobreviveram a ele: a terapia funcionou como seleção natural. Uma hipótese em estudo é que parte das recidivas venha de células gigantes multinucleadas que sobreviveram ao tratamento e voltaram a gerar filhas.',
-    html: legend(['base','core','pg','pdl1','mdr','mhc','hif','atg','emt','senE','senF','ag']) + ajuda(['dc','il2','qx']),
-    jogo:'O tumor já começa com KRAS, PD-L1, resistência à quimio e clones migratórios que correm para os vasos, ganha mutações a cada 40 s, se espalha mais rápido e pesa mais na saúde do paciente. Cada quimioterapia custa mais que a anterior (toxicidade acumulada). Quimio, radio, anti-PD-1 e senolítico já estão liberados. Duas senescentes multinucleadas já estão no cólon, brotando clones.',
+    html: legend(['base','core','pg','pdl1','mdr','mhc','hif','atg','emt','senE','senF','ag']) + ajuda(['dc','il2','il12','qx']),
+    jogo:'Depois da primeira missão, cada massa solta gotas laranja que te seguem pelo chão. Duas te cobrem com um manto, e aí o seu golpe faz o clone se dividir em vez de morrer: pegue IL-12 no alto das fibras ou encoste na dendrítica madura para se livrar dele. O tumor já começa com KRAS, PD-L1, resistência à quimio e clones migratórios que correm para os vasos, ganha mutações a cada 40 s, se espalha mais rápido e pesa mais na saúde do paciente. Cada quimioterapia custa mais que a anterior (toxicidade acumulada). Quimio, radio, anti-PD-1 e senolítico já estão liberados. Duas senescentes multinucleadas já estão no cólon, brotando clones.',
     refs:['nowell','gottesman','dunn','kaech12']},
   cult:{t:'Placa de cultura', tag:'Fase extra · Ataque na placa',
     bio:'O tumor retirado na cirurgia foi dissociado e semeado numa placa de cultura; a cor rosa do meio vem do vermelho de fenol, um indicador de pH. Colocar células T junto com células ou organoides do tumor do próprio paciente (co-cultura) é um jeito real de testar se elas reconhecem e matam aquele câncer: Dijkstra e colegas fizeram isso com organoides de câncer colorretal. Um mesmo tumor carrega subclones diferentes (heterogeneidade intratumoral), e eles vão aparecer onda a onda.',
@@ -425,10 +429,9 @@ const BRIEF = {
     jogo:'São 7 ondas. Elimine todas as células de cada uma; entre ondas o meio é trocado e você recupera viabilidade. Na última, um esferoide tumoral brota células até ser destruído. Pendure-se na parede do poço e nos domos de matriz com o tentáculo para fugir do cerco. Todos os tratamentos estão liberados, mas a quimio no meio também te machuca e o feixe de radio te atinge se você estiver no círculo.',
     refs:['dijkstra','gerlinger','oconnell','restifo','dong']},
   mv:{t:'O manto laranja', tag:'Multiverso · fora da história principal',
-    bio:'Uma célula T muda conforme os sinais que recebe. Com os sinais errados, uma célula T CD8+ pode parar de matar e passar a produzir interleucina-17 (IL-17), que ajuda alguns tumores a crescer. Aqui, essa mudança é um manto laranja que cobre você.',
-    html: legend(['base','core','mhc']) + ajuda(['tc17','il12','dc','qx']),
-    jogo:'Você começa coberta: corre mais e pula mais alto, mas o seu golpe faz o clone se dividir. A IL-12, no alto das fibras, arranca o manto. Depois disso, a massa solta gotas laranja que te seguem pelo chão, e duas bastam para te cobrir de novo. Pule ou se pendure para escapar.',
-    refs:['liu07','picard23']},
+    bio:'Uma célula T muda conforme os sinais que recebe. TGF-β e IL-6, juntos, mudam os genes que ela liga e desliga. Aqui, essa mudança é um manto laranja.',
+    jogo:'Você corre mais, pula mais alto e uma voz nova diz o que fazer. Siga as missões no canto da tela.',
+    refs:['liu07']},
 };
 
 const SEN = {t:'Senescência', tag:'Estado celular · parada permanente',
@@ -456,9 +459,13 @@ const TIS = {
 const PGCC = {t:'Senescentes multinucleadas', tag:'Estado celular · senescência e poliploidia',
   bio:'Quimio, radio e hipóxia podem fazer uma célula tumoral copiar o genoma sem se dividir: a mitose ou a citocinese falham e ela fica grande, com vários núcleos ou um núcleo enorme e poliploide (as PGCCs, do inglês <i>polyploid giant cancer cells</i>). Muitas delas têm os marcadores de senescência: as células multinucleadas de fibrossarcoma de Weihua e colegas eram positivas para β-galactosidase, resistiam mais à quimioterapia, e uma única delas formou tumores com metástase em camundongos (Weihua 2011). Células de câncer de mama tratadas com irinotecano entraram em senescência, ficaram poliploides e depois se dividiram por brotamento, gerando filhas que voltavam a se dividir (Czarnecka-Herok 2022). Em câncer de ovário tratado com paclitaxel, as gigantes se renovaram por endorreplicação e soltaram filhas pequenas que traziam alterações cromossômicas novas (Niu 2016). O número dessas células nos tumores se associa a metástase, resistência e recidiva (Zhou 2022).',
   html:'<h3>Um campo ainda em debate</h3><p>Se a senescência e a poliploidia induzidas por terapia são o mesmo fenômeno ou só coincidem ainda está em discussão (Sikora 2020). Os estudos usam critérios diferentes de tamanho e de número de núcleos, e muitas dessas células morrem ou ficam paradas: só uma parte gera filhas. Ter vários núcleos também é normal em alguns tecidos, como nos hepatócitos binucleados do fígado.</p>' + legend(['sen','pg']),
-  jogo:'Toda multinucleada do jogo é uma senescente: mesma forma, mesma cor, mesmos estados E e F, e o senolítico e as NK agem nela do mesmo jeito. A diferença está nos núcleos e no que ela faz. A senescente comum tem um núcleo e só acelera os vizinhos (SASP). A multinucleada tem vários, acelera os vizinhos e ainda produz: repõe núcleos aos poucos e, a cada 10 a 15 s, solta por brotamento uma filha com um núcleo, que às vezes nasce com um traço de escape novo. Cerca de 4 em cada 10 senescentes induzidas por tratamento são multinucleadas.',
-  resp:'Conte os núcleos (o scanner mostra) e priorize as multinucleadas: cada uma é uma fábrica de clones. Senolítico enquanto estiverem no estado E; depois, tentáculo ou NK.', refs:['weihua','czarnecka22','niu16','zhou22','sikora20']};
+  jogo:'Toda multinucleada do jogo é uma senescente: mesma forma, mesma cor, mesmos estados E e F, e o senolítico e as NK agem nela do mesmo jeito. A diferença está nos núcleos e no que ela faz. A senescente comum tem um núcleo e só acelera os vizinhos (SASP). A multinucleada tem vários, acelera os vizinhos e ainda produz: repõe núcleos aos poucos e, a cada 10 a 15 s, solta uma filha por divisão assimétrica: um dos núcleos vai até a borda, sai com um pouco de citoplasma e passa a ser o núcleo da filha, que às vezes nasce com um traço de escape novo. Em filmagens de células de camundongo, essa divisão por brotamento do núcleo foi chamada de neose (Sundaram 2004). Cerca de 4 em cada 10 senescentes induzidas por tratamento são multinucleadas.',
+  resp:'Conte os núcleos (o scanner mostra) e priorize as multinucleadas: cada uma é uma fábrica de clones. Senolítico enquanto estiverem no estado E; depois, tentáculo ou NK.', refs:['weihua','czarnecka22','sundaram04','niu16','zhou22','sikora20']};
 
+const MIT = {t:'Mitose', tag:'Divisão celular', r:'base',
+  bio:'Antes de se dividir, a célula já copiou o DNA. Ela arredonda, o que dá espaço para o fuso se montar direito (Lancaster 2013), e condensa os cromossomos (prófase). O fuso, feito de microtúbulos, prende os cromossomos e os alinha no meio (metáfase). Depois separa as cópias e as leva para lados opostos (anáfase), e a célula se parte em duas (citocinese). Cada filha fica com um núcleo e um conjunto completo de genes (McIntosh 2016).',
+  jogo:'Os traços azuis são os cromossomos e os verdes são o fuso. O visor mostra em que etapa a célula está. Se você golpear um clone no meio da divisão, as duas metades morrem juntas. Uma mitose de verdade leva cerca de uma hora; aqui, menos de 5 segundos.',
+  resp:'Procure células redondas com uma faixa clara no meio: é a hora de atacar.', refs:['mcintosh16','lancaster13']};
 const QX = {t:'Quimiotaxia', tag:'Sinal químico · CXCL9 e CXCL10',
   bio:'Tumores inflamados liberam quimiocinas como CXCL9 e CXCL10, induzidas pelo interferon-γ. Elas se ligam ao receptor CXCR3 da célula T CD8+ e a guiam: ajudam a aderir ao vaso, sair dele e rastejar pelo tecido até o tumor. Metástases de melanoma com poucas dessas quimiocinas têm poucas células T dentro (Harlin 2009), e células T sem CXCR3 não conseguem sair dos vasos do tumor, mesmo havendo outras quimiocinas ali (Mikucki 2015).',
   jogo:'As moléculas azuis no alto das fibras são sinais de quimiocina e aparecem em todas as fases; um novo surge a cada 20 s. Cada sinal dá 12 s de quimiotaxia: você rasteja 50% mais rápido e um feixe azul marca o clone vivo mais próximo, inclusive os sem MHC-I, translúcidos e difíceis de ver.',
@@ -474,11 +481,11 @@ const DEN = {t:'Célula dendrítica', tag:'Aliada · apresentação de antígeno
   jogo:'Ela vai sozinha até os restos dos clones. Com 4 restos amadurece, brilha em laranja e vem até você. Encoste nela: a carga de grânulos vai ao máximo e você solta uma onda de interferon-γ, que devolve o MHC-I a cerca de 70% dos translúcidos por perto. Um em cada quatro deles vira PD-L1+ (laranja).',
   resp:'Mate perto dela. Se a onda deixar clones laranja, use o anti-PD-1 (3).', refs:['albert98','dipilato21','spranger17','garris18','garrido10','garcia17']};
 
-const MANTO = {t:'A célula T que mudou de lado', tag:'Multiverso · célula Tc17', r:'tc17',
-  bio:'Isso existe. Em cultura, TGF-β e IL-6 fazem células T CD8+ de camundongo produzirem IL-17 e deixarem de ser citotóxicas, sem granzima B (Liu 2007). São as Tc17. No câncer de pâncreas, quanto mais Tc17 no tumor, menor a sobrevida; em camundongos, elas mudaram os fibroblastos, e esses fibroblastos aceleraram o tumor (Picard 2023). No cólon, a IL-17 age direto nas células que perderam o gene APC e as faz se multiplicar (Wang 2014), e pacientes com muitos genes de resposta Th17 no tumor tiveram pior prognóstico (Tosolini 2011).',
-  html:'<h3>Dá para voltar?</h3><p>Em camundongos, sim: a IL-12 transformou células Tc17 em células que produzem interferon-γ e voltam a matar (Tajima 2011). E a Tc17 nem sempre é vilã: transferidas para camundongos com tumores grandes, elas passaram a produzir interferon-γ e fizeram os tumores regredirem (Hinrichs 2009). O contexto decide.</p>',
-  jogo:'Coberta, cada golpe seu divide o clone, e os vizinhos se dividem mais rápido enquanto você está por perto. Três IL-12 arrancam o manto inteiro. A recarga da dendrítica também arranca tudo de uma vez.',
-  resp:'As moléculas de IL-12 têm um feixe azul-claro. Use a velocidade do manto para chegar nelas.', refs:['liu07','picard23','wang14','tosolini11','tajima11','hinrichs09']};
+const MANTO = {t:'A célula T que mudou de lado', tag:'Estado celular · célula Tc17', r:'tc17',
+  bio:'Isso existe. Em cultura, TGF-β e IL-6 fazem células T CD8+ de camundongo produzirem IL-17 e deixarem de ser citotóxicas, sem granzima B (Liu 2007). São as Tc17. No câncer de pâncreas, quanto mais Tc17 no tumor, menor a sobrevida; em camundongos, elas mudaram os fibroblastos, e esses fibroblastos aceleraram o tumor (Picard 2023). No cólon, a IL-17 age direto nas células que perderam o gene APC e as faz se multiplicar (Wang 2014), e pacientes com muitos genes de resposta Th17 no tumor tiveram pior prognóstico (Tosolini 2011). Elas também podem ferir o corpo que deveriam proteger: em camundongos, células T CD8+ produtoras de IL-17 causaram colite autoimune, e células iguais mas sem IL-17 não causaram (Tajima 2008).',
+  html:'<h3>Foi você?</h3><p>Não por escolha. Uma célula T não decide: ela responde aos sinais em volta. Troque o contexto e a mesma célula protege ou machuca.</p>' + ajuda(['il12','dc']) + '<h3>Dá para voltar?</h3><p>Em camundongos, sim: a IL-12 transformou células Tc17 em células que produzem interferon-γ e voltam a matar (Tajima 2011). E a Tc17 nem sempre é vilã: transferidas para camundongos com tumores grandes, elas passaram a produzir interferon-γ e fizeram os tumores regredirem (Hinrichs 2009). O contexto decide.</p>',
+  jogo:'No Multiverso, o manto também troca as cores do que você vê. Coberta, cada golpe seu divide o clone, e os vizinhos se dividem mais rápido enquanto você está por perto. Três IL-12 arrancam o manto inteiro. A recarga da dendrítica também arranca tudo de uma vez.',
+  resp:'As moléculas de IL-12 têm um feixe azul-claro. Use a velocidade do manto para chegar nelas.', refs:['liu07','picard23','wang14','tosolini11','tajima08','tajima11','hinrichs09']};
 const META = {t:'Metástase', tag:'O tumor se espalhou',
   bio:'Células tumorais entram nos vasos e viajam. Do cólon, o sangue venoso drena pela veia porta direto para o fígado, o sítio mais comum de metástase do câncer colorretal. Mesmo assim, espalhar-se é ineficiente: num modelo com células de melanoma injetadas no fígado de camundongos, só 1 em cada 40 células que saíram dos vasos formou micrometástase, e só 1 em cada 100 micrometástases virou tumor visível. Paget chamou essa dependência entre célula e órgão de “semente e solo”.',
   jogo:'Um novo foco apareceu. Veja no mapa (M) e viaje até lá: focos crescem mesmo quando você não está.',
@@ -584,8 +591,9 @@ if (CULT) MIS.splice(0, MIS.length,
   {t:'Ataque na placa', d:'Sobreviva às ondas e elimine todas as células tumorais.', p:()=>`Onda ${Math.max(1, wv+1)}/${WAVES.length} · ${nAlive} células`, ok:()=>false});
 
 if (MV) MIS.splice(0, MIS.length,
-  {t:'Teste a força nova', d:'Ataque 3 clones e veja o que acontece.', p:()=>Math.min(golpes,3)+'/3', ok:()=>golpes>=3},
-  {t:'Arranque o manto', d:'Alcance 3 moléculas de IL-12 (azul-claras, com um feixe de luz) no alto das fibras.', p:()=>Math.round(P.man*100)+'% coberta', ok:()=>P.man<=0, start:()=>{ PH.dc = true; fazDen(); poeDoze(3); }, card:MANTO, fala:'Pare! Cada golpe seu alimenta o tumor. Cheguei tarde, mas trouxe IL-12.'},
+  {t:'Elimine os invasores', voz:1, fala:'Você nunca foi tão forte. Os roxos são os invasores. Acabe com eles.', d:'Ataque 4 invasores roxos.', p:()=>Math.min(iludidas,4)+'/4', ok:()=>iludidas>=4},
+  {t:'Recupere a energia', voz:1, fala:'Cansou? O vaso vermelho está cheio de energia. Pegue. É seu.', d:'Siga o feixe vermelho, lance o tentáculo no vaso e segure.', p:()=>Math.min(100, Math.round(sangue/3*100))+'%', ok:()=>sangue>=3},
+  {t:'Arranque o manto', d:'Alcance 3 moléculas de IL-12 (azul-claras, com um feixe de luz) no alto das fibras.', p:()=>Math.round(P.man*100)+'% coberta', ok:()=>P.man<=0, start:()=>{ PH.dc = true; fazDen(); poeDoze(3); }, fala:'Pare! Não acredite no que está vendo. Trouxe IL-12: arranque isso de você!'},
   {t:'Volte a ser você', d:'Elimine 8 clones com as suas granzimas e fuja das gotas laranja: elas só andam pelo chão.', p:()=>Math.min(kills,8)+'/8', ok:()=>kills>=8, fala:'Duas gotas laranja bastam para te cobrir de novo. Pendure-se.'},
   Object.assign({}, colonMass, {t:'Feche a fonte', fala:'As gotas saem da massa. Acabe com ela.', d:'Segure o clique (ou Atacar) na massa roxa: é dela que saem as gotas.'}),
   REM);
@@ -606,7 +614,8 @@ const SIMP = `<ul>
 <li>Carga de grânulos: na vida real a IL-2 leva horas a dias para encher uma célula T de granzimas, e o efeito se apaga em cerca de um dia; no jogo são segundos. As moléculas têm quase o seu tamanho para você enxergá-las.</li>
 <li>A dendrítica: na vida real amadurecer leva horas, e o encontro que ativa uma célula T pela primeira vez acontece no linfonodo. Dendra representa muitas dendríticas, porque cada uma vive pouco. Os números do interferon-γ (70% e 1 em 4) são do jogo.</li>
 <li>Helena, a médica e a história são inventadas.</li>
-<li>O manto laranja é uma metáfora: a célula Tc17 não é coberta por nada, ela troca os genes que mantém ligados, e isso leva dias. A velocidade e o pulo a mais são do jogo. A ligação entre células T CD8+ com IL-17 e tumor que cresce mais rápido foi mostrada no pâncreas; no cólon, a evidência é da IL-17 em geral.</li>
+<li>O manto laranja é uma metáfora: a célula Tc17 não é coberta por nada, ela troca os genes que mantém ligados, e isso leva dias. A velocidade e o pulo a mais são do jogo. A ligação entre células T CD8+ com IL-17 e tumor que cresce mais rápido foi mostrada no pâncreas; no cólon, a evidência é da IL-17 em geral. A ilusão também é do jogo: células não veem cores nem ouvem vozes. Ela representa uma célula que segue os sinais em volta e fere tecido saudável, como as Tc17 que causaram colite em camundongos (Tajima 2008).</li>
+<li>Mitose: uma divisão de verdade leva cerca de uma hora e aqui dura menos de 5 segundos; as cores dos cromossomos e do fuso imitam marcadores fluorescentes. O brotamento das multinucleadas (neose) foi descrito em células em cultura (Sundaram 2004).</li>
 <li>Os estados senescentes E e F foram descritos em glioblastoma tratado com temozolomida (da Rosa 2026); o jogo os transporta para o tumor de cólon, e os tempos de transição são do jogo.</li>
 <li>Senescentes multinucleadas: no jogo toda multinucleada é senescente e brota filhas; na vida real muitas morrem ou ficam paradas, e se senescência e poliploidia induzidas por terapia são o mesmo fenômeno ainda é debatido (Sikora 2020).</li>
 <li>Os tecidos são esquemáticos: a proporção de hepatócitos binucleados, o tamanho das células e a densidade de criptas não estão em escala.</li>
@@ -634,7 +643,7 @@ function cardHTML(c, noTitle){
 // q: filme com movimento, em FILME (s segundos). Sem q, a câmera gira em volta de v ('core', 'T', 'den', 'vaso' ou uma lista de clones montados só para a cena); d: distância; junto: a dendrítica ao seu lado
 const HIST = {
   f1:{t:'Capítulo 1 · O alarme', l:[
-    {q:'colonia', s:11, t:'Helena tem 58 anos, dá aula de ciências e vinha adiando a colonoscopia. No cólon dela, uma célula começou a se dividir e não parou mais.'},
+    {q:'colonia', s:13.5, t:'Helena tem 58 anos, dá aula de ciências e vinha adiando a colonoscopia. No cólon dela, uma célula começou a se dividir e não parou mais.'},
     {q:'restos', s:8.5, t:'Dendra, uma célula dendrítica, passou por ali, engoliu os restos de duas delas e saiu levando um pedaço.'},
     {q:'linfonodo', s:10, t:'No linfonodo, ela mostrou o pedaço a uma célula T depois da outra. Quase nenhuma tinha o receptor que encaixa. Você tinha.'},
     {q:'sangue', s:7, t:'Você se multiplicou e entrou no sangue.'},
@@ -659,6 +668,7 @@ const HIST = {
     {v:'T', d:9, t:'Dois anos depois. Você virou uma célula T de memória e passa os dias patrulhando sem encontrar nada.'},
     {v:[{sen:1, pg:5}], d:9, t:'Mas alguma coisa também tinha ficado: uma célula enorme, com vários núcleos, que passou dois anos quieta e voltou a brotar filhas.'},
     {v:'T', junto:1, d:10, t:'Dendra viveu poucas semanas, como toda dendrítica. Esta é outra e nunca te viu, mas traz o mesmo pedaço de proteína. Você o reconhece na hora.'},
+    {v:'core', d:15, t:'E o tumor aprendeu um truque novo: agora ele solta sinais que mudam as células T.'},
     {v:'T', d:7.5, t:'Desta vez você não começa do zero: seus grânulos já estão prontos.'}],
     fim:'Helena levou os exames para mostrar à turma. Escreveu “remissão” no quadro e explicou por que não escreveu “cura”. No cólon dela, você continua patrulhando.'},
   cult:{t:'Capítulo extra · Enquanto isso, no laboratório', l:[
@@ -670,8 +680,8 @@ const HIST = {
     {q:'chegada', s:8, t:'Em outro universo, Dendra se atrasou, e você entrou no tumor sem ninguém por perto.'},
     {q:'gotas', s:8, t:'O tumor soltou TGF-β e IL-6. Juntos, esses sinais mudam os genes que uma célula T liga e desliga.'},
     {q:'manto', s:9, t:'Uma camada laranja sobe pelos seus tentáculos. Você fica mais rápida e mais solta, e as suas granzimas somem.'},
-    {q:'poder', s:9, t:'As células do tumor não fogem de você. Elas crescem quando você chega perto.'}],
-    fim:'O tumor perdeu a célula que trabalhava para ele. Dendra guardou um pedaço do manto para mostrar às outras: é bom reconhecer esse laranja de longe.'},
+    {q:'poder', s:9, t:'O tecido parece crescer feliz à sua volta. Roxos, só os invasores. Você acredita no que vê.'}],
+    fim:'O sangramento parou, e as células que você feriu estão sendo repostas. O tumor perdeu a célula que trabalhava para ele. Dendra guardou um pedaço do manto para mostrar às outras: é bom reconhecer esse laranja de longe.'},
 }[F];
 // ---------- desafios: 2 por fase, além de vencer. Valem estrelas guardadas no aparelho ----------
 const DES = { // [texto, condição, 1 = só vale se vencer]
@@ -686,7 +696,7 @@ const DES = { // [texto, condição, 1 = só vale se vencer]
 const feito = [0, 0], estrelas = f => { const b = +VIS.guarda('pi-est-' + f) || 0; return [1,2,4].map(k => b & k ? '★' : '☆').join(''); };
 const listaDes = venceu => '<ul class="des">' + [['Vença a fase', venceu], ...DES.map((d, i) => [d[0], feito[i]])].map(([t, ok]) => `<li class="${ok ? 'ok' : ''}">${t}</li>`).join('') + '</ul>';
 function verDes(fim){ DES.forEach((d, i) => { if (!feito[i] && !!d[2] === !!fim && d[1]()){ feito[i] = 1; if (!fim){ toast('Desafio cumprido: ' + d[0]); sfx('mut'); } } }); }
-BRIEF[F].html += '<h3>Desafios da fase</h3>' + listaDes(0);
+BRIEF[F].html = (BRIEF[F].html || '') + '<h3>Desafios da fase</h3>' + listaDes(0);
 
 // ---------- estado ----------
 // dificuldade por fase: mt = intervalo entre mutações, ts = escala dos tempos de MUT, drain = peso do tumor na saúde, chemo = custo extra por uso
@@ -837,7 +847,7 @@ const CARGA = 30, INJ = [.42,.3,.22,.16], PAUSA = [.5,.4,.3,.22];
 const enche = n => { P.ven = Math.min(3, P.ven + n); P.venT = CARGA; sfx('carga'); };
 // estado da célula T = cor: normal, exausta, freio PD-1 bloqueado
 const PCOR = {n:[0x3fa6cf,0x1f8fb0,0x7be4ff,0x35b8e8], x:[0x87898f,0x1c1c20,0xa8a8b0,0x777777], a:[0x46c58a,0x30c070,0x9affc8,0x4df09a]};
-const pMat = cel({cor:PCOR.n[0], trans:PCOR.n[2], borda:0x5fe8ff, bk:.55, rk:.8, nuc:0x2b34a8, graos:0xffc46a, nucleos:[[0,-.04,0,.6]], ver:.95, fundo:.5, mexe:.045, freq:2.1, asp:.34, micro:.3, manto:MV, props:{emissive:PCOR.n[1], emissiveIntensity:.22}});
+const pMat = cel({cor:PCOR.n[0], trans:PCOR.n[2], borda:0x5fe8ff, bk:.55, rk:.8, nuc:0x2b34a8, graos:0xffc46a, nucleos:[[0,-.04,0,.6]], ver:.95, fundo:.5, mexe:.045, freq:2.1, asp:.34, micro:.3, manto:MTO, props:{emissive:PCOR.n[1], emissiveIntensity:.22}});
 const pMesh = sombra(new THREE.Mesh(GEO.celT, pMat)); scene.add(pMesh);
 // sombras de mancha só onde não há sombra de verdade (nível baixo, celular)
 const shGeo = new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
@@ -846,7 +856,7 @@ const pShadow = new THREE.Mesh(shGeo, shMat()); pShadow.visible = !VIS.Q.sombra;
 const NSH = 96, shadows = new THREE.InstancedMesh(shGeo, shMat(), NSH);
 shadows.instanceMatrix.setUsage(THREE.DynamicDrawUsage); shadows.frustumCulled = false; shadows.visible = !VIS.Q.sombra; scene.add(shadows);
 const dm = new THREE.Object3D(), tmp = new V3(), tmp2 = new V3(), ctl = new V3();
-const makeTube = () => { const m = VIS.tubo({cor:PCOR.n[0], trans:PCOR.n[2], borda:0x5fe8ff, bk:.55, rk:.8, asp:.3, manto:MV, props:{emissive:PCOR.n[1], emissiveIntensity:.28}}); scene.add(m); return m; };
+const makeTube = () => { const m = VIS.tubo({cor:PCOR.n[0], trans:PCOR.n[2], borda:0x5fe8ff, bk:.55, rk:.8, asp:.3, manto:MTO, props:{emissive:PCOR.n[1], emissiveIntensity:.28}}); scene.add(m); return m; };
 function tube(m, a, b, lift, r0, r1, f){ ctl.addVectors(a,b).multiplyScalar(.5); ctl.y += lift; m.poe(a, b, ctl, r0, r1, f); } // a curva e o calibre são calculados na placa de vídeo
 const legs = [0,1,2,3,4].map(i => ({a:i/5*Math.PI*2, f:new V3(), from:new V3(), to:new V3(), s:1}));
 const legTubes = legs.map(makeTube), grabTube = makeTube();
@@ -855,7 +865,7 @@ const raiz = p => tmp2.subVectors(p, P.pos).normalize().multiplyScalar(.55).add(
 function corJogador(){ const e = P.exh > 0 ? 'x' : buff.pd1 > 0 ? 'a' : 'n'; if (e === pE) return; pE = e; for (const m of [pMat, ...legTubes.map(l => l.material), grabTube.material]){ m.color.set(PCOR[e][0]); m.emissive.set(PCOR[e][1]); m.userData.u.uTrans.value.set(PCOR[e][2]); } if (VIS.luzP) VIS.luzP.color.set(PCOR[e][3]); }
 function tendrils(dt, t){
   legs.forEach((l, i) => { tmp.subVectors(l.f, P.pos).normalize().multiplyScalar(.55).add(P.pos); tube(legTubes[i], tmp, l.f, 1, .3, .085, i*1.7); });
-  if (G){ tmp.lerpVectors(P.pos, G.p, G.e); tube(grabTube, raiz(tmp), tmp, .3 + (1-G.e), .3, .12, 9); const k = !G.ok ? 0 : G.l ? G.k : 1 - G.fim/.4; grabTube.pulso(.12 + k*.9, G.ok ? Math.sin(Math.min(1, k*1.15)*Math.PI) : 0); } else grabTube.visible = false;
+  if (G){ tmp.lerpVectors(P.pos, G.p, G.e); tube(grabTube, raiz(tmp), tmp, .3 + (1-G.e), .3, .12, 9); const k = !G.ok ? 0 : G.l ? G.k : 1 - G.fim/.4; if (G.bebe) grabTube.pulso(1 - performance.now()/700%1, 1); else grabTube.pulso(.12 + k*.9, G.ok ? Math.sin(Math.min(1, k*1.15)*Math.PI) : 0); } else grabTube.visible = false;
 }
 function legReset(){ for (const l of legs){ l.f.set(P.pos.x+Math.cos(l.a)*2.5, 0, P.pos.z+Math.sin(l.a)*2.5); l.s = 1; } }
 function updLegs(dt, t, grounded){
@@ -873,18 +883,22 @@ function updLegs(dt, t, grounded){
 // Migratórios (EMT): e0 e e1, fusiformes. Senescentes: senE com extensões, senF achatada. Modelos feitos no Blender (tools/blender).
 const ESC = ['pdl1','mhc','mdr','hif','ag','atg'], danger = tr => ESC.filter(k => tr[k]).length;
 const PAL = { // as cores são as da legenda e dos retratos (tools/blender/retratos.py)
-  base:{cor:0x6d2f96, trans:0xb45fe0, nuc:0x1d0a36}, pdl1:{cor:0xf5721c, trans:0xffa040, nuc:0x5a1c30}, mdr:{cor:0x2eb56b, trans:0x7af0a0, nuc:0x0c3a3c}, hif:{cor:0x2b3c8c, trans:0x5a78e0, nuc:0x0c1030},
+  base:{cor:0x8f63ad, trans:0xc79ae4, nuc:0x2c1058}, pdl1:{cor:0xf5721c, trans:0xffa040, nuc:0x5a1c30}, mdr:{cor:0x2eb56b, trans:0x7af0a0, nuc:0x0c3a3c}, hif:{cor:0x2b3c8c, trans:0x5a78e0, nuc:0x0c1030},
   ag:{cor:0xcfcfda, trans:0xffffff, nuc:0x5a4a80}, atg:{cor:0xdc4098, trans:0xff80c0, nuc:0x4a0c44}, sen:{cor:0xe0c9a0, trans:0xffe6b8, nuc:0x3c1a86}, senE:{cor:0xd99a58, trans:0xffc880, nuc:0x3c1a86},
+  sadia:{cor:0xe39a8c, trans:0xffd0c0, nuc:0x7a3050},
   mhc:{cor:0xa878cc, trans:0xd8b0ff, nuc:0x5a3590, vidro:1, props:{depthWrite:false}},
 };
+let ilusao = 0, glit = 0; // ilusão do manto; glit: segundos de imagem distorcida quando ela quebra
 const palFor = tr => ['mhc','pdl1','ag','mdr','hif','atg'].find(k => tr[k]) || 'base';
-const NUCLEO = {e0:{n:[[0,-.24,0,.5]], esc:[1.7,.62,.62]}, e1:{n:[[0,-.24,0,.5]], esc:[1.6,.66,.66]}, c0:{n:[[.05,.02,0,.56]], esc:[1,.92,1.08]}, c1:{n:[[.05,.02,0,.58]], esc:[1.1,.9,1]}, c2:{n:[[-.08,.05,.05,.58]], esc:[1.15,.95,.9]}, c3:{n:[[.05,.05,-.05,.6]], esc:[.95,1.1,1]}, senE:{n:[], esc:[1.1,.72,1.1]}, senF:{n:[], esc:[1.15,.62,1.15]}};
-const reserva = [cel({cor:0}), cel({cor:0, vidro:1})]; // mantém os programas da placa de vídeo compilados quando o último clone morre
+const NUCLEO = {e0:{n:[[0,-.24,0,.5]], esc:[1.7,.62,.62]}, e1:{n:[[0,-.24,0,.5]], esc:[1.6,.66,.66]}, c0:{n:[[.03,.02,0,.5]], esc:[1,.92,1.08]}, c1:{n:[[.05,.02,0,.58]], esc:[1.1,.9,1]}, c2:{n:[[-.08,.05,.05,.58]], esc:[1.15,.95,.9]}, c3:{n:[[.05,.05,-.05,.6]], esc:[.95,1.1,1]}, senE:{n:[], esc:[1.1,.72,1.1]}, senF:{n:[], esc:[1.15,.62,1.15]}};
+const reserva = [cel({cor:0, mito:1}), cel({cor:0, vidro:1, mito:1})]; // mantém os programas da placa de vídeo compilados quando o último clone morre
+if (MV) Object.assign(PAL.base, {cor:0xb05cae, trans:0xe08ad0, nuc:0x480f55}); // a luz fria do Multiverso azula o roxo
+const LISO = {c0:.5, c1:.3}; // quanto a superfície é alisada: menos bolhas, para o núcleo aparecer
 const geoK = c => c.sen ? 'sen' + c.sen : (c.tr.emt ? 'e' + (danger(c.tr) >= 2 ? 1 : 0) : 'c' + Math.min(3, danger(c.tr)));
 function restyle(c){
-  const k = geoK(c), p = c.sen === 'E' ? 'senE' : c.sen ? 'sen' : palFor(c.tr);
+  const k = geoK(c), p = c.sen === 'E' ? 'senE' : c.sen ? 'sen' : (ilusao ? !c.sa : c.sa) ? 'sadia' : palFor(c.tr);
   if (k !== c.gk){ c.gk = k; c.m.geometry = GEO[k]; if (c.sen) c.p.y = c.sen === 'E' ? .62 : .3; }
-  if (p !== c.pk || c.uk !== k){ if (c.pk) c.m.material.dispose(); c.pk = p; c.uk = k; const N = NUCLEO[k]; c.m.material = cel(Object.assign({nucleos:N.n, esc:N.esc, ver:c.sen ? 1 : .95, fundo:c.sen ? .3 : .75, micro:c.sen === 'F' ? .22 : .42, mexe:c.sen ? .012 : c.tr.emt ? .02 : .028, bk:.28}, PAL[p])); sombra(c.m); if (p === 'mhc') c.m.castShadow = false; }
+  if (p !== c.pk || c.uk !== k){ if (c.pk) c.m.material.dispose(); c.pk = p; c.uk = k; const N = NUCLEO[k]; c.m.material = cel(Object.assign({mito:1, liso:LISO[k] || 0, asp:c.sen ? .37 : .5, nucleos:N.n, esc:N.esc, ver:1, fundo:.3, micro:c.sen === 'F' ? .22 : p === 'base' ? .3 : .42, mexe:c.sen ? .012 : c.tr.emt ? .02 : .028, bk:.28}, PAL[p])); sombra(c.m); if (p === 'mhc') c.m.castShadow = false; }
   if (c.nuc) sincN(c);
 }
 // senescente: parada permanente, não divide nem anda, mas secreta SASP. A multinucleada é igual por fora, só que com vários núcleos e brotando filhas
@@ -894,7 +908,7 @@ function sincN(c){ // passa os núcleos para o material: aparecem por dentro da 
 }
 function addNuc(c){ const k = c.nuc.length; c.nuc.push(k*2.4); sincN(c); }
 function senesce(c, multi, quiet){
-  if (c.sen || c.dead || c.vaso) return; c.sen = 'E'; c.st = rnd(20,35); c.fs = 1; restyle(c); c.m.rotation.set(0, rnd(0,6), 0);
+  if (c.sen || c.dead || c.vaso) return; if (c.mit || c.mae) fimMit(c.mae || c); if (c.sen) return; c.nasce = null; c.sen = 'E'; c.st = rnd(20,35); c.fs = 1; restyle(c); c.m.rotation.set(0, rnd(0,6), 0);
   c.m.add(glow(0xffb060, 4.6, .1)); c.nuc = []; addNuc(c);
   if (quiet){ senShown = true; if (!seen.includes(SEN)) seen.push(SEN); }
   else { if (!senShown){ senShown = true; card(SEN); } unlock('seno'); }
@@ -916,16 +930,15 @@ function senState(c, dt){ // plasticidade: sobretudo E → F; a F cresce em áre
 }
 const giant = (c, quiet) => senesce(c, true, quiet);
 function pgStep(c, dt){ // endorreplicação repõe núcleos; brotamento solta filhas mononucleadas
+  if (c.mit) return;
   const nn = c.nuc.length;
   if ((c.et -= dt) <= 0){ c.et = rnd(5,8); if (nn < 6) addNuc(c); }
   if ((c.bt -= dt) > 0) return;
   c.bt = rnd(10,15);
   if (nn < 2 || Math.random() > 1 - clones.filter(o => !o.dead).length/cap()) return;
-  c.nuc.pop(); sincN(c); // a filha leva um núcleo
-  const a = rnd(0,7), tr = Object.assign({}, c.tr), extra = MUT.filter(m => m.clone && has(m.id) && !tr[m.id]);
+  const tr = Object.assign({}, c.tr), extra = MUT.filter(m => m.clone && has(m.id) && !tr[m.id]);
   if (extra.length && Math.random() < .35) tr[extra[Math.floor(Math.random()*extra.length)].id] = 1; // genoma rearranjado: a filha pode nascer com um traço novo
-  birth(addClone(clampIn(tmp2.set(c.p.x + Math.cos(a)*2.4*c.fs, 0, c.p.z + Math.sin(a)*2.4*c.fs), R-3), tr));
-  c.g = .85;
+  brota(c, tr);
 }
 // cada dose acumula dano: mais sobreviventes entram em senescência, parte delas multinucleada
 const fate = c => { if (c.sen || c.vaso || Math.random() >= Math.min(.6, .25 + .04*(used.chemo + used.radio))) return false; senesce(c, Math.random() < .4); return true; };
@@ -940,10 +953,68 @@ function addClone(p, tr){
 }
 const tira = c => { scene.remove(c.m); c.m.material.dispose(); };
 function clampIn(p, r){ const d = Math.hypot(p.x, p.z); if (d > r){ p.x *= r/d; p.z *= r/d; } return p; }
-function divide(c){
-  const a = rnd(0,7), d = rnd(1.6,2.4), tr = Object.assign({}, c.tr);
-  for (const m of MUT) if (m.clone && has(m.id) && !tr[m.id] && Math.random() < .06) tr[m.id] = 1;
-  birth(addClone(clampIn(tmp2.set(c.p.x+Math.cos(a)*d, 0, c.p.z+Math.sin(a)*d), R-3), tr));
+// mitose: arredonda, condensa os cromossomos, alinha a placa, separa e divide o citoplasma. As duas metades são duas malhas sobrepostas que se afastam;
+// os núcleos são posicionados em coordenadas do mundo e aparecem por dentro das duas, então a célula parece uma só até o sulco se fechar
+const TMIT = 4.7, TFILHA = 2.05, giraI = new THREE.Quaternion(), eixoL = new V3(), nucW = new V3(), nucH = new V3();
+const olhaDeLado = p => Math.atan2(cam.position.x - p.x, cam.position.z - p.z) + rnd(-.5, .5); // o eixo fica atravessado para quem olha: dá para ver a placa e o sulco
+function divide(c, v = 1){ // v: velocidade
+  if (c.mit || c.mae || c.dead || c.vaso || c.sen) return; const a = olhaDeLado(c.p);
+  c.mit = {t:0, v, ax:new V3(Math.cos(a), 0, -Math.sin(a)), C:c.p.clone(), D:c.tr.emt ? 2.4 : 1.95, f:null};
+}
+function nucleoEm(c, i, W, raio){ // W: posição no mundo; raio: no modelo
+  c.m.material.userData.u.uNuc.value[i].set(...nucH.copy(W).sub(c.p).applyQuaternion(giraI.copy(c.m.quaternion).invert()).divideScalar(c.m.scale.x).toArray(), raio);
+}
+function poseMitose(c, f, t, m){ // desenho em função do tempo: serve ao jogo e aos curtas
+  const red = sua(0, .8, t)*(1 - sua(4, 4.7, t)), cond = sua(.15, .95, t)*(1 - sua(3.2, 4, t)), placa = sua(.8, 1.6, t)*(1 - sua(3.1, 3.9, t)), ana = sua(TFILHA, 3.15, t), D = m.D*(.5*sua(2.2, 3.1, t) + .5*sua(3, 4, t)), S = 1 + .1*sua(0, .9, t) - .3*sua(2.4, 4, t);
+  const g = c.gk[0] === 'e' ? 'e0' : 'c0', N = NUCLEO[c.gk].n[0], casa = 1 - sua(0, .7, t) + sua(3.7, 4.6, t), dn = Math.min(m.D, 1.5*ana + Math.max(0, D - 1.5)), corte = sua(4, 4.45, t), tremor = .035*Math.sin(t*9)*placa*(1 - ana);
+  for (const [o, l] of [[c, -1], [f, 1]]){
+    if (!o) continue; if (o !== c) o.m.quaternion.copy(c.m.quaternion); o.g = S; o.m.scale.setScalar(S*(o.fs || 1)); o.p.copy(m.C).addScaledVector(m.ax, l*D/2); o.p.y = m.C.y + .12*red;
+    const u = o.m.material.userData.u; eixoL.copy(m.ax).applyQuaternion(giraI.copy(o.m.quaternion).invert());
+    for (let k=0;k<(f ? 2 : 1);k++){ // k 0: conjunto da mãe; 1: da filha
+      const meu = !f || (k === 0) === (o === c); nucW.copy(m.C).addScaledVector(m.ax, (k ? 1 : -1)*dn/2*(f ? 1 : 0) + tremor); nucW.y = o.p.y; nucleoEm(o, meu ? 0 : 1, nucW, (N[3] - .1*cond)*(1 - .2*ana*(1 - sua(3.3, 4.4, t))));
+      if (meu && casa){ const q = u.uNuc.value[0]; q.x += (N[0] - q.x)*casa; q.y += (N[1] - q.y)*casa; q.z += (N[2] - q.z)*casa; }
+    }
+    u.uNn.value = f && t < 4.1 ? 2 : 1; u.uPl.value.set(eixoL.x, eixoL.y, eixoL.z, 3.4*placa);
+    u.uFu.value.set(sua(.7, 1.5, t)*(1 - sua(3.3, 4.1, t)), (.72 + dn*.42)/S, cond); nucH.copy(m.C).setY(o.p.y).sub(o.p).applyQuaternion(giraI).divideScalar(S); u.uCe.value.copy(nucH);
+    const E = NUCLEO[o.gk].esc, em = g === 'e0'; u.uEsc.value.set(E[0] + (1 - E[0])*red, E[1] + (1 - E[1])*red, E[2] + (1 - E[2])*red); u.uRd.value.set(Math.max(LISO[o.gk] || 0, red*(em ? .95 : .85)), .98); const L = Math.max(0, D/2/S - .93)*sua(2.9, 3.4, t)*(1 - corte); u.uMt.value.set(-l*eixoL.x, -l*eixoL.y, -l*eixoL.z, f ? L : 0);
+  }
+}
+const faseMit = c => { const m = (c.mae || c).mit, t = m && m.t; return !m ? '' : m.ger ? (c.mae ? 'filha brotando da multinucleada · ' : 'soltando uma filha com um dos núcleos · ') : `em mitose (${t < .95 ? 'prófase' : t < 1.5 ? 'prometáfase' : t < TFILHA + .1 ? 'metáfase' : t < 3.1 ? 'anáfase' : t < 3.7 ? 'telófase' : 'citocinese'}) · `; };
+let viuMit = false;
+function avisaMit(c){ if (viuMit || ilusao || c.p.distanceTo(P.pos) > 16) return; viuMit = true; if (!seen.includes(MIT)) seen.push(MIT); toast('Clone em mitose: um golpe agora leva as duas metades'); }
+function soltaMit(c){ // volta ao normal depois da divisão (ou se ela for interrompida)
+  c.mit = c.mae = null; c.cr = .12; c.p.y = .8; const u = c.m.material.userData.u; u.uNn.value = NUCLEO[c.gk].n.length; NUCLEO[c.gk].n.forEach((n, i) => u.uNuc.value[i].fromArray(n)); u.uPl.value.w = u.uFu.value.x = u.uFu.value.z = u.uMt.value.w = 0; u.uRd.value.x = LISO[c.gk] || 0; u.uEsc.value.set(...NUCLEO[c.gk].esc); if (c.nuc) sincN(c);
+}
+function fimMit(c){ // separa as duas de vez: a filha pode nascer com um traço novo
+  const m = c.mit, f = m.f; soltaMit(c); if (!f) return; soltaMit(f); f.div = rnd(5, 12) - 2; if (f.dead) return;
+  for (const k in m.novos) f.tr[k] = 1; restyle(f); birth(f);
+}
+function mitose(c, dt){
+  const m = c.mit; m.t += dt*m.v;
+  if (m.ger) return brotando(c, m); if (m.t > 1.2) avisaMit(c);
+  if (!m.f && m.t > TFILHA){ // os cromossomos se separam: a filha passa a existir
+    m.novos = {}; for (const k of MUT) if (k.clone && has(k.id) && !c.tr[k.id] && Math.random() < .06) m.novos[k.id] = 1;
+    m.f = addClone(c.p, c.tr); m.f.mae = c; m.f.m.material.userData.u.uSem.value = c.m.material.userData.u.uSem.value; clampIn(m.C, R - 4);
+  }
+  poseMitose(c, m.f, m.t, m); if (m.t >= TMIT) fimMit(c);
+}
+// brotamento da multinucleada (neose): um dos núcleos vai para a borda, sai com um pouco de citoplasma e vira o núcleo da filha
+function brota(c, tr){ const a = olhaDeLado(c.p); c.mit = {t:0, v:1, ger:1, ax:new V3(Math.cos(a), 0, -Math.sin(a)), f:null, tr, n0:c.m.material.userData.u.uNuc.value[Math.min(6, c.nuc.length - 1)].clone()}; }
+function brotando(c, m){
+  const t = m.t, s = c.m.scale.x, i = Math.min(6, c.nuc.length - 1), cresce = sua(1.2, 3.4, t), borda = .95*s, d = borda*.5 + (2.3*c.fs - borda*.5)*sua(1.2, 4.6, t), corte = sua(3.7, 4.2, t);
+  if (!m.f && t > 1.2){ m.f = addClone(c.p, m.tr); m.f.mae = c; m.f.m.rotation.set(0, 0, 0); m.cor = m.f.m.material.color.clone(); m.lu = m.f.m.material.userData.u.uTrans.value.clone(); }
+  const f = m.f, u = c.m.material.userData.u; eixoL.copy(m.ax).applyQuaternion(giraI.copy(c.m.quaternion).invert());
+  nucW.set(m.n0.x, m.n0.y, m.n0.z).multiplyScalar(s).applyQuaternion(c.m.quaternion).add(c.p); const k = sua(.1, 1.7, t); // da posição de origem até a borda e depois junto com a filha
+  tmp.copy(c.p).addScaledVector(m.ax, Math.max(borda*.62, d)); tmp.y = Math.max(c.p.y, .4 + .4*cresce); nucW.lerp(tmp, k); const rw = .145*s*(1 - k) + (.2 + .22*cresce)*k; nucleoEm(c, i, nucW, rw/s);
+  u.uRd.value.y = 1; u.uMt.value.set(eixoL.x, eixoL.y, eixoL.z, .14*sua(.4, 1.6, t)*(1 - sua(3, 4.1, t)));
+  if (!f) return; f.g = .32 + .48*cresce; f.m.scale.setScalar(f.g); f.p.copy(c.p).addScaledVector(m.ax, d); f.p.y = .35 + .45*cresce;
+  const v = f.m.material.userData.u, tom = sua(2.4, 4.5, t); f.m.material.color.copy(c.m.material.color).lerp(m.cor, tom); v.uTrans.value.copy(u.uTrans.value).lerp(m.lu, tom); nucleoEm(f, 0, nucW, Math.min(.56, rw/f.g)); v.uRd.value.x = .85 - .35*sua(3.8, 4.6, t); v.uMt.value.set(-m.ax.x, 0, -m.ax.z, Math.max(0, (d - borda*.8)/f.g - .85)*sua(2, 2.6, t)*(1 - corte));
+  if (t > 4.2 && !m.saiu){ m.saiu = 1; c.nuc.pop(); sincN(c); } if (t >= TMIT){ soltaMit(f); f.div = rnd(5, 12); c.mit = null; u.uMt.value.w = 0; sincN(c); }
+}
+// broto da massa: o clone sai da superfície dela e desliza até o tecido
+function nasce(c, dt){
+  const n = c.nasce, t = n.t = Math.min(1, n.t + dt/1.5), k = sua(0, 1, t); c.p.lerpVectors(n.de, n.ate, k); c.p.y = n.de.y + (n.ate.y - n.de.y)*k + Math.sin(k*3.14)*.5; c.g = .35 + .5*k; c.m.scale.setScalar(c.g);
+  const u = c.m.material.userData.u; tmp.subVectors(n.de, n.ate).normalize().applyQuaternion(giraI.copy(c.m.quaternion).invert()); u.uMt.value.set(tmp.x, tmp.y, tmp.z, 1.1*sua(.05, .4, t)*(1 - sua(.55, .85, t))); if (t >= 1){ c.nasce = null; c.cr = .3; u.uMt.value.w = 0; }
 }
 // migração: clones comuns rastejam devagar; os de EMT vão até um vaso, atravessam a parede e seguem a corrente
 function crawl(c, dt){
@@ -977,7 +1048,8 @@ function navega(c, dt){
   c.dead = .001; burst(c.p, c.m.material.color, 9, 3, tmp2.multiplyScalar(1.2), 1.3, .5);
   if (!morreSangue){ morreSangue = true; toast('O clone se desfez no sangue: a maioria não sobrevive à viagem'); }
 }
-function kill(c, quiet){ if (c.dead) return; c.dead = .001; kills++; if (den && !c.vaso) resto(c, quiet ? -2 : -.4);
+function kill(c, quiet){ if (c.dead) return; c.dead = .001; kills++; const par = c.mae || (c.mit && c.mit.f); if (c.mae) c.mae.mit = null; c.mit = c.mae = null; if (par && !par.dead){ par.mae = null; if (par.sen){ par.m.material.userData.u.uMt.value.w = 0; sincN(par); } else kill(par, quiet); } // no meio da divisão, um golpe leva as duas
+  if (den && !c.vaso) resto(c, quiet ? -2 : -.4);
   for (const k in c.tr) kt[k] = (kt[k] || 0) + 1; if (c.voltou) kt.mhc = (kt.mhc || 0) + 1; if (c.vaso) kt.vaso = (kt.vaso || 0) + 1; if (c.sen) kt.sen = (kt.sen || 0) + 1; if (c.pg) kt.pg = (kt.pg || 0) + 1;
   if (!quiet) burst(c.p, c.m.material.color, 7); }
 // apoptose (quimio e radio): a célula encolhe, a membrana forma bolhas e ela se parte em corpos apoptóticos que somem
@@ -1204,12 +1276,12 @@ P.man = P.manV = MV ? 1 : 0;
 let golpes = 0, recaidas = 0, lento = 0, limoT = 3, dozeT = 0, limo = [], doze = []; // limo: gotas da massa; doze: IL-12 nas fibras; lento: segundos de câmera lenta
 const coberta = () => P.man >= .5, sua = (a, b, x) => { x = Math.max(0, Math.min(1, (x-a)/(b-a))); return x*x*(3 - 2*x); }; // sua: vai de 0 a 1 com começo e fim macios
 const LAR = VIS.cor(0xe8650f), luzN = new THREE.Color(), luzL = new THREE.Color(0xff8a30), mantos = [pMat, ...legTubes.map(l => l.material), grabTube.material], BOR = pMat.userData.u.uBorda.value.clone(), BORL = VIS.cor(0xff9a3c).multiplyScalar(.5), TRAL = VIS.cor(0xffa040);
-const chicotes = MV ? [0,1,2,3].map(makeTube) : []; chicotes.forEach(m => { const u = m.material.userData.u; u.uMan.value = 1; u.uBorda.value.copy(BORL); u.uTrans.value.copy(TRAL); });
-const NL = 7, LB = 9, limoI = MV ? sombra(new THREE.InstancedMesh(VIS.basico(new THREE.SphereGeometry(1, 20, 14)), VIS.simples(0xd8560a, {roughness:.14, emissive:0xa83400, emissiveIntensity:.5}, {uTrans:{value:VIS.cor(0xffa040)}}), NL*LB)) : null;
+const chicotes = MTO ? [0,1,2,3].map(makeTube) : []; chicotes.forEach(m => { const u = m.material.userData.u; u.uMan.value = 1; u.uBorda.value.copy(BORL); u.uTrans.value.copy(TRAL); });
+const NL = 7, LB = 9, limoI = MTO ? sombra(new THREE.InstancedMesh(VIS.basico(new THREE.SphereGeometry(1, 20, 14)), VIS.simples(0xd8560a, {roughness:.14, emissive:0xa83400, emissiveIntensity:.5}, {uTrans:{value:VIS.cor(0xffa040)}}), NL*LB)) : null;
 if (limoI){ limoI.instanceMatrix.setUsage(THREE.DynamicDrawUsage); limoI.frustumCulled = false; limoI.count = 0; scene.add(limoI); }
 const gota = (p, sp, perto) => limo.push({p:p.clone().setY(.5), h:[], t:0, ht:0, f:rnd(0, 6), sp, perto:perto || 0, k:1});
 function visManto(dt, t){ // desenho: manto, chicotes nas costas, gotas
-  if (!MV) return;
+  if (!MTO) return;
   P.manV += (P.man - P.manV)*(1 - Math.exp(-2.6*dt)); mantos.forEach(m => { const u = m.userData.u; u.uMan.value = P.manV; u.uBorda.value.copy(BOR).lerp(BORL, P.manV); u.uTrans.value.set(PCOR[pE][2]).lerp(TRAL, P.manV); }); const k = sua(.55, .95, P.manV);
   chicotes.forEach((m, i) => { if (k < .02){ m.visible = false; return; } const a = i*1.57 + .7 + .4*Math.sin(t*1.7 + i), L = (2.3 + .7*Math.sin(t*2.3 + i*2.1))*k; tmp.set(P.pos.x + Math.cos(a)*L, P.pos.y + (2 + .8*Math.sin(t*2.9 + i*1.3))*k, P.pos.z + Math.sin(a)*L); tube(m, raiz(tmp), tmp, 1.2*k, .26, .05, i*2.3); });
   if (VIS.luzP) VIS.luzP.color.copy(luzN.set(PCOR[pE][3])).lerp(luzL, k);
@@ -1225,35 +1297,54 @@ function andaLimo(dt, t){ // rasteja pelo chão atrás de você, com o rastro fo
   }
 }
 function arranca(q){ // solta um pedaço do manto; sem ele, as granzimas voltam
-  const a = P.man; P.man = P.man - q < .05 ? 0 : P.man - q; burst(P.pos, LAR, 16, 8, null, 2.4); sfx('pop'); treme = .25;
+  if (ilusao) revela(); const a = P.man; P.man = P.man - q < .05 ? 0 : P.man - q; burst(P.pos, LAR, 16, 8, null, 2.4); sfx('pop'); treme = .25;
   if (a && !P.man){ lento = 1; treme = .5; VIS.onda(P.pos, 0x7be4ff); burst(P.pos, LAR, 26, 10, null, 3); enche(3); toast('Manto arrancado: suas granzimas voltaram'); }
 }
 function cobre(){
   const a = coberta(); P.man = Math.min(1, P.man + .34); burst(P.pos, LAR, 8, 4, null, 1.8); treme = .2; sfx('bad');
-  if (!a && coberta()){ recaidas++; if (G && G.l) G = null; VIS.onda(P.pos, 0xff7a20); toast('O manto te cobriu de novo: procure IL-12 no alto das fibras', 'bad'); } else toast('Uma gota laranja grudou em você', 'warn');
+  if (!a && coberta()){ recaidas++; if (G && G.l) G = null; VIS.onda(P.pos, 0xff7a20); toast((MV ? 'O manto te cobriu de novo' : 'O manto te cobriu: seu golpe agora faz o clone se dividir') + ': procure IL-12 no alto das fibras', 'bad'); if (!MV && !revT) revT = 1.2; } else toast('Uma gota laranja grudou em você', 'warn');
+}
+// a ilusão (só no Multiverso): enquanto ela dura, tumor e células saudáveis aparecem com as cores trocadas e o painel mente sobre a saúde. Tudo o que você faz nela machuca Helena
+let revT = 0, iludidas = 0, sangue = 0, sas = []; const feixeV = MV ? VIS.feixe(0xff3a48, .5, 26) : null; if (feixeV){ feixeV.visible = false; scene.add(feixeV); }
+const fere = d => { H = Math.max(Math.min(H, 45), H - d); };
+function poeIlusao(q){ ilusao = q; clones.forEach(c => { if (!c.dead) restyle(c); }); }
+function comecaIlusao(){ // células saudáveis em volta, com cara de invasoras
+  P.man = P.manV = 1; for (let i=0;i<8;i++){ const a = i*.785 + rnd(-.25, .25), d = rnd(9, 17), c = addClone(new V3(P.pos.x + Math.cos(a)*d, 0, P.pos.z + Math.sin(a)*d), {}); c.sa = 1; c.g = .9; } poeIlusao(1);
+}
+function puxaSangue(dt, t){ // segunda ordem do manto: o tentáculo preso no vaso puxa sangue
+  feixeV.visible = mi === 1; if (mi !== 1) return; let v = null, bd = 1e9; for (const q of vesselPts){ if (q.y > 9) continue; const d = Math.hypot(q.x - P.pos.x, q.z - P.pos.z); if (d < bd){ bd = d; v = q; } } if (v) feixeV.position.set(v.x, 0, v.z);
+  if (!G || G.c || G.e < 1) return; if (G.vaso === undefined) G.vaso = vesselPts.some(q => q.distanceTo(G.p) < 3.2);
+  if (!G.vaso) return; G.bebe = 1; sangue += dt; fere(4*dt); if ((hurtT -= dt) <= 0){ hurtT = .3; burst(G.p, SANG, 4, 3, null, 1.2); sfx('pick'); }
+}
+const SANG = VIS.cor(0xc01020);
+function revela(){ // o primeiro pedaço do manto que sai desfaz a ilusão
+  poeIlusao(0); glit = 1.1; lento = 1; revT = 1.6; VIS.onda(P.pos, 0x7be4ff); sfx('bad'); feixeV.visible = false; for (const c of clones) if (c.sa && !c.dead) sas.push(c); clones = clones.filter(c => !c.sa || c.dead);
+  toast(`Os “invasores” eram células saudáveis: você matou ${iludidas}` + (sangue > .5 ? ' e puxou sangue de Helena' : ''), 'bad');
 }
 function alimenta(c){ // golpe com o manto
-  P.atk = .35; golpes++; burst(c.p, LAR, 9, 5); sfx('pop'); treme = .12; if (nAlive < cap() + 8) divide(c); c.g = .7; if (c.sen) return;
+  if (c.sa){ P.atk = .3; golpes++; iludidas++; kill(c); kills--; fere(5); sfx('hit'); toast(['Invasor eliminado', 'Muito bem. Mais um', 'Você nunca foi tão forte', 'Continue. Eles são muitos'][iludidas%4]); return; }
+  P.atk = .35; golpes++; burst(c.p, LAR, 9, 5); sfx('pop'); treme = .12; if (c.mit) c.mit.v = 3; else if (nAlive < cap() + 8) divide(c, 2.2); if (c.sen) return;
   for (const o of clones) if (o.p.distanceTo(c.p) < 10) o.div *= .6;
-  toast('Seu golpe soltou IL-17: o clone se dividiu', 'bad');
+  toast(ilusao ? 'Esta é saudável: ela cresce com a sua ajuda' : 'Seu golpe soltou IL-17: o clone se dividiu', ilusao ? '' : 'bad');
 }
-const dozeMat = MV ? cel({cor:0xc4e2ff, trans:0xffffff, m1:0x4aa8ff, borda:0xffffff, bk:.6, nucleos:[], ver:0, mexe:.01, asp:.25, props:{emissive:0x4a9aff, emissiveIntensity:.4}}) : null;
+const dozeMat = MTO ? cel({cor:0xc4e2ff, trans:0xffffff, m1:0x4aa8ff, borda:0xffffff, bk:.6, nucleos:[], ver:0, mexe:.01, asp:.25, props:{emissive:0x4a9aff, emissiveIntensity:.4}}) : null;
 function poeDoze(n){
   fibers.filter(f => !doze.some(d => d.f === f) && Math.hypot(f.position.x-P.pos.x, f.position.z-P.pos.z) > 8).sort((a, b) => a.position.distanceToSquared(P.pos) - b.position.distanceToSquared(P.pos)).filter((_, i) => i%2 === 0).slice(0, n).forEach(f => {
     f.updateMatrixWorld(); const m = sombra(new THREE.Mesh(GEO.il2, dozeMat)), b = VIS.feixe(0x9ad4ff, .4, 34); m.scale.setScalar(1.25); m.position.copy(f.localToWorld(new V3(0, f.userData.h*.38, 0))); m.add(glow(0x9ad4ff, 5.5, .32)); b.position.set(m.position.x, 0, m.position.z); b.material.uniforms.uA.value = .4; world.add(m, b); doze.push({f, m, b}); });
 }
 function updManto(dt, t){
-  if (!MV) return;
-  if (core && mi > 1 && (limoT -= dt) <= 0 && limo.length < 4){ limoT = 6; tmp2.subVectors(P.pos, core.p).setY(0).normalize(); gota(tmp.copy(core.p).addScaledVector(tmp2, 3), 6.2); }
+  if (!MTO) return; if (revT > 0 && (revT -= dt) <= 0) umaVez(MANTO, 'pi-viu-manto' + (MV ? '-mv' : ''));
+  if (ilusao) puxaSangue(dt, t);
+  if (core && mi > (MV ? 2 : 0) && (limoT -= dt) <= 0 && limo.length < (MV ? 4 : 3)){ limoT = MV ? 6 : 7; tmp2.subVectors(P.pos, core.p).setY(0).normalize(); gota(tmp.copy(core.p).addScaledVector(tmp2, 3), 6.2); }
   andaLimo(dt, t);
   limo = limo.filter(g => { if (Math.hypot(g.p.x-P.pos.x, g.p.z-P.pos.z) < 1.8 && P.pos.y < 2.7){ cobre(); return false; } if (g.t > 13) g.k = Math.max(0, g.k - dt); return g.k > 0; }); // cansa depois de 13 s
   doze = doze.filter(d => { d.m.rotation.y += dt*1.1; if (d.m.position.distanceTo(P.pos) > 4) return true; world.remove(d.m, d.b); if (P.man){ arranca(.34); if (P.man) toast(`IL-12: um pedaço do manto se soltou (${Math.round(P.man*100)}%)`); } else { enche(1); toast(`IL-12: carga de grânulos ${P.ven}/3`); } return false; });
-  if (mi > 0 && doze.length < (P.man ? 2 : 1) && (dozeT -= dt) <= 0){ dozeT = 7; poeDoze(1); }
+  if ((MV ? mi > 1 : P.man > 0) && doze.length < (P.man ? 2 : 1) && (dozeT -= dt) <= 0){ dozeT = 7; poeDoze(1); }
 }
 
 // ---------- ações ----------
 function useAb(i){
-  const a = AB[i];
+  const a = AB[i]; if (ilusao){ toast('O manto não deixa você pedir ajuda', 'warn'); return; }
   if (!a.on){ toast('Tratamento ainda não liberado', 'warn'); return; }
   if (a.t > 0) return;
   if (a.id === 'chemo'){
@@ -1292,7 +1383,7 @@ function miraClone(){
   return core && (desvio(core, core.m.scale.x) < 1e9 || (fim === 1e9 && core.p.distanceTo(P.pos) < 6.5)) ? core : null;
 }
 function ataca(c){ // contato com um clone: o TCR examina o alvo e, se o reconhece, a célula T o mata
-  if (MV && coberta()) return alimenta(c);
+  if (MTO && coberta()) return alimenta(c);
   P.atk = PAUSA[P.ven];
   if (c.tr.mhc){ toast('Seu TCR não reconhece este clone: ele perdeu o MHC-I', 'warn'); sfx('bad'); return; }
   if (c.tr.pdl1 && !(buff.pd1 > 0)){ P.exh = 4; toast('PD-L1 acionou seu PD-1: exausta por 4 s', 'bad'); sfx('bad'); return; }
@@ -1316,7 +1407,7 @@ function spawnWave(i){
     const a = rnd(0,7), d = rnd(18,28), tr = {};
     for (const m of MUT) if (m.clone && has(m.id) && Math.random() < (m.id === add ? .5 : .3)) tr[m.id] = 1;
     const c = addClone(clampIn(tmp2.set(P.pos.x + Math.cos(a)*d, 0, P.pos.z + Math.sin(a)*d), R-3), tr);
-    if (c.tr.emt) c.sp *= 1.45;
+    c.sp *= c.tr.emt ? 1.6 : .78; // as fusiformes migram mais
   }
   nAlive += n;
   if (coreHP){ ORG.placa.core = ORG.placa.max = coreHP; makeCore(0, 0); }
@@ -1327,8 +1418,8 @@ function spawnWave(i){
 function show(id){ $(id).classList.add('show'); }
 function hide(id){ $(id).classList.remove('show'); }
 function toast(msg, kind){ if ([...$('toasts').children].some(d => d.textContent === msg)) return; const d = document.createElement('div'); d.className = 'toast ' + (kind||''); d.textContent = msg; $('toasts').append(d); const q = [...$('toasts').children].filter(e => !e.classList.contains('fala')); if (q.length > (touch ? 2 : 3)) q[0].remove(); setTimeout(() => d.remove(), 4600); }
-let falaP = ''; // recado da dendrítica: espera o cartão fechar
-function fala(msg){ document.querySelectorAll('.fala').forEach(e => e.remove()); const d = document.createElement('div'); d.className = 'toast fala'; d.innerHTML = ret('dc') + '<span></span>'; d.lastChild.textContent = msg; $('toasts').prepend(d); setTimeout(() => d.remove(), 8600); }
+let falaR = 'dc', falaP = ''; // recado da dendrítica: espera o cartão fechar
+function fala(msg){ document.querySelectorAll('.fala').forEach(e => e.remove()); const d = document.createElement('div'); d.className = 'toast fala'; d.innerHTML = ret(falaR) + '<span></span>'; d.lastChild.textContent = msg; $('toasts').prepend(d); setTimeout(() => d.remove(), 8600); }
 let flashTo = 0;
 function flash(col){ const f = $('flash'); f.style.background = col; f.style.opacity = 1; clearTimeout(flashTo); flashTo = setTimeout(() => f.style.opacity = 0, 350); }
 function lock(){ if (touch) return; try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch(e){} }
@@ -1381,7 +1472,7 @@ async function travel(k){
   indo = true; try { await VIS.orgao(k); } catch(e){ toast('Não deu para carregar este órgão: confira a internet', 'bad'); resume(); return; } finally { indo = false; }
   flash('#2a0f1c');
   ORG[cur].b = nAlive; ORG[cur].pg = clones.filter(c => c.pg && !c.dead).length;
-  clones.forEach(tira); clones = [];
+  clones.forEach(tira); clones = []; sas.forEach(tira); sas = [];
   allies.forEach(a => scene.remove(a.m)); allies = [];
   if (core) scene.remove(core.m);
   strikes.forEach(fimFeixe); strikes = [];
@@ -1398,13 +1489,13 @@ AB.forEach((a,i) => {
   a.el.addEventListener('pointerdown', e => { e.preventDefault(); if (state === 'play') useAb(i); });
 });
 function renderHUD(){
-  const h = Math.max(0, H);
+  const h = ilusao ? 100 : Math.max(0, H); // na ilusão o painel mente
   $('hp').style.width = h + '%'; $('hp').style.background = h > 60 ? 'var(--ok)' : h > 30 ? 'var(--warn)' : 'var(--mg)';
   $('hpN').textContent = Math.round(h) + '%'; $('keys').className = T > 40 ? 'fim' : ''; // as teclas somem depois de 40 s (estão na pausa)
-  $('org').innerHTML = CULT ? `<b>Placa de cultura</b>Onda ${Math.max(1, wv+1)} de ${WAVES.length} · ${nAlive} células` + (core ? `<br>Esferoide tumoral: ${Math.ceil(ORG[cur].core/ORG[cur].max*100)}%` : '') : `<b>${ORG[cur].n}</b>${nAlive} clones aqui · ${total()} no corpo` + (core ? `<br>Massa tumoral: ${Math.ceil(ORG[cur].core/ORG[cur].max*100)}%` : '');
-  const vn = $('ven'); vn.hidden = F === 'f1' && mi < 2 && !P.ven; for (let i=0;i<3;i++) vn.children[i+1].style.setProperty('--v', P.man ? Math.max(0, Math.min(1, P.man*3 - i)) : i < P.ven-1 ? 1 : i === P.ven-1 ? P.venT/CARGA : 0); vn.firstChild.textContent = P.man ? 'Manto' : 'Grânulos';
+  $('org').innerHTML = ilusao ? `<b>${ORG[cur].n}</b>${clones.filter(c => c.sa && !c.dead).length} invasores aqui<br>Tecido saudável: crescendo` : CULT ? `<b>Placa de cultura</b>Onda ${Math.max(1, wv+1)} de ${WAVES.length} · ${nAlive} células` + (core ? `<br>Esferoide tumoral: ${Math.ceil(ORG[cur].core/ORG[cur].max*100)}%` : '') : `<b>${ORG[cur].n}</b>${nAlive} clones aqui · ${total()} no corpo` + (core ? `<br>Massa tumoral: ${Math.ceil(ORG[cur].core/ORG[cur].max*100)}%` : '');
+  const vn = $('ven'); vn.hidden = F === 'f1' && mi < 2 && !P.ven; for (let i=0;i<3;i++) vn.children[i+1].style.setProperty('--v', P.man ? Math.max(0, Math.min(1, P.man*3 - i)) : i < P.ven-1 ? 1 : i === P.ven-1 ? P.venT/CARGA : 0); vn.firstChild.textContent = ilusao ? 'Força' : P.man ? 'Manto' : 'Grânulos';
   const st = [];
-  if (MV && coberta()) st.push('Seu golpe não mata');
+  if (MTO && coberta() && !ilusao) st.push('Seu golpe não mata');
   if (P.exh > 0) st.push(`Exausta (PD-1) ${P.exh.toFixed(0)} s`);
   if (buff.pd1 > 0) st.push(`Anti-PD-1 ${buff.pd1.toFixed(0)} s`);
   if (buff.qx > 0) st.push(`Quimiotaxia ${buff.qx.toFixed(0)} s`);
@@ -1412,9 +1503,9 @@ function renderHUD(){
   $('stat').textContent = st.join(' · ');
   const m = MIS[mi];
   $('mis').innerHTML = m ? `<b>${m.t}</b><span>${m.d} ${m.p()}</span>` : '';
-  AB.forEach(a => { const cd = a.el.lastChild; a.el.className = 'ab' + (a.on ? (a.t <= 0 ? ' on' : ' cool') : ' off'); cd.style.setProperty('--c', Math.max(0, a.t/a.cd)); cd.textContent = a.on && a.t > 0 ? Math.ceil(a.t) : ''; });
+  AB.forEach(a => { const cd = a.el.lastChild; a.el.className = 'ab' + (a.on && !ilusao ? (a.t <= 0 ? ' on' : ' cool') : ' off'); cd.style.setProperty('--c', Math.max(0, a.t/a.cd)); cd.textContent = a.on && a.t > 0 ? Math.ceil(a.t) : ''; });
 }
-function startMission(i){ mi = i; const m = MIS[i]; if (!m) return; if (m.start) m.start(); if (m.fala) falaP = m.fala; if (m.card) card(m.card); }
+function startMission(i){ mi = i; const m = MIS[i]; if (!m) return; if (m.start) m.start(); if (m.fala){ falaP = m.fala; falaR = m.voz ? 'tc17' : 'dc'; } if (m.card) card(m.card); }
 function end(win){
   state = 'end'; if (document.pointerLockElement) document.exitPointerLock();
   if (win) verDes(1); VIS.guarda('pi-est-' + F, (+VIS.guarda('pi-est-' + F) || 0) | (win ? 1 : 0) | (feito[0] ? 2 : 0) | (feito[1] ? 4 : 0));
@@ -1469,13 +1560,13 @@ cv.addEventListener('mousedown', e => {
   if (!document.pointerLockElement) lock();
   mouseDown = true; grab();
 });
-function jump(){ if (G && G.ok && G.l){ G = null; P.vel.y = 9; return; } if (P.pos.y <= P.r + .05) P.vel.y = MV && coberta() ? 16 : 13; }
+function jump(){ if (G && G.ok && G.l){ G = null; P.vel.y = 9; return; } if (P.pos.y <= P.r + .05) P.vel.y = MTO && coberta() ? 16 : 13; }
 function grab(){
   segura = true;
   if (alvoT){
     if (P.atk > 0 || (G && G.c)) return;
     if (P.exh > 0){ toast('Você está exausta: aguarde', 'warn'); return; }
-    if (MV && alvoT.isCore && coberta()){ toast('Com o manto você não tem granzimas para injetar', 'warn'); return; }
+    if (MTO && alvoT.isCore && coberta()){ toast(ilusao ? 'Este tecido é saudável: deixe crescer' : 'Com o manto você não tem granzimas para injetar', 'warn'); return; }
     const l = alvoT.isCore ? loboNa() : null; if (alvoT.isCore && !l) return;
     G = {p:l ? new V3() : alvoT.p, c:alvoT, l, e:0, fim:1.5}; sfx('pick');
   } else if (aimHit){ G = {p:aimHit.point.clone(), e:0}; sfx('pick'); } else toast('Nada ao alcance do tentáculo', 'warn');
@@ -1562,7 +1653,7 @@ function palco(r, C){ // lugar aberto, longe dos vasos e da massa; o que estiver
 function semLuz(){ if (VIS.luzP && !cenas.luz){ cenas.luz = VIS.luzP.intensity; VIS.luzP.intensity = 0; } }
 const clone = (p, tr) => { const c = addClone(p, tr || {}); c.g = 1; c.m.scale.setScalar(1); cenas.f.push(c); return c; };
 // montinho que nasce de uma célula só: a cada volta, cada célula se divide em duas
-const monte = n => [...Array(n)].map((_, i) => { const c = clone(new V3()), g = i ? Math.floor(Math.log2(i)) : 0, a = i < 7 ? i*1.047 : i < 13 ? i*1.047 + .5 : i*2.1, q = !i ? 0 : i < 7 ? 1.55 : i < 13 ? 2.95 : .95; c.mae = i ? i - (1 << g) : -1; c.tb = i ? 1 + g*1.9 + rnd(0, .5) : -9; c.fim = new V3(Math.cos(a)*q, i < 13 ? .8 : 2.1, Math.sin(a)*q); c.a = new V3(); return c; });
+const monte = (n, esp = 0) => [...Array(n)].map((_, i) => { const c = clone(new V3()), g = i ? Math.floor(Math.log2(i)) : 0, a = i < 7 ? i*1.047 : i < 13 ? i*1.047 + .5 : i*2.1, q = !i ? 0 : i < 7 ? 1.55 : i < 13 ? 2.95 : .95; c.mae = i ? i - (1 << g) : -1; c.tb = i ? 1 + g*1.9 + (g ? esp : 0) + rnd(0, .5) : -9; c.fim = new V3(Math.cos(a)*q, i < 13 ? .8 : 2.1, Math.sin(a)*q); c.a = new V3(); return c; });
 function cresce(cs, C, t){ cs.forEach((c, i) => { const k = sua(c.tb, c.tb + 1.3, t); c.a.copy(c.fim); if (i) c.a.lerpVectors(cs[c.mae].a, c.fim, k); c.p.copy(c.a).add(C); c.m.visible = t > c.tb; const d = cs.reduce((m, o) => o.mae === i ? Math.max(m, Math.sin(Math.PI*Math.max(0, Math.min(1, (t - o.tb)/1.3)))) : m, 0), s = i ? .55 + .45*k : 1; c.m.scale.set(s*(1 + .18*d), s*(1 - .14*d), s*(1 - .06*d)); }); }
 function anda(x, z, v, dt, t){ tmp2.set(x - P.pos.x, 0, z - P.pos.z); const d = tmp2.length(), k = Math.min(1, d/1.5)*v; P.vel.x = d > .05 ? tmp2.x/d*k : 0; P.vel.z = d > .05 ? tmp2.z/d*k : 0; P.pos.x += P.vel.x*dt; P.pos.z += P.vel.z*dt; updLegs(dt, t, P.pos.y <= 1.15); }
 function cai(dt){ if (P.pos.y > 1.1){ P.vel.y -= 28*dt; P.pos.y += P.vel.y*dt; if (P.pos.y <= 1.1){ P.pos.y = 1.1; treme = .16; return true; } } else P.vel.y *= Math.exp(-7*dt); return false; }
@@ -1571,8 +1662,13 @@ const pingo = () => { const m = ator(new THREE.Mesh(VIS.basico(new THREE.SphereG
 const ROSA = VIS.cor(0xff9cc0), PINGOS = [[-3.2,1.2],[2.6,2.6],[.6,-3.2]], pousa = (i, C) => { const [x, z] = PINGOS[Math.floor(i/3)], a = i*2.1 + 1; return new V3(C.x + x + Math.cos(a)*1.35, .8, C.z + z + Math.sin(a)*1.35); };
 const FILME = {
   colonia(s){
-    const C = palco(17), cs = monte(16), a = rnd(0, 6), o = C.clone().setY(1.1); s.C = C; semLuz(); s.semT = 1;
-    return t => { cresce(cs, C, t); orb(o, a + t*.07, 5 + 5.5*sua(1.5, 9, t), .42); };
+    const C = palco(17), cs = monte(16, 3), ax = cs[1].fim.clone().setY(0).normalize(), a = Math.atan2(-ax.z, ax.x) - .2, o = C.clone().setY(1.1), m = {ax, D:1.55, C:new V3()}; s.C = C; semLuz(); s.semT = 1;
+    return t => { // a primeira divisão aparece inteira, de perto; as outras, resumidas
+      cresce(cs, C, t); const u = Math.min(TMIT, t - 1);
+      if (t < 5.8 && u > 0){ m.C.copy(C).addScaledVector(ax, .775*sua(2.2, 4, u)).setY(.8); cs[1].m.visible = u > TFILHA; poseMitose(cs[0], u > TFILHA ? cs[1] : null, u, m); }
+      else if (t >= 5.8) for (const c of cs.slice(0, 2)) c.m.scale.multiplyScalar(.8 + .2*sua(5.8, 7.2, t));
+      orb(o, a + t*.05, 4.6 + 5.9*sua(5.4, 12, t), .3 + .12*sua(5, 11, t));
+    };
   },
   restos(s){
     const C = palco(20, s.C), cs = monte(16), b = rnd(0, 6), A = new V3(Math.cos(b), 0, Math.sin(b)), L = new V3(-A.z, 0, A.x), o = new V3(); cresce(cs, C, 99); semLuz(); s.semT = 1;
@@ -1651,7 +1747,7 @@ const FILME = {
     };
   },
   poder(s){
-    s.r = 20; s.p.set(0, 0, 0); P.pos.set(0, 1.1, 0); P.man = P.manV = 1; legReset(); const a = rnd(0, 6), o = new V3(), M = [0,1,2].map(i => { const C = new V3(Math.cos(i*2.1 + .4)*7, 0, Math.sin(i*2.1 + .4)*7), cs = monte(8); cs.forEach(c => c.tb += i*1.1 - .3); return {C, cs}; });
+    s.r = 20; s.p.set(0, 0, 0); P.pos.set(0, 1.1, 0); P.man = P.manV = 1; poeIlusao(1); legReset(); for (let i=0;i<3;i++) clone(new V3(Math.cos(i*2.1 + 1.45)*6, 0, Math.sin(i*2.1 + 1.45)*6), {}).sa = 1; clones.forEach(restyle); const a = rnd(0, 6), o = new V3(), M = [0,1,2].map(i => { const C = new V3(Math.cos(i*2.1 + .4)*7, 0, Math.sin(i*2.1 + .4)*7), cs = monte(8); cs.forEach(c => c.tb += i*1.1 - .3); return {C, cs}; });
     return (t, dt, T) => { M.forEach(({C, cs}) => cresce(cs, C, t)); const b = t*1.05, q = 2.9; if (P.pos.y <= 1.1 && Math.sin(t*2.4) > .97) { P.vel.y = 10; P.pos.y = 1.11; } cai(dt); treme = 0; anda(Math.cos(b)*q, Math.sin(b)*q, 7, dt, T); o.set(P.pos.x*.35, 1.6, P.pos.z*.35); orb(o, a - t*.06, 11 + 1.5*sua(2, 8, t), .36); };
   },
 };
@@ -1663,7 +1759,7 @@ function quadroCena(dt, t){
   if (s.semT || s.semPernas) [...legTubes, grabTube].forEach(m => m.visible = false); else tendrils(dt, t);
   updFrags(dt); updBlebs(t); if (s.q) updDen(dt, t); visManto(dt, t); if (s.q && s.t > c.s) proxCena();
 }
-function startPhase(){ state = 'play'; mn = 0; card(BRIEF[F]); (PH.intro || []).forEach(id => card(AB.find(a => a.id === id).card)); startMission(0); renderHUD(); }
+function startPhase(){ state = 'play'; mn = 0; if (MV) comecaIlusao(); card(BRIEF[F]); (PH.intro || []).forEach(id => card(AB.find(a => a.id === id).card)); startMission(0); renderHUD(); }
 document.querySelectorAll('.fases button').forEach(b => b.onclick = () => {
   if (b.dataset.f !== F) return goPhase(b.dataset.f, 'go');
   begin(); comeca();
@@ -1681,7 +1777,7 @@ function step(dt, t){
     .addScaledVector(rt, (keys.KeyD||keys.ArrowRight ? 1 : 0) - (keys.KeyA||keys.ArrowLeft ? 1 : 0));
   wish.addScaledVector(fwd, -joy.y).addScaledVector(rt, joy.x);
   if (wish.lengthSq() > 1) wish.normalize(); // joystick é analógico; teclado na diagonal é normalizado
-  const acc = (grounded ? 45 : 12) * (P.exh > 0 ? .45 : 1) * (buff.qx > 0 ? 1.5 : 1) * (MV && coberta() ? 1.4 : 1);
+  const acc = (grounded ? 45 : 12) * (P.exh > 0 ? .45 : 1) * (buff.qx > 0 ? 1.5 : 1) * (MTO && coberta() ? 1.4 : 1);
   P.vel.addScaledVector(wish, acc*dt);
   P.vel.y -= 28*dt;
   if (G && G.c && ((G.fim -= dt) <= 0 || (G.l ? G.c !== core : !G.ok && (G.c.dead || G.c.gone)))) G = null;
@@ -1729,7 +1825,7 @@ function step(dt, t){
   if (fibers.length && beacons.length < 2 && (qT -= dt) <= 0){ spawnBeacons(1); qT = 20; }
   buff.qx = Math.max(0, buff.qx - dt); qBeam.visible = false;
   if (buff.qx > 0){ let bd = 1e9, bp = null;
-    for (const c of clones){ if (c.dead) continue; const d = c.p.distanceToSquared(P.pos); if (d < bd){ bd = d; bp = c.p; } }
+    for (const c of clones){ if (c.dead || (ilusao && !c.sa)) continue; const d = c.p.distanceToSquared(P.pos); if (d < bd){ bd = d; bp = c.p; } }
     if (!bp && core) bp = core.p;
     if (bp){ qBeam.visible = true; qBeam.position.set(bp.x, 0, bp.z); qBeam.material.uniforms.uA.value = .55*Math.min(1, buff.qx/2); } }
 
@@ -1743,35 +1839,36 @@ function step(dt, t){
       if (c.at !== undefined){ c.at += dt; const s = apoS(c.at/AT); c.m.scale.setScalar(s*(c.fs || 1)); if (!c.vaso) c.p.y = c.y0*(.35 + .65*s); }
       else { c.m.scale.setScalar(Math.max(0, 1-c.dead*2.5)); if (!c.vaso) c.p.y -= dt*1.2; }
       continue; }
-    nAlive++;
+    if (!c.sa) nAlive++;
     if (c.sen) senState(c, dt);
     if (c.pg) pgStep(c, dt);
-    c.g = Math.min(1, c.g + dt*1.5); c.m.scale.setScalar(c.g*(1 + .025*Math.sin(t*2.2 + c.p.x))*(c.fs || 1)); if (!c.tr.emt && !c.sen) c.m.rotation.y += dt*.3;
+    if (c.mit) mitose(c, dt); if (c.nasce){ nasce(c, dt); continue; } if (c.mae || (c.mit && !c.mit.ger)) continue;
+    c.g = Math.min(1, c.g + dt*(c.cr || 1.5)); c.m.scale.setScalar(c.g*(1 + .025*Math.sin(t*2.2 + c.p.x))*(c.fs || 1)); if (!c.tr.emt && !c.sen) c.m.rotation.y += dt*.3;
   }
   const sasp = clones.filter(c => c.sen && !c.dead);
   if (!CULT) for (const c of clones){
-    if (c.dead || c.sen || c.pg) continue;
+    if (c.dead || c.sen || c.pg || c.sa) continue;
     if (c.vaso){ navega(c, dt); continue; }
-    if (c.g >= 1) crawl(c, dt);
+    if (c.g >= .79 && !c.mit && !c.mae && !c.nasce) crawl(c, dt);
     let k = 1; for (const s of sasp) if (Math.abs(s.p.x-c.p.x) < 8 && Math.abs(s.p.z-c.p.z) < 8){ k = 1.6; break; } // SASP acelera os vizinhos
-    if (MV && coberta() && c.p.distanceToSquared(P.pos) < 196) k = 2.2; // IL-17 por perto
+    if (MTO && coberta() && c.p.distanceToSquared(P.pos) < 196) k = 2.2; // IL-17 por perto
     c.div -= dt*k;
     // crescimento logístico: quanto mais perto do limite do órgão, menos divisões vingam
-    if (c.div <= 0){ c.div = has('kras') ? rnd(7,11) : rnd(10,16); if (Math.random() < 1 - nAlive/cap()){ divide(c); nAlive++; } }
+    if (c.div <= TFILHA && !c.mit && !c.mae && !c.nasce && c.g > .79){ c.div = (has('kras') ? rnd(7,11) : rnd(10,16)) + TFILHA; if (Math.random() < 1 - nAlive/cap()){ divide(c, Math.min(1.6, k)); nAlive++; } } // começa antes, para a filha chegar no mesmo ritmo
   }
   clones = clones.filter(c => { if ((c.at !== undefined ? c.at >= AT : c.dead > .45) || c.gone){ tira(c); return false; } return true; });
   if (CULT){
     // as células cercam a célula T e drenam sua viabilidade por contato
     let dmg = 0;
     for (const c of clones){
-      if (c.dead || c.sen) continue;
+      if (c.dead || c.sen || c.mae) continue;
       tmp2.subVectors(P.pos, c.p); tmp2.y = 0; const d = tmp2.length();
       if (d > 1.8) c.p.addScaledVector(tmp2, Math.min(d - 1.8, c.sp*c.g*dt)/d);
       if (c.tr.emt) c.m.rotation.set(0, Math.atan2(-tmp2.z, tmp2.x), 0);
       if (d < 2.6 && P.pos.y < 3.2) dmg += c.tr.pdl1 && !(buff.pd1 > 0) ? 3 : 1.6;
     }
     for (let i=0;i<clones.length;i++) for (let j=i+1;j<clones.length;j++){ // não se sobrepõem
-      const a = clones[i].p, b = clones[j].p, dx = b.x-a.x, dz = b.z-a.z, d2 = dx*dx + dz*dz;
+      if (clones[i].mae === clones[j] || clones[j].mae === clones[i]) continue; const a = clones[i].p, b = clones[j].p, dx = b.x-a.x, dz = b.z-a.z, d2 = dx*dx + dz*dz;
       if (d2 < 2.56 && d2 > 1e-4){ const k = (1.6/Math.sqrt(d2) - 1)*.5; a.x -= dx*k; a.z -= dz*k; b.x += dx*k; b.z += dz*k; }
     }
     if (dmg){ H -= dmg*dt; hurtT -= dt; if (hurtT <= 0){ hurtT = .7; flash('rgba(255,40,90,.22)'); sfx('bad'); } }
@@ -1796,7 +1893,7 @@ function step(dt, t){
       if (Math.random() < 1 - nAlive/cap()){
         const a = rnd(0,7), tr = {};
         for (const m of MUT) if (m.clone && has(m.id) && Math.random() < .3) tr[m.id] = 1;
-        birth(addClone(clampIn(tmp2.set(core.p.x+Math.cos(a)*5, 0, core.p.z+Math.sin(a)*5), R-3), tr)); nAlive++;
+        const c = addClone(clampIn(tmp2.set(core.p.x+Math.cos(a)*5.6, 0, core.p.z+Math.sin(a)*5.6), R-3), tr), e = core.m.scale.x*.72; c.nasce = {t:0, ate:c.p.clone(), de:new V3(core.p.x + Math.cos(a)*e, core.p.y*.8, core.p.z + Math.sin(a)*e)}; c.p.copy(c.nasce.de); if (has('kras') && !has('tp53')) birth(c); nAlive++;
       }
     }
     if (O.core <= 0){ burst(core.p, pedaco, 34, 8, null, 4); burst(core.p, ouro, 14, 11); treme = .6; if (G && G.l) G = null; scene.remove(core.m); core = null; toast(`Massa tumoral destruída: ${O.n}`); sfx('zap'); }
@@ -1828,7 +1925,7 @@ function step(dt, t){
 
   if (!CULT){
   // evolução do tumor
-  mutT -= dt * (has('tp53') ? 1.3 : 1);
+  if (!ilusao) mutT -= dt * (has('tp53') ? 1.3 : 1);
   if (mutT <= 0){
     mutT = PH.mt; // ritmo comprimido: na vida real a evolução de um tumor leva anos
     const m = MUT.find(x => !has(x.id) && PH.pool.includes(x.id) && ((PH.c && PH.c[x.id]) || x.c)());
@@ -1857,7 +1954,7 @@ function step(dt, t){
   }
   // paciente
   const tot = total(), cs = coreSum();
-  H = Math.min(100, H - dt*(.004*tot + .0003*cs)*PH.drain + (tot < 3 && cs === 0 ? dt*.25 : 0));
+  H = Math.min(100, H - dt*(.004*tot + .0003*cs)*PH.drain + (tot < 3 && cs === 0 ? dt*.25 : 0)); if (ilusao) H = Math.max(H, 45);
   }
   // tratamentos liberam pelo progresso, mesmo que a ordem das missões seja pulada
   if (kills >= 12) unlock('chemo'); if (used.chemo) unlock('radio'); if (F === 'f4' ? T > 70 : bestRadio >= 3 || used.radio >= 4) unlock('cart'); // na fase 4 chega pela 3ª missão ou aos 70 s
@@ -1866,9 +1963,9 @@ function step(dt, t){
   // scanner do clone mais próximo
   let near = alvoT && !alvoT.isCore && !alvoT.dead ? alvoT : null, nd = 9;
   if (!near) for (const c of clones){ if (c.dead) continue; const d = c.p.distanceTo(P.pos); if (d < nd){ nd = d; near = c; } }
-  $('scan').textContent = near ? (near === alvoT ? 'Alvo: ' : 'Clone: ') + ([near.sen ? (near.pg ? `senescente multinucleada (${near.nuc.length} núcleos; acelera os vizinhos e brota filhas) ` : 'senescente ') + (near.sen === 'E' ? 'estado E (extensões; o senolítico funciona)' : `estado F (achatada, ${Math.round(near.fs*100)}% do tamanho inicial; resiste ao senolítico)`) : '', ...Object.keys(near.tr).map(k => TRAIT[k])].filter(Boolean).join(', ') || 'sem escape conhecido') + (near.vaso ? ' · viajando no sangue' : hypoxic(near.p) ? ' · região hipóxica' : '')
+  $('scan').textContent = near && ilusao ? (near.sa ? 'Alvo: invasor' : 'Célula saudável') : near ? (near === alvoT ? 'Alvo: ' : 'Clone: ') + faseMit(near) + ([near.sen ? (near.pg ? `senescente multinucleada (${near.nuc.length} núcleos; acelera os vizinhos e brota filhas) ` : 'senescente ') + (near.sen === 'E' ? 'estado E (extensões; o senolítico funciona)' : `estado F (achatada, ${Math.round(near.fs*100)}% do tamanho inicial; resiste ao senolítico)`) : '', ...Object.keys(near.tr).map(k => TRAIT[k])].filter(Boolean).join(', ') || 'sem escape conhecido') + (near.vaso ? ' · viajando no sangue' : hypoxic(near.p) ? ' · região hipóxica' : '')
     : den && Math.hypot(den.p.x-P.pos.x, den.p.z-P.pos.z) < 9 ? `Célula dendrítica · ` + (den.ok ? 'madura: encoste nela' : `${den.n} de ${FOME} restos`) : '';
-  if (core && (G && G.l || alvoT === core || !near && core.p.distanceTo(P.pos) < 12)) $('scan').textContent = `Massa tumoral ${Math.ceil(ORG[cur].core/ORG[cur].max*100)}% · ` + (G && G.l ? 'injetando perforina e granzimas' + (P.ven ? ` · carga ${P.ven}` : '') : touch ? 'segure Atacar para injetar' : 'segure o clique para injetar');
+  if (core && (G && G.l || alvoT === core || !near && core.p.distanceTo(P.pos) < 12)) $('scan').textContent = ilusao ? 'Tecido novo em formação' : `Massa tumoral ${Math.ceil(ORG[cur].core/ORG[cur].max*100)}% · ` + (G && G.l ? 'injetando perforina e granzimas' + (P.ven ? ` · carga ${P.ven}` : '') : touch ? 'segure Atacar para injetar' : 'segure o clique para injetar');
 
   // missões e fim
   const m = MIS[mi];
@@ -1921,6 +2018,7 @@ function loop(now){
   } else { const dp = innerWidth > innerHeight; cam.lookAt(tmp.set(camT.x - Math.cos(yaw)*mn*(dp ? 2.3 : 0), camT.y - mn*(dp ? .5 : 5.7), camT.z + Math.sin(yaw)*mn*(dp ? 2.3 : 0))); }
   if (cenas) quadroCena(dt, t);
   if (treme > .004){ treme *= Math.exp(-7*dt); cam.position.x += Math.sin(now*.071)*treme*.5; cam.position.y += Math.sin(now*.093)*treme*.5; }
+  if (glit > 0){ glit -= raw; cv.style.filter = glit > 0 ? `hue-rotate(${(Math.sin(now*.03)*140*glit).toFixed(0)}deg) blur(${(5*glit*glit).toFixed(1)}px)` : ''; }
   VIS.desenha(cenas ? cenas.p : P.pos);
 }
 if (CULT) document.body.classList.add('cult');
