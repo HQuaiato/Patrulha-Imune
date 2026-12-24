@@ -242,7 +242,7 @@ body.touch .ab .cd{font-size:18px;bottom:16px}
     <li><b>Espaço</b> pular · <b>1–6</b> tratamentos · <b>M</b> mapa do corpo · <b>J</b> diário com referências · <b>Esc</b> pausa</li>
     <li><b>No celular:</b> joystick à esquerda para rastejar, arraste a tela para girar a câmera, botões à direita (Tentáculo vira Atacar quando há um clone na mira) e toque nos tratamentos embaixo</li>
   </ul></details>
-  <label class="graf">Qualidade gráfica <select id="graf"><option value="auto">Automática</option><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option></select></label>
+  <label class="graf">Qualidade gráfica <select id="graf"><option value="auto">Automática</option><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option><option value="minima">Mínima</option></select></label>
   <p class="small">Protótipo educativo. Cada mutação e cada tratamento abre um cartão com a biologia e os artigos por trás; o que foi simplificado está no diário (J).</p>
 </div></div>
 
@@ -761,12 +761,12 @@ const X1 = new THREE.Vector3(1, 0, 0), giraQ = new THREE.Quaternion();
 let world = null, ground = null, chaoV = null, relevo = [], anchors = [], fibers = [], vesselPts = [], beacons = [], curves = [];
 const FIBRA = VIS.colageno(), VASO = [VIS.vaso(THREE.BackSide), VIS.vaso(THREE.FrontSide)], NADA = new THREE.MeshBasicMaterial();
 const rbcGeo = (() => { // hemácia: disco bicôncavo
-  const pts = [], z = x => .7*Math.sqrt(Math.max(0, 1-x*x))*(.1 + .6*x*x - .35*x**4), n = touch ? 8 : 14;
+  const pts = [], z = x => .7*Math.sqrt(Math.max(0, 1-x*x))*(.1 + .6*x*x - .35*x**4), n = VIS.Q.leve ? 6 : 14;
   for (let i=0;i<=n;i++) pts.push(new THREE.Vector2(.5*i/n, -.5*z(i/n)));
   for (let i=n-1;i>=0;i--) pts.push(new THREE.Vector2(.5*i/n, .5*z(i/n)));
-  return VIS.basico(new THREE.LatheGeometry(pts, touch ? 14 : 26));
+  return VIS.basico(new THREE.LatheGeometry(pts, VIS.Q.leve ? 12 : 26));
 })();
-const NRBC = touch ? 40 : 110;
+const NRBC = VIS.Q.min ? 30 : VIS.Q.leve ? 44 : 110;
 const rbcs = sombra(new THREE.InstancedMesh(rbcGeo, VIS.simples(0xc4182a, {roughness:.32}, {uTrans:{value:VIS.cor(0xff5a4a)}}), NRBC)); rbcs.castShadow = false;
 rbcs.instanceMatrix.setUsage(THREE.DynamicDrawUsage); rbcs.frustumCulled = false; scene.add(rbcs);
 const rbc = [...Array(NRBC)].map((_, i) => ({v:i%2, u:Math.random(), sp:rnd(.022,.034), off:new V3(rnd(-1,1), rnd(-1,1), rnd(-1,1)).setLength(rnd(.1,.72)), r:new THREE.Euler(rnd(0,6), rnd(0,6), 0), s:rnd(.6,1.4)}));
@@ -781,7 +781,7 @@ const RELEVO = {
   peritonio:{g:['adipo1','adipo2'], n:30, sep:7.2, s:[.75,1.15], m:{cor:0xf2c878, trans:0xffe6a8, m1:0x8a5a78, m2:0xc04a40, sulco:0xc8895a, asp:.2, rk:.9, micro:.07}},
 };
 function vasoGeo(curve){ // parede com calibre irregular
-  const g = new THREE.TubeGeometry(curve, touch ? 90 : 200, 1.3, touch ? 14 : 28), p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, f = rnd(0,9);
+  const g = new THREE.TubeGeometry(curve, VIS.Q.leve ? 90 : 200, 1.3, VIS.Q.leve ? 14 : 28), p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, f = rnd(0,9);
   for (let i=0;i<p.count;i++){ const a = u.getX(i)*60, b = u.getY(i)*6.283, k = .1*Math.sin(a*1.3 + f) + .06*Math.sin(a*2.9 + b + f*2) + .04*Math.sin(b*3 + a); p.setXYZ(i, p.getX(i) + n.getX(i)*k, p.getY(i) + n.getY(i)*k, p.getZ(i) + n.getZ(i)*k); }
   g.computeVertexNormals(); return VIS.basico(g);
 }
@@ -790,17 +790,25 @@ function mapaOxigenio(){ // mancha larga no chão: carne rosada perto dos vasos,
   for (let j=0;j<S;j++) for (let i=0;i<S;i++){ q.set((i+.5)/S*220-110, 0, (j+.5)/S*220-110); const o = (j*S+i)*4, n = on(q.x, q.z, 1), d = vesselPts.length ? dVaso(q) + n*1.6 : 0, h = Math.max(0, Math.min(1, (24 - d)/13)); a[o] = 255*h*h*(3 - 2*h); a[o+1] = 128 + 70*on(q.x, q.z, .55); a[o+2] = 128 + 60*n; a[o+3] = 255; }
   const t = new THREE.DataTexture(a, S, S); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 }
-// muitas cópias do mesmo modelo: detalhadas perto do jogador, leves ao longe; do fundo para a frente, para a fibra que some perto da câmera não cortar as de trás
+// muitas cópias do mesmo modelo, em três distâncias (detalhada, leve e bem leve), só as que a câmera vê;
+// do fundo para a frente, para a fibra que some perto da câmera não cortar as de trás
+const LONGE = {}, tronco = new THREE.Frustum(), tronM = new THREE.Matrix4(), bola = new THREE.Sphere(), D2 = VIS.Q.min ? 15 : VIS.Q.leve ? 22 : 44;
 function espalha(k, mats, M, C){
-  const faz = (g, n) => { const o = sombra(new THREE.InstancedMesh(g, mats, n)); o.frustumCulled = false; o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n*3), 3); world.add(o); return o; };
-  if (!M.length) return;
-  const a = faz(GEO[k], M.length), b = GEO[k] === LEV[k] ? null : faz(LEV[k], M.length),
-    ix = M.map((_, x) => x), dist = x => Math.hypot(M[x].elements[12]-cam.position.x, M[x].elements[14]-cam.position.z);
-  relevo.push(p => { let i = 0, j = 0; ix.sort((x, y) => dist(y) - dist(x)); a.renderOrder = -dist(ix[ix.length-1])/1e3; if (b) b.renderOrder = -1; ix.forEach(x => { const m = M[x], e = m.elements; if (cenas && cenas.r && Math.hypot(e[12]-cenas.p.x, e[14]-cenas.p.z) < cenas.r) return; const perto = !b || Math.hypot(e[12]-p.x, e[14]-p.z) < 26; if (perto){ a.setMatrixAt(i, m); a.setColorAt(i++, C[x]); } else { b.setMatrixAt(j, m); b.setColorAt(j++, C[x]); } }); for (const [o, n] of b ? [[a,i],[b,j]] : [[a,i]]){ o.count = n; o.instanceMatrix.needsUpdate = o.instanceColor.needsUpdate = true; } });
+  if (!M.length) return; const fib = mats === FIBRA; if (!LONGE[k]) LONGE[k] = VIS.resume(LEV[k], fib ? 26 : 17);
+  const gs = GEO[k] === LEV[k] ? [LEV[k], LONGE[k]] : [GEO[k], LEV[k], LONGE[k]], lim = gs.length === 3 ? [26, D2] : [D2], o = gs.map(g => { const q = sombra(new THREE.InstancedMesh(g, mats, M.length)); q.frustumCulled = false; q.count = 0; q.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(M.length*3), 3); world.add(q); return q; });
+  if (!LEV[k].boundingSphere) LEV[k].computeBoundingSphere();
+  const its = M.map((m, x) => { const e = LEV[k].boundingSphere.clone().applyMatrix4(m); return {m, c:C[x], e, p:new V3().setFromMatrixPosition(m), d:0, n:-1}; }), folga = VIS.Q.sombra ? (fib ? 10 : 3) : 0; // folga: quem está fora da vista ainda pode fazer sombra dentro dela
+  let velho = '';
+  relevo.push(p => { its.forEach(i => { i.d = Math.hypot(i.p.x - cam.position.x, i.p.z - cam.position.z); const l = Math.hypot(i.p.x - p.x, i.p.z - p.z); i.n = cenas && cenas.r && l < cenas.r ? -1 : lim.findIndex(x => l < x); if (i.n < 0 && !(cenas && cenas.r && l < cenas.r)) i.n = gs.length - 1; }); its.sort((a, b) => b.d - a.d); o.forEach((q, j) => { q.renderOrder = -(j ? j : its[its.length-1].d/1e3); }); velho = ''; });
+  avista.push(() => {
+    let sig = ''; its.forEach((i, x) => { bola.copy(i.e).radius += folga; i.v = i.n >= 0 && tronco.intersectsSphere(bola); if (i.v) sig += x + ','; }); if (sig === velho) return; velho = sig;
+    const n = gs.map(() => 0); for (const i of its) if (i.v){ const q = o[i.n]; q.setMatrixAt(n[i.n], i.m); q.setColorAt(n[i.n]++, i.c); } o.forEach((q, j) => { q.count = n[j]; q.instanceMatrix.needsUpdate = q.instanceColor.needsUpdate = true; });
+  });
 }
+let avista = []; VIS.antes = () => { tronco.setFromProjectionMatrix(tronM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); for (const f of avista) f(); };
 function build(key){
   if (world){ world.traverse(o => { if (o.isInstancedMesh) o.dispose(); else if (o.geometry && o.userData.minha) o.geometry.dispose(); if (o.userData.livra) o.userData.livra(); }); scene.remove(world); }
-  world = new THREE.Group(); scene.add(world); relevo = []; anchors = []; fibers = []; vesselPts = []; beacons = []; curves = [];
+  world = new THREE.Group(); scene.add(world); relevo = []; avista = []; anchors = []; fibers = []; vesselPts = []; beacons = []; curves = [];
   const plate = key === 'placa', minha = o => { o.userData.minha = 1; return o; }, alvo = (g, dx) => { const m = minha(new THREE.Mesh(g, NADA)); m.visible = false; world.add(m); anchors.push(m); return m; }; // alvo: superfície simples e invisível para a mira do tentáculo
   VIS.ambiente(key); ground = alvo(new THREE.CircleGeometry(R+40, 48)); ground.rotation.x = -Math.PI/2;
   rbcs.count = plate ? 0 : NRBC;
@@ -836,7 +844,7 @@ function build(key){
   const tp = RELEVO[key], mt = VIS.tecido(Object.assign({}, tp.m, {cor:0xffffff, trans:tp.m.trans || tp.m.cor})), base = VIS.cor(tp.m.cor), hyp = VIS.cor(0x8f86c4), G2 = [[], []], C2 = [[], []], pos = [];
   const poe = (x, z, s, sep) => { if (pos.some(q => Math.hypot(q[0]-x, q[1]-z) < (sep || tp.sep)*Math.max(1, (q[2]+s)/2)) || fibers.some(f => Math.hypot(f.position.x-x, f.position.z-z) < 2.4*s)) return; pos.push([x, z, s]); const k = pos.length%2; const b = VIS.borda(x, z); d.position.set(x, b - .05, z); giro.setFromAxisAngle(cima, rnd(0,6.28)); d.quaternion.setFromUnitVectors(cima, norma.set(b - VIS.borda(x+1, z), 1, b - VIS.borda(x, z+1)).normalize()).multiply(giro); d.scale.set(s, s*rnd(.9,1.15), s); d.updateMatrix(); G2[k].push(d.matrix.clone()); C2[k].push(base.clone().multiplyScalar(rnd(.88,1.12)).lerp(hyp, hypoxic(d.position) ? .32 : 0)); };
   for (let i=0;i<400 && pos.length<tp.n;i++){ const r = Math.sqrt(Math.random())*(R-3), a = rnd(0,7); poe(Math.cos(a)*r, Math.sin(a)*r, rnd(...tp.s)); }
-  for (let i=0, n=pos.length;i<300 && pos.length<n+(touch ? 14 : 26);i++){ const r = rnd(R+4, R+30), a = rnd(0,7); poe(Math.cos(a)*r, Math.sin(a)*r, rnd(1.5,2.4), 6.4); }
+  for (let i=0, n=pos.length;i<300 && pos.length<n+(VIS.Q.leve ? 14 : 26);i++){ const r = rnd(R+4, R+30), a = rnd(0,7); poe(Math.cos(a)*r, Math.sin(a)*r, rnd(1.5,2.4), 6.4); }
   tp.g.forEach((k, i) => espalha(k, mt, G2[i], C2[i]));
 }
 
@@ -1055,44 +1063,44 @@ function kill(c, quiet){ if (c.dead) return; c.dead = .001; kills++; const par =
 // apoptose (quimio e radio): a célula encolhe, a membrana forma bolhas e ela se parte em corpos apoptóticos que somem
 const NBL = 200, BPC = 8, AT = 2.1, bls = [], bcol = new THREE.Color(), WHITE = new THREE.Color(0xffffff);
 const bolha = VIS.simples(0xffffff, {roughness:.28}, {uTrans:{value:VIS.cor(0x8a6a8a)}});
-const bleb = sombra(new THREE.InstancedMesh(VIS.basico(new THREE.SphereGeometry(1, touch ? 12 : 24, touch ? 8 : 16)), bolha, NBL));
+const bleb = sombra(new THREE.InstancedMesh(VIS.basico(new THREE.SphereGeometry(1, VIS.Q.leve ? 12 : 24, VIS.Q.leve ? 8 : 16)), bolha, NBL));
 bleb.instanceMatrix.setUsage(THREE.DynamicDrawUsage); bleb.frustumCulled = false; scene.add(bleb);
-for (let i=0;i<NBL;i++){ bls.push({c:null, d:new V3(), r:0, w:0}); bleb.setColorAt(i, WHITE); }
+for (let i=0;i<NBL;i++){ bls.push({c:null, d:new V3(), r:0, w:0, cor:new THREE.Color()}); bleb.setColorAt(i, WHITE); }
 let bli = 0;
 function apoptose(c){
   if (c.dead) return; kill(c, true); c.at = -rnd(0, .4); c.y0 = c.p.y; // atraso: nem todas morrem no mesmo instante
   bcol.copy(c.m.material.color).lerp(WHITE, .2);
-  for (let k=0;k<BPC;k++){ const b = bls[bli]; b.c = c; b.d.set(rnd(-1,1), rnd(-.2,1), rnd(-1,1)).normalize(); b.r = rnd(.26,.42); b.w = rnd(0,6); bleb.setColorAt(bli, bcol); bli = (bli+1) % NBL; }
-  bleb.instanceColor.needsUpdate = true;
+  for (let k=0;k<BPC;k++){ const b = bls[bli]; b.c = c; b.d.set(rnd(-1,1), rnd(-.2,1), rnd(-1,1)).normalize(); b.r = rnd(.26,.42); b.w = rnd(0,6); b.cor.copy(bcol); bli = (bli+1) % NBL; }
 }
 const apoS = u => u < 0 ? 1 : u < .55 ? 1 - .9*u : Math.max(0, .5*(1 - (u-.55)/.15)); // encolhe (picnose) e se desfaz
-function updBlebs(t){
-  for (let i=0;i<NBL;i++){
-    const b = bls[i], c = b.c; let r = 0;
-    if (c && c.m.parent && c.at < AT){
+function updBlebs(t){ // desenha só as bolhas que existem agora
+  let n = 0; dm.rotation.set(0,0,0);
+  for (const b of bls){
+    const c = b.c; if (!c) continue;
+    if (c.m.parent && c.at < AT){
       const u = c.at/AT, s = apoS(u), det = u > .62 ? (u-.62)*1.3 : 0, R0 = .8*Math.max(s, .55) + det;
-      r = u < 0 ? 0 : b.r * (u < .25 ? u/.25 : u < .78 ? 1 : Math.max(0, 1 - (u-.78)/.22)) * (1 + .12*Math.sin(t*9 + b.w));
+      const r = u < 0 ? 0 : b.r * (u < .25 ? u/.25 : u < .78 ? 1 : Math.max(0, 1 - (u-.78)/.22)) * (1 + .12*Math.sin(t*9 + b.w));
       dm.position.set(c.p.x + b.d.x*R0, Math.max(.2, c.p.y + b.d.y*R0 - det*det*2.5), c.p.z + b.d.z*R0);
+      if (r > 0){ dm.scale.setScalar(r); dm.updateMatrix(); bleb.setColorAt(n, b.cor); bleb.setMatrixAt(n++, dm.matrix); }
     } else b.c = null;
-    dm.rotation.set(0,0,0); dm.scale.setScalar(r); dm.updateMatrix(); bleb.setMatrixAt(i, dm.matrix);
   }
-  bleb.instanceMatrix.needsUpdate = true;
+  bleb.count = n; if (n) bleb.instanceMatrix.needsUpdate = bleb.instanceColor.needsUpdate = true;
 }
 // fragmentos ao morrer: lembram os corpos apoptóticos
-const NF = 120, frag = sombra(new THREE.InstancedMesh(VIS.basico(new THREE.SphereGeometry(.2, 14, 10)), bolha, NF)), frags = [];
+const NF = 120, frag = sombra(new THREE.InstancedMesh(VIS.basico(new THREE.SphereGeometry(.2, VIS.Q.leve ? 9 : 14, VIS.Q.leve ? 6 : 10)), bolha, NF)), frags = [];
 frag.instanceMatrix.setUsage(THREE.DynamicDrawUsage); frag.frustumCulled = false; scene.add(frag);
-for (let i=0;i<NF;i++){ frags.push({p:new V3(), v:new V3(), life:0}); frag.setColorAt(i, new THREE.Color(0xffffff)); }
+for (let i=0;i<NF;i++){ frags.push({p:new V3(), v:new V3(), life:0, cor:new THREE.Color()}); frag.setColorAt(i, new THREE.Color(0xffffff)); }
 let fi = 0;
 function burst(p, col, n, sp, dir, tam, g){ // dir: para onde os pedaços saem; tam: o maior deles; g: gravidade (no sangue, pouca)
-  for (let k=0;k<n;k++){ const f = frags[fi]; f.p.copy(p); f.v.set(rnd(-1,1), rnd(.6,1.4), rnd(-1,1)); if (dir) f.v.set(rnd(-.7,.7), rnd(-.3,.9), rnd(-.7,.7)).add(dir); f.v.multiplyScalar(sp || 5); f.s = tam ? rnd(.7, tam) : 1; f.g = g === undefined ? 14 : g; f.life = rnd(.6,1.1)*(tam ? 1.7 : 1); frag.setColorAt(fi, col); fi = (fi+1) % NF; }
-  frag.instanceColor.needsUpdate = true;
+  for (let k=0;k<n;k++){ const f = frags[fi]; f.p.copy(p); f.v.set(rnd(-1,1), rnd(.6,1.4), rnd(-1,1)); if (dir) f.v.set(rnd(-.7,.7), rnd(-.3,.9), rnd(-.7,.7)).add(dir); f.v.multiplyScalar(sp || 5); f.s = tam ? rnd(.7, tam) : 1; f.g = g === undefined ? 14 : g; f.life = rnd(.6,1.1)*(tam ? 1.7 : 1); f.cor.set(col); fi = (fi+1) % NF; }
 }
 function updFrags(dt){
-  for (let i=0;i<NF;i++){ const f = frags[i];
-    if (f.life > 0){ f.life -= dt; f.v.y -= f.g*dt; f.p.addScaledVector(f.v, dt); const y = .2*f.s; if (f.p.y < y){ f.p.y = y; f.v.multiplyScalar(.4); } }
-    dm.position.copy(f.p); dm.rotation.set(0,0,0); dm.scale.setScalar(f.life > 0 ? Math.min(1, f.life*2)*f.s : 0); dm.updateMatrix(); frag.setMatrixAt(i, dm.matrix);
+  let n = 0; dm.rotation.set(0,0,0);
+  for (const f of frags){ if (f.life <= 0) continue;
+    { f.life -= dt; f.v.y -= f.g*dt; f.p.addScaledVector(f.v, dt); const y = .2*f.s; if (f.p.y < y){ f.p.y = y; f.v.multiplyScalar(.4); } }
+    if (f.life > 0){ dm.position.copy(f.p); dm.scale.setScalar(Math.min(1, f.life*2)*f.s); dm.updateMatrix(); frag.setColorAt(n, f.cor); frag.setMatrixAt(n++, dm.matrix); }
   }
-  frag.instanceMatrix.needsUpdate = true;
+  frag.count = n; if (n) frag.instanceMatrix.needsUpdate = frag.instanceColor.needsUpdate = true;
 }
 function spawnOrgan(k){
   const n = Math.round(ORG[k].b), centers = [];
@@ -1997,10 +2005,25 @@ function ambient(dt, t){
 }
 let last = performance.now();
 let junto = 0, mn = GO ? 0 : 1; // 1 = câmera do menu, 0 = câmera de jogo
+let falhas = 0;
+function falhou(e){ // um erro não pode congelar o jogo: avisa e segue no próximo quadro
+  if (!falhas++) toast('Algo falhou, mas o jogo continua: ' + (e && e.message || e), 'bad'); if (falhas < 4) console.error(e && e.stack || e);
+}
+// a placa de vídeo do aparelho reiniciou (falta de memória ou quadro pesado demais): recomeça a fase, um nível mais leve se foi durante o jogo
+cv.addEventListener('webglcontextlost', () => {
+  const n = +VIS.sessao('pi-queda') || 0, volta = () => { VIS.sessao('pi-queda', n + 1); VIS.sessao('pi-aviso', 1); state === 'start' ? location.reload() : goPhase(F, 're'); };
+  if (n > 3){ $('ovLoad').classList.remove('fim'); $('carga').innerHTML = '<p><b>O vídeo deste aparelho parou de responder.</b> Feche outros aplicativos e recarregue a página.</p>'; return; }
+  if (document.hidden) document.addEventListener('visibilitychange', volta, {once:true}); else { VIS.desce(); setTimeout(volta, 300); }
+});
 function loop(now){
   requestAnimationFrame(loop);
+  const parado = !['play','start','cena','end'].includes(state); if (now - last < (parado ? 70 : 9.5)) return; // telas rápidas: cerca de 60 a 90 quadros; com uma janela aberta, 14 bastam
+  try { quadro(now, parado); } catch(e){ last = now; falhou(e); }
+}
+function quadro(now, parado){
   const raw = (now-last)/1000, dt = Math.max(0, Math.min(.05, raw))*(lento > 0 ? .3 : 1); last = now; lento -= raw; const t = now/1000;
-  VIS.mede(raw); VIS.tempo(dt, t);
+  if (!parado) VIS.mede(raw); VIS.tempo(dt, t);
+  if (state === 'start' && VIS.pesado() && !(VIS.sessao('pi-leve') > 2)){ VIS.sessao('pi-leve', (+VIS.sessao('pi-leve') || 0) + 1); location.reload(); return; } // ainda no menu e pesado: recarrega já no nível mais leve
   if (state === 'play'){ T += dt; step(dt, t); }
   if (state === 'start') yaw += dt*.045; // menu: passeio lento pelo tecido
   pMesh.position.copy(P.pos); pMesh.rotation.y += dt*.12;
@@ -2028,6 +2051,7 @@ if (TIS[cur]) seen.push(TIS[cur]);
 build(cur); if (!CULT) spawnOrgan(cur); nAlive = clones.length; legReset(); tendrils(0, 0); visManto(0, 0); updFrags(0); updBlebs(0); renderGenome(); renderHUD();
 if (GO) comeca(); // veio de "próxima fase" ou "jogar de novo"
 await barra(.9); await VIS.compila(p => { barra(.9 + .1*p); });
+if (VIS.sessao('pi-aviso') === '1'){ VIS.sessao('pi-aviso', 0); toast('O vídeo do aparelho reiniciou. A fase recomeçou com gráficos mais leves', 'warn'); }
 requestAnimationFrame(loop);
 $('graf').value = VIS.pedido; $('graf').onchange = e => { VIS.escolhe(e.target.value); location.reload(); };
 setTimeout(() => $('ovLoad').classList.add('fim'), 200);

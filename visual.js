@@ -6,18 +6,28 @@ const T = THREE, V2 = T.Vector2, V3 = T.Vector3, V4 = T.Vector4, C3 = T.Color;
 const touch = matchMedia('(pointer: coarse)').matches;
 
 // ---------- qualidade ----------
-// alta e média têm sombra real, oclusão e foco; baixa troca por sombra de mancha e modelos leves
+// alta e média têm sombra real, oclusão e foco; baixa troca por sombra de mancha e modelos leves; mínima ainda tira reflexo do ambiente, brilho e poeira
 const NIVEIS = {
   alta:{leve:0, amostras:4, sombra:2048, prof:1, luzP:1, max:1.5, micro:1},
   media:{leve:0, amostras:4, sombra:1024, prof:1, luzP:0, max:1, micro:1},
   baixa:{leve:1, amostras:touch ? 4 : 2, sombra:0, prof:0, luzP:0, max:touch ? 1.5 : 1, micro:0},
+  minima:{leve:1, amostras:0, sombra:0, prof:0, luzP:0, max:touch ? 1 : .8, micro:0, min:1},
 };
+const ORDEM = ['alta', 'media', 'baixa', 'minima'];
 const guarda = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch(e){} return null; };
+const sessao = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch(e){} return null; }; // some quando a aba fecha
 const pedido = guarda('pi-grafico') || 'auto', auto = guarda('pi-auto'); // pi-auto: nível que o jogo escolheu sozinho depois de medir este aparelho
-const nivel = NIVEIS[pedido] ? pedido : NIVEIS[auto] ? auto : touch ? 'baixa' : 'alta', Q = NIVEIS[nivel];
-function escolhe(q){ guarda('pi-grafico', q); if (q === 'auto') guarda('pi-auto', ''); }
-
 const ren = new T.WebGLRenderer({antialias:false, powerPreference:'high-performance', stencil:false, depth:false});
+function palpite(){ // primeira vez neste aparelho: chuta o nível pelo nome da placa, pelos núcleos e pela memória; depois a medição corrige
+  const g = ren.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)), pouco = (navigator.hardwareConcurrency || 8) <= 2 || (navigator.deviceMemory || 8) <= 2;
+  if (/swiftshader|llvmpipe|softpipe|basic render|software/i.test(n)) return 'minima';
+  if (touch) return pouco || /Adreno \(TM\) ([2-5]\d\d|6[01]\d)\b|Mali-(4\d\d|T\d|G(31|51|52|57)\b)|PowerVR|SGX|Apple A([789]|10)\b/i.test(n) ? 'minima' : 'baixa';
+  if (/Intel.*(GMA|HD Graphics)|Radeon.*\b(HD [2-7]\d{3}|R[2-5]\b)|GeForce (\d{3}M?\b|GT \d|9[1-4]0M|MX1)|Mali|Adreno|PowerVR/i.test(n)) return pouco ? 'minima' : 'baixa';
+  return pouco ? 'baixa' : /Intel|Radeon(\(TM\)| )*(RX )?(Vega|Graphics)|GeForce (GTX? [4-7]\d\d\b|9\d0M|MX)/i.test(n) ? 'media' : 'alta';
+}
+const nivel = NIVEIS[pedido] ? pedido : NIVEIS[auto] ? auto : palpite(), Q = NIVEIS[nivel];
+function escolhe(q){ guarda('pi-grafico', q); if (q === 'auto') guarda('pi-auto', ''); }
+function desce(){ const i = ORDEM.indexOf(nivel); if (i > 2) return false; guarda('pi-auto', ORDEM[i+1]); if (pedido !== 'auto') guarda('pi-grafico', 'auto'); return true; } // próximo carregamento num nível abaixo
 ren.shadowMap.enabled = Q.sombra > 0; ren.shadowMap.type = T.PCFSoftShadowMap;
 { // borda de sombra macia: mesmo filtro interpolado do Three.js, numa grade mais larga que a do mapa
   const c = T.ShaderChunk, k = 'shadowmap_pars_fragment', i = c[k].indexOf('SHADOWMAP_TYPE_PCF_SOFT'), j = c[k].indexOf('SHADOWMAP_TYPE_VSM', i);
@@ -46,6 +56,14 @@ async function modelos(aviso){
   await abre('modelos-leve', LEV, .12, Q.leve ? 1 : .3); if (Q.leve) Object.assign(GEO, LEV); else await abre('modelos', GEO, .6, 1);
   for (const g of new Set([GEO.e0, GEO.e1, LEV.e0, LEV.e1])) g.translate(0, -.24, 0); // fuso é mais fino que as outras células: desce até encostar no chão
 }
+// versão de longe: junta os vértices que caem no mesmo cubinho (n cubinhos no lado maior)
+function resume(g, n){
+  g.computeBoundingBox(); const b = g.boundingBox, tam = Math.max(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z)/n, p = g.attributes.position, N = g.attributes.normal, A = g.attributes.aAss, M = g.attributes.aM2, id = new Map(), de = new Uint16Array(p.count), S = [];
+  for (let i=0;i<p.count;i++){ const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = (Math.floor((x - b.min.x)/tam)*256 + Math.floor((y - b.min.y)/tam))*256 + Math.floor((z - b.min.z)/tam); let c = id.get(k); if (c === undefined){ id.set(k, c = S.length); S.push(new Float64Array(12)); } de[i] = c; const s = S[c]; s[0] += x; s[1] += y; s[2] += z; s[3] += N.getX(i); s[4] += N.getY(i); s[5] += N.getZ(i); for (let q=0;q<4;q++) s[6+q] += A.array[i*4+q]; s[10] += M ? M.array[i] : 0; s[11]++; }
+  const m = S.length, P2 = new Float32Array(m*3), N2 = new Float32Array(m*3), A2 = new Uint8Array(m*4), M2 = new Uint8Array(m), I = []; S.forEach((s, i) => { const l = Math.hypot(s[3], s[4], s[5]) || 1; for (let q=0;q<3;q++){ P2[i*3+q] = s[q]/s[11]; N2[i*3+q] = s[3+q]/l; } for (let q=0;q<4;q++) A2[i*4+q] = s[6+q]/s[11]; M2[i] = s[10]/s[11]; });
+  const ix = g.index.array; for (let i=0;i<ix.length;i+=3){ const a = de[ix[i]], c = de[ix[i+1]], d = de[ix[i+2]]; if (a !== c && c !== d && a !== d) I.push(a, c, d); }
+  const r = new T.BufferGeometry(); r.setAttribute('position', new T.BufferAttribute(P2, 3)); r.setAttribute('normal', new T.BufferAttribute(N2, 3)); r.setAttribute('aAss', new T.BufferAttribute(A2, 4, true)); if (M) r.setAttribute('aM2', new T.BufferAttribute(M2, 1, true)); r.setIndex(I); return r;
+}
 function figura(src, srgb, rep){ return new Promise((ok, no) => { const i = new Image(); i.onload = () => { const t = new T.Texture(i); t.flipY = rep !== 2; if (srgb) t.colorSpace = T.SRGBColorSpace; t.wrapS = rep ? T.RepeatWrapping : T.ClampToEdgeWrapping; t.wrapT = rep === 2 ? T.RepeatWrapping : T.ClampToEdgeWrapping; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = rep === 2 ? Math.min(Q.leve ? 4 : 16, ren.capabilities.getMaxAnisotropy()) : 1; t.needsUpdate = true; ok(t); }; i.onerror = no; i.src = src; }); }
 const ORGAO = {}; // texturas prontas por órgão
 async function orgao(k){
@@ -67,10 +85,14 @@ T.ShaderChunk.fog_fragment = `#ifdef USE_FOG
 #endif`;
 cena.fog = new T.Fog(0, 1, 100);
 
+// ruído suave lido de um cubo pronto de 64³ (uma leitura de textura no lugar de oito sorteios por pixel)
+const uRu = (() => { const N = 64, d = new Uint8Array(N*N*N); let x = 12345; for (let i=0;i<d.length;i++){ x = (x*1103515245 + 12345) & 0x7fffffff; d[i] = x >> 16 & 255; } const t = new T.Data3DTexture(d, N, N, N); t.format = T.RedFormat; t.wrapS = t.wrapT = t.wrapR = T.RepeatWrapping; t.minFilter = t.magFilter = T.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return {value:t}; })();
+U.uRu = uRu;
 const RUIDO = `
+precision highp sampler3D; uniform sampler3D uRu;
 float h31(vec3 p){ p = fract(p*vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y)*p.z); }
-float ru(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f);
-  return mix(mix(mix(h31(i), h31(i + vec3(1,0,0)), f.x), mix(h31(i + vec3(0,1,0)), h31(i + vec3(1,1,0)), f.x), f.y), mix(mix(h31(i + vec3(0,0,1)), h31(i + vec3(1,0,1)), f.x), mix(h31(i + vec3(0,1,1)), h31(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float ru(vec3 p){ vec3 i = floor(p), f = p - i; return textureLod(uRu, (i + f*f*(3. - 2.*f) + .5)/64., 0.).r; }
+float q2(float x){ return x*x; } // pow com base negativa é indefinido e alguns celulares devolvem valor inválido
 `;
 const VERT = `
 #ifdef FIBRA
@@ -90,10 +112,11 @@ uniform vec2 uRd; uniform vec4 uMt; // uRd: quanto a célula arredonda e o raio;
 uniform vec4 uLob[24]; uniform float uLobR; varying float vLob; // lobos da massa: centro e estado (acima de zero incha, abaixo vira cratera)
 #endif
 #ifdef TUBO
+float q2(float x){ return x*x; }
 uniform vec3 pA, pB, pC; uniform vec4 uTu; uniform vec2 uPu; varying float vBase, vPu, vU; // uPu: grânulos que descem pelo tentáculo (posição, força)
 vec3 bez(float u){ float w = 1. - u; vec3 p = w*w*pA + 2.*w*u*pC + u*u*pB; p.y += sin(u*6.28 + uT*5. + uTu.z)*.34*u*w; p.x += sin(u*5. - uT*3.4 + uTu.z*2.)*.22*u*w; return p; }
 // base larga que nasce do corpo, haste que afina e ponta em ventosa
-float grossura(float u){ float r = mix(uTu.x, uTu.y, pow(u, .75))*(1. + .1*sin(u*34. - uT*6. + uTu.z)*(1. - u)) + uTu.x*.62*(1. - smoothstep(.2, .95, u*uTu.w)) + uTu.y*1.05*exp(-pow((u - .955)/.05, 2.)) + .15*uPu.y*exp(-pow((u - uPu.x)/.075, 2.)); return r*sqrt(max(0., 1. - pow(clamp((u - .94)/.06, 0., 1.), 2.))); }
+float grossura(float u){ float r = mix(uTu.x, uTu.y, pow(u, .75))*(1. + .1*sin(u*34. - uT*6. + uTu.z)*(1. - u)) + uTu.x*.62*(1. - smoothstep(.2, .95, u*uTu.w)) + uTu.y*1.05*exp(-q2((u - .955)/.05)) + .15*uPu.y*exp(-q2((u - uPu.x)/.075)); return r*sqrt(max(0., 1. - q2(clamp((u - .94)/.06, 0., 1.)))); }
 #endif
 `;
 const FRAG = `
@@ -195,7 +218,7 @@ const CORPO = `
 #ifdef MITO
   if (uFu.x > 0.){ // fuso mitótico: feixes entre os dois polos, vistos por dentro da célula
     vec3 o = vOb - uCe, ax = uPl.xyz; float b = dot(rd, ax), q0 = max(0., (b*dot(o, ax) - dot(o, rd))/max(.08, 1. - b*b)); vec3 q = o + rd*q0; float x = dot(q, ax)/uFu.y, y = dot(q, normalize(cross(ax, rd) + 1e-4)), W = .5*sqrt(max(0., 1. - x*x)) + .015, n = y/W;
-    float fx = smoothstep(.2, .02, abs(fract(n*5.5) - .5))*step(abs(x), 1.)*smoothstep(1., .8, abs(n)), po = exp(-(pow((abs(x) - 1.)*uFu.y, 2.) + y*y)*130.);
+    float fx = smoothstep(.2, .02, abs(fract(n*5.5) - .5))*step(abs(x), 1.)*smoothstep(1., .8, abs(n)), po = exp(-(q2((abs(x) - 1.)*uFu.y) + y*y)*130.);
     totalEmissiveRadiance += (vec3(.14, .55, .30)*fx*.6 + vec3(.6, 1., .65)*po)*uFu.x*nv*(1. - nu*.8); }
 #endif
 #ifdef GRAO
@@ -236,7 +259,7 @@ function patch(sh){
   const o = this.userData; Object.assign(sh.uniforms, U, o.u); let v = sh.vertexShader, f = sh.fragmentShader;
   v = v.replace('#include <common>', '#include <common>\n' + VERT);
   if (this.defines.TUBO !== undefined) v = v.replace('#include <beginnormal_vertex>', `float u_ = position.x; vec3 T_ = normalize(bez(min(1., u_ + .012)) - bez(max(0., u_ - .012))), B_ = cross(pA - pC, pB - pC); if (dot(B_, B_) < 1e-4) B_ = cross(T_, vec3(.01, 1., .02)); B_ = normalize(B_ - T_*dot(B_, T_)); vec3 N_ = cross(B_, T_);
-    vec3 objectNormal = N_*position.y + B_*position.z; vec3 tuP = bez(u_) + objectNormal*grossura(u_); float ua = max(0., u_ - .008), ub = min(1., u_ + .008); objectNormal = normalize(objectNormal - T_*clamp((grossura(ub) - grossura(ua))/max(1e-4, distance(bez(ub), bez(ua))), -8., 8.)); vBase = u_*uTu.w; vU = u_; vPu = uPu.y*exp(-pow((u_ - uPu.x)/.09, 2.));`);
+    vec3 objectNormal = N_*position.y + B_*position.z; vec3 tuP = bez(u_) + objectNormal*grossura(u_); float ua = max(0., u_ - .008), ub = min(1., u_ + .008); objectNormal = normalize(objectNormal - T_*clamp((grossura(ub) - grossura(ua))/max(1e-4, distance(bez(ub), bez(ua))), -8., 8.)); vBase = u_*uTu.w; vU = u_; vPu = uPu.y*exp(-q2((u_ - uPu.x)/.09));`);
   if (this.defines.LOBOS !== undefined) v = v.replace('#include <beginnormal_vertex>', `vec3 objectNormal = normal, lobP = position; vLob = 0.;
   { float r = length(position), kc = 0., ki = 0.; vec3 u = position/r, gc = vec3(0.), gi = vec3(0.); // tudo medido pela direção a partir do centro: a superfície afunda ou incha sem dobrar
     for (int i=0;i<24;i++){ float w = uLob[i].w; if (w == 0.) continue; vec3 c = uLob[i].xyz; float q = 1. - dot(u - c, u - c)/(uLobR*uLobR); if (q <= 0.) continue; float k = abs(w)*q*q*(3. - 2.*q); vec3 g = c - u*dot(u, c); g *= abs(w)*6.*q*(1. - q)*2./(r*uLobR*uLobR); if (w > 0.){ ki += k; gi += g; } else if (k > kc){ kc = k; gc = g; } }
@@ -373,7 +396,7 @@ function ambiente(k){ // luz ambiente e reflexos vêm do fundo do órgão mais p
   sol.color.set(c.sol); sol.intensity = c.solI; contra.color.set(c.contra); contra.intensity = c.contraI; contra.position.set(-d.x*40, 14, -d.z*40); hemi.groundColor.set(c.carne); hemi.color.set(c.sol);
   const s = new T.Scene(), e = new T.Mesh(ceuObj.geometry, ceuM); e.renderOrder = -10; e.frustumCulled = false; s.add(e); const p = (x, y, z, w, h, q, i) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({color:new C3(q).multiplyScalar(i), side:T.DoubleSide})); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
   p(d.x*7, d.y*7, d.z*7, 5, 5, c.sol, 9); p(-d.x*7.5, 2.5, -d.z*7.5, 7, 1.6, c.contra, 5); p(-d.z*7, 4, d.x*7, 2, 5, c.sol, 3); p(0, 8, 0, 6, 6, c.sol, 1.6);
-  pmrem = pmrem || new T.PMREMGenerator(ren); const a = envRT; envRT = pmrem.fromScene(s, .02, .1, 50); cena.environment = envRT.texture; const kE = c.env; cena.traverse(o => { const m = o.material; if (m && m.isMeshStandardMaterial) m.envMapIntensity = kE; }); envK = kE; if (a) a.dispose(); s.children.forEach(q => { if (q !== e){ q.geometry.dispose(); q.material.dispose(); } });
+  pmrem = pmrem || new T.PMREMGenerator(ren); const a = envRT; envRT = pmrem.fromScene(s, .02, .1, 50); cena.environment = Q.min ? null : envRT.texture; if (Q.min) hemi.intensity = 2.1; const kE = c.env; cena.traverse(o => { const m = o.material; if (m && m.isMeshStandardMaterial) m.envMapIntensity = kE; }); envK = kE; if (a) a.dispose(); s.children.forEach(q => { if (q !== e){ q.geometry.dispose(); q.material.dispose(); } });
   if (luzP) luzP.intensity = k === 'placa' ? 5 : 14;
   const g = CM.uniforms; g.uTom.value.set(...c.tom); g.uSat.value = c.sat; raios.visible = c.raio > 0 && !Q.leve; raM.uniforms.uC.value.set(c.sol).multiplyScalar(c.raio);
 }
@@ -383,7 +406,7 @@ const raM = new T.ShaderMaterial({transparent:true, depthWrite:false, blending:T
 const raios = (() => { const P = [], A = [], I = [], n = 11; for (let i=0;i<n;i++){ const a = i/n*6.283 + Math.random()*.5, r = 12 + Math.random()*40, w = 2.5 + Math.random()*5; for (const [x, y] of [[-1,0],[1,0],[-1,1],[1,1]]){ P.push(x, y, 0); A.push(Math.cos(a)*r, Math.sin(a)*r, w, i/n); } I.push(i*4, i*4+1, i*4+2, i*4+1, i*4+3, i*4+2); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('aR', new T.BufferAttribute(new Float32Array(A), 4)); g.setIndex(I); const o = new T.Mesh(g, raM); o.frustumCulled = false; o.renderOrder = 5; cena.add(o); return o; })();
 // partículas em suspensão: macias, com tamanho real, somem perto da câmera
-const NP = Q.leve ? 140 : 420, poG = new T.BufferGeometry(), poP = new Float32Array(NP*4); for (let i=0;i<NP;i++){ const r = Math.sqrt(Math.random())*70, a = Math.random()*7; poP.set([Math.cos(a)*r, Math.random()*26 + .5, Math.sin(a)*r, .3 + Math.random()**3*1.4], i*4); }
+const NP = Q.min ? 1 : Q.leve ? 140 : 420, poG = new T.BufferGeometry(), poP = new Float32Array(NP*4); for (let i=0;i<NP;i++){ const r = Math.sqrt(Math.random())*70, a = Math.random()*7; poP.set([Math.cos(a)*r, Math.random()*26 + .5, Math.sin(a)*r, .3 + Math.random()**3*1.4], i*4); }
 poG.setAttribute('position', new T.BufferAttribute(new Float32Array(NP*3), 3)); poG.setAttribute('aP', new T.BufferAttribute(poP, 4));
 const poM = new T.ShaderMaterial({transparent:true, depthWrite:false, blending:T.AdditiveBlending, uniforms:{uT:U.uT, uH:{value:900}, uC:{value:new C3(0xffe6ea)}, uFundo:U.uFundo}, vertexShader:'attribute vec4 aP; uniform float uT, uH; varying float a; varying float s; void main(){ vec3 p = aP.xyz; float f = aP.x*3.1 + aP.z; p += vec3(sin(uT*.13 + f), sin(uT*.21 + f*1.7)*.6, cos(uT*.11 + f*.7))*1.6; vec4 m = viewMatrix*vec4(p, 1.); float d = -m.z; s = aP.w; gl_Position = projectionMatrix*m; gl_PointSize = min(uH*.085*aP.w/d, uH*.05); a = smoothstep(3., 9., d)*(1. - smoothstep(38., 62., d))*(.35 + .65*fract(f*7.)); }',
   fragmentShader:'uniform vec3 uC; varying float a, s; void main(){ float r = length(gl_PointCoord - .5)*2.; float k = s > 1. ? smoothstep(1., .8, r)*(.35 + .65*r*r) : pow(max(0., 1. - r), 2.); gl_FragColor = vec4(uC*k*a*(s > 1. ? .05 : .22), 1.); }'});
@@ -424,7 +447,7 @@ void main(){ vec3 c = texture2D(tC, u).rgb;
 #endif
   c = mix(c, texture2D(tB, u).rgb, uBri); vec2 q = u - .5; c *= 1. - .34*smoothstep(.18, .78, dot(q, q)*1.9); c = agx(c*uExp); c = mix(1.055*pow(c, vec3(1./2.4)) - .055, c*12.92, step(c, vec3(.0031308)));
   float g = fract(sin(dot(gl_FragCoord.xy + fract(uT)*61., vec2(12.9898, 78.233)))*43758.5453) - .5; gl_FragColor = vec4(c + g*.011, 1.); }`,
-  {tC:{value:null}, tB:{value:null}, tP:{value:null}, tA:{value:null}, tD:{value:null}, uPj:{value:new V4()}, uPx:{value:new V2()}, uTom:{value:new V3(1,1,1)}, uSat:{value:1.05}, uExp:{value:1.1}, uBri:{value:.085}, uNit:{value:.5}, uFoco:{value:new V4(26, 80, .85, 0)}, uT:U.uT, uOnda:U.uOnda, uOndaC:U.uOndaC, uCam:{value:new V3()}, uDir:{value:new V3()}, uCima:{value:new V3()}, uFrente:{value:new V3()}}, Object.assign({}, Q.prof ? {PROF:''} : {}, {NITIDO:''}));
+  {tC:{value:null}, tB:{value:null}, tP:{value:null}, tA:{value:null}, tD:{value:null}, uPj:{value:new V4()}, uPx:{value:new V2()}, uTom:{value:new V3(1,1,1)}, uSat:{value:1.05}, uExp:{value:1.1}, uBri:{value:.085}, uNit:{value:.5}, uFoco:{value:new V4(26, 80, .85, 0)}, uT:U.uT, uOnda:U.uOnda, uOndaC:U.uOndaC, uCam:{value:new V3()}, uDir:{value:new V3()}, uCima:{value:new V3()}, uFrente:{value:new V3()}}, Object.assign({}, Q.prof ? {PROF:''} : {}, Q.min ? {} : {NITIDO:''}));
 
 let W = 1, H = 1, base = 1, esc = 1, teto = 9, A = null, ao1 = null, ao2 = null, pir = [], sub = [];
 const alvo = (w, h) => new T.WebGLRenderTarget(Math.max(2, w|0), Math.max(2, h|0), {type:T.HalfFloatType, depthBuffer:false, minFilter:T.LinearFilter, magFilter:T.LinearFilter});
@@ -432,9 +455,9 @@ function monta(){ // recria só as imagens internas; a tela fica na resolução 
   [A, ao1, ao2, ...pir, ...sub].forEach(r => { if (r){ if (r.depthTexture) r.depthTexture.dispose(); r.dispose(); } }); const w = Math.round(W*base*esc), h = Math.round(H*base*esc);
   A = new T.WebGLRenderTarget(w, h, {type:T.HalfFloatType, samples:Q.amostras, minFilter:T.LinearFilter, magFilter:T.LinearFilter}); if (Q.prof){ A.depthTexture = new T.DepthTexture(w, h, T.UnsignedIntType); ao1 = alvo(w/2, h/2); ao2 = alvo(w/2, h/2); }
   if (espRT) espRT.dispose(); espRT = Q.prof ? new T.WebGLRenderTarget(w >> 1, h >> 1, {type:T.HalfFloatType, generateMipmaps:true, minFilter:T.LinearMipmapLinearFilter, magFilter:T.LinearFilter}) : null;
-  pir = []; sub = []; for (let i=1, a=w/2, b=h/2;i<=6 && b > 6;i++, a/=2, b/=2){ pir.push(alvo(a, b)); if (i < 6) sub.push(alvo(a, b)); } sub.length = pir.length - 1; poM.uniforms.uH.value = h;
+  pir = []; sub = []; for (let i=1, a=w/2, b=h/2;i<=(Q.min ? 2 : 6) && b > 6;i++, a/=2, b/=2){ pir.push(alvo(a, b)); if (i < 6) sub.push(alvo(a, b)); } sub.length = pir.length - 1; poM.uniforms.uH.value = h;
 }
-function tamanho(){ W = innerWidth; H = innerHeight; base = Math.min(devicePixelRatio || 1, 2); ren.setPixelRatio(base); ren.setSize(W, H); cam.aspect = W/H; cam.fov = cam.aspect < 1 ? 85 : 65; cam.updateProjectionMatrix(); if (touch && !A) esc = Math.min(1, 1.35/base); monta(); }
+function tamanho(){ W = innerWidth; H = innerHeight; base = Math.min(devicePixelRatio || 1, 2); ren.setPixelRatio(base); ren.setSize(W, H); cam.aspect = W/H; cam.fov = cam.aspect < 1 ? 85 : 65; cam.updateProjectionMatrix(); if (!A) esc = Q.min ? Math.min(1, Q.max/base) : touch ? Math.min(1, 1.35/base) : 1; monta(); }
 // compila todos os programas da placa de vídeo antes do primeiro quadro, em paralelo e sem travar a página
 async function compila(aviso){
   ren.setRenderTarget(A); ren.compile(cena, cam); for (const m of [BD, BU, CM, ...(Q.prof ? [AO, AB] : [])]){ quad.material = m; ren.setRenderTarget(m === CM ? null : A); ren.compile(qS, qC); } ren.setRenderTarget(null);
@@ -449,7 +472,7 @@ function espelho(){ // vê a placa por baixo do plástico, com a câmera refleti
 function desenha(foco){
   const d = U.uSolM.value; sol.target.position.set(foco.x, 0, foco.z);
   if (Q.sombra){ const e = 72/Q.sombra, p = sol.target.position; lx.set(d.z, 0, -d.x).normalize(); ly.crossVectors(d, lx); const a = p.dot(lx), b = p.dot(ly); p.addScaledVector(lx, Math.round(a/e)*e - a).addScaledVector(ly, Math.round(b/e)*e - b); } // anda de pixel em pixel do mapa: a sombra não treme
-  sol.position.copy(sol.target.position).addScaledVector(d, 80); if (luzP) luzP.position.set(foco.x, foco.y + 3.2, foco.z); ceuObj.position.copy(cam.position); cam.updateMatrixWorld();
+  sol.position.copy(sol.target.position).addScaledVector(d, 80); if (luzP) luzP.position.set(foco.x, foco.y + 3.2, foco.z); ceuObj.position.copy(cam.position); cam.updateMatrixWorld(); if (motor.antes) motor.antes();
   if (espU && espRT) espelho();
   ren.setRenderTarget(A); ren.render(cena, cam); const ty = Math.tan(cam.fov*Math.PI/360), tx = ty*cam.aspect, g = CM.uniforms;
   if (Q.prof){ AO.uniforms.tP.value = A.depthTexture; AO.uniforms.uPj.value.set(tx, ty, cam.near, cam.far); AO.uniforms.uPx.value.set(1/A.width, 1/A.height); AO.uniforms.uAo.value.z = .5/ty; aplica(AO, ao1); AB.uniforms.tA.value = ao1.texture; AB.uniforms.uD.value.set(1/ao1.width, 0); aplica(AB, ao2); AB.uniforms.tA.value = ao2.texture; AB.uniforms.uD.value.set(0, 1/ao1.height); aplica(AB, ao1); g.tP.value = A.depthTexture; g.tA.value = ao1.texture; g.uPj.value.set(tx, ty, cam.near, cam.far); const m = cam.matrixWorld.elements; g.uCam.value.copy(cam.position); g.uDir.value.set(m[0], m[1], m[2]); g.uCima.value.set(m[4], m[5], m[6]); g.uFrente.value.set(-m[8], -m[9], -m[10]); }
@@ -458,18 +481,20 @@ function desenha(foco){
   g.tC.value = A.texture; g.tB.value = s.texture; g.tD.value = (sub[0] ? pir[1] || pir[0] : pir[0]).texture; g.uPx.value.set(1/A.width, 1/A.height); aplica(CM, null);
 }
 // resolução adaptativa: desce rápido se pesar, sobe devagar se sobrar, e lembra até onde deu para subir
-let mT = 0, mN = 0, bons = 0, ruins = 0;
+let mT = 0, mN = 0, bons = 0, ruins = 0, pesado = false, prova = null, limite = 99;
 function mede(dt){
   if (document.visibilityState !== 'visible' || !document.hasFocus()){ mT = mN = 0; return; } // janela de lado: o navegador segura os quadros, não é aparelho fraco
-  if (!(dt > 0 && dt < .3)) return; mT += dt; mN++; if (mT < 1.6) return; const q = mN/mT; mT = mN = 0; const min = touch ? .4 : .5, ant = esc;
-  if (q < (touch ? 40 : 48) && esc > min){ teto = Math.min(teto, esc); esc = Math.max(min, esc*(q < 28 ? .75 : .87)); bons = 0; }
+  if (!(dt > 0 && dt < 2)) return; mT += dt; mN++; if (mT < (mN < 12 ? .9 : 1.6)) return; const q = mN/mT; mT = mN = 0; const min = Q.min ? .34 : touch ? .4 : .5, ant = esc; // menos de 13 quadros por segundo: reage logo
+  if (prova){ const p = prova; prova = null; if (q > 24 && q < p.q*1.08){ limite = q; esc = p.esc; monta(); return; } } // baixar a resolução não ajudou: é o aparelho que segura os quadros (economia de bateria), então volta à imagem melhor
+  if (q < Math.min(touch ? 40 : 48, limite*.85) && esc > min){ prova = {q, esc}; teto = Math.min(teto, esc); esc = Math.max(min, esc*(q < 18 ? .6 : q < 28 ? .75 : .87)); bons = 0; }
   else if (q > 57 && ++bons >= 3 && base*esc < Q.max*Math.max(1, touch ? 1 : base) && esc*1.13 < teto - .001){ esc = Math.min(esc*1.13, Q.max*(touch ? 1/base*1.35 : 1)); bons = 0; }
   ruins = esc <= min && q < 27 ? ruins + 1 : 0;
-  if (pedido === 'auto' && ruins === 4 && nivel !== 'baixa') guarda('pi-auto', nivel === 'alta' ? 'media' : 'baixa'); // vale na próxima fase
+  if (pedido === 'auto' && ruins === 3) pesado = desce(); // vale na próxima fase, ou já, se ainda estiver no menu
   if (Math.abs(ant - esc) > .01) monta();
 }
 let on = null; function onda(p, c){ U.uOnda.value.set(p.x, p.y, p.z, .5); U.uOndaC.value.set(c).multiplyScalar(.9); on = 1; }
 function tempo(dt, t){ U.uT.value = t % 1000; if (on){ const w = U.uOnda.value; w.w += dt*46; if (w.w > 72){ w.w = 0; on = null; } } }
-return {T, Q, nivel, pedido, escolhe, guarda, brilho:k => { CM.uniforms.uExp.value = 1.1*k; }, ren, cena, cam, touch, U, GEO, RAIO, CLIMA, sol, luzP, poeira, modelos, orgao, cel, tecido, simples, colageno, vaso, gel, tubo, feixe, anel, borda, LEV, chao, compila, plastico, ambiente, basico, tamanho, desenha, mede, tempo, onda, cor,
+const motor = {T, Q, nivel, desce, pesado:() => pesado, pedido, escolhe, guarda, sessao, brilho:k => { CM.uniforms.uExp.value = 1.1*k; }, ren, cena, cam, touch, U, GEO, RAIO, CLIMA, sol, luzP, poeira, modelos, orgao, resume, cel, tecido, simples, colageno, vaso, gel, tubo, feixe, anel, borda, LEV, chao, compila, plastico, ambiente, basico, tamanho, desenha, mede, tempo, onda, cor,
   estado:() => ({nivel, w:A && A.width, h:A && A.height, esc:+esc.toFixed(2), base})};
+return motor;
 })();
