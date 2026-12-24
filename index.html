@@ -267,6 +267,7 @@ body.touch .ab .cd{font-size:18px;bottom:16px}
   <div class="endb"><button id="resume">Continuar</button><button id="refaz" class="alt">Recomeçar a fase</button><button id="sair" class="alt">Menu inicial</button></div>
   <h3>Ajustes</h3><div class="aj">
     <label for="ajVol">Volume</label><input type="range" id="ajVol" min="0" max="100" step="5"><output></output>
+    <label for="ajMus">Música e ambiente</label><input type="range" id="ajMus" min="0" max="100" step="5"><output></output>
     <label for="ajBri">Brilho</label><input type="range" id="ajBri" min="50" max="150" step="5"><output></output>
     <label for="ajSen">Velocidade da câmera</label><input type="range" id="ajSen" min="30" max="200" step="10"><output></output>
   </div>
@@ -277,6 +278,7 @@ body.touch .ab .cd{font-size:18px;bottom:16px}
 <div id="ovEnd" class="ov"><div class="card"><div id="endBody"></div><div class="endb"><button id="next">Próxima fase</button><button id="again" class="alt">Jogar de novo</button><button id="menu" class="alt">Escolher fase</button></div></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.159.0/three.min.js" integrity="sha512-OviGQIoFPxWNbGybQNprasilCxjtXNGCjnaZQvDeCT0lSPwJXd5TC3usI/jsWepKW9lZLZ1ob1q/Vy4MnlTt7g==" crossorigin="anonymous"></script>
+<script src="som.js"></script>
 <script src="visual.js"></script>
 <script>
 (async () => {
@@ -648,40 +650,40 @@ const HIST = {
     {q:'linfonodo', s:10, t:'No linfonodo, ela mostrou o pedaço a uma célula T depois da outra. Quase nenhuma tinha o receptor que encaixa. Você tinha.'},
     {q:'sangue', s:7, t:'Você se multiplicou e entrou no sangue.'},
     {q:'chegada', s:9, t:'Agora acaba de chegar ao cólon. Helena ainda não sabe de nada. Você já sabe.'}],
-    fim:'O tratamento começou cedo e o primeiro exame veio melhor do que a médica esperava. Dendra não comemorou: entre os restos havia células que ela nunca tinha visto.'},
+    fim:'O tratamento começou cedo e o primeiro exame veio melhor do que a médica esperava. Dendra não comemorou: entre os restos havia células que ela nunca tinha visto.', fin:[{q:'rastro', s:14}]},
   f2:{t:'Capítulo 2 · Invisíveis', l:[
-    {v:'core', d:17, t:'Três meses de tratamento. O tumor encolheu e depois parou de encolher.'},
-    {v:[{pdl1:1},{mhc:1}], d:9, t:'As células que sobraram são as que aprenderam a se esconder. Umas apertam o seu freio. Outras apagaram a própria identidade.'},
-    {v:'T', junto:1, d:10, t:'Dendra veio do linfonodo trabalhar ao seu lado. Ela come os restos do que você mata e devolve em sinais que te deixam mais forte.'}],
-    fim:'O anti-PD-1 entrou no tratamento e as imagens melhoraram. Na mesma semana, Helena sentiu uma dor nova, do lado direito, embaixo das costelas.'},
+    {q:'encolhe', s:10, t:'Três meses de tratamento. O tumor encolheu e depois parou de encolher.'},
+    {q:'esconde', s:11, t:'As células que sobraram são as que aprenderam a se esconder. Umas apertam o seu freio. Outras apagaram a própria identidade.'},
+    {q:'parceria', s:10.5, t:'Dendra veio do linfonodo trabalhar ao seu lado. Ela come os restos do que você mata e devolve em sinais que te deixam mais forte.'}],
+    fim:'O anti-PD-1 entrou no tratamento e as imagens melhoraram. Na mesma semana, Helena sentiu uma dor nova, do lado direito, embaixo das costelas.', fin:[{q:'viajante', s:12}]},
   f3:{t:'Capítulo 3 · A fuga', l:[
-    {v:'vaso', d:11, t:'O sangue que sai do cólon passa primeiro pelo fígado. Para uma célula tumoral, é o caminho mais curto para fora daqui.'},
-    {v:[{emt:1}], d:7.5, t:'Algumas largaram as vizinhas, se alongaram e começaram a rastejar para os vasos.'},
-    {v:'T', junto:1, d:10, t:'Helena faz uma ressonância na sexta. O que vai aparecer nela depende de quantas você alcançar até lá.'}],
-    fim:'A ressonância mostrou uma mancha só, pequena, e ela sumiu nos meses seguintes. Helena voltou a dar aula às terças.'},
+    {q:'rio', s:8.5, t:'O sangue que sai do cólon passa primeiro pelo fígado. Para uma célula tumoral, é o caminho mais curto para fora daqui.'},
+    {q:'solta', s:11.5, t:'Algumas largaram as vizinhas, se alongaram e começaram a rastejar para os vasos.'},
+    {q:'cacada', s:7.5, t:'Helena faz uma ressonância na sexta. O que vai aparecer nela depende de quantas você alcançar até lá.'}],
+    fim:'A ressonância mostrou uma mancha só, pequena, e ela sumiu nos meses seguintes. Helena voltou a dar aula às terças.', fin:[{q:'mancha', s:13}]},
   f4:{t:'Capítulo 4 · Quem sobrou', l:[
-    {v:'core', d:17, t:'A massa do cólon voltou a crescer, e a quimio que funcionava já não funciona igual.'},
-    {v:[{sen:1}], d:9, t:'Algumas células feridas não morreram, mas também não se dividem. Ficaram ali, mandando sinais que aceleram as vizinhas.'},
-    {v:'T', junto:1, d:10, t:'A médica ofereceu a Helena um estudo clínico: células T dela mesma, modificadas em laboratório. O reforço está a caminho.'}],
-    fim:'Helena operou, terminou o tratamento e os exames ficaram limpos. Quase todas as suas irmãs morreram, como acontece quando o alarme passa. Você ficou.'},
+    {q:'quimio', s:10.5, t:'A massa do cólon voltou a crescer. A quimio leva quase todas, mas a que resiste se divide.'},
+    {q:'velha', s:10.5, t:'Algumas células feridas não morreram, mas também não se dividem. Ficaram ali, mandando sinais que aceleram as vizinhas.'},
+    {q:'reforco', s:9.5, t:'A médica ofereceu a Helena um estudo clínico: células T dela mesma, modificadas em laboratório. O reforço está a caminho.'}],
+    fim:'Helena operou, terminou o tratamento e os exames ficaram limpos. Quase todas as suas irmãs morreram, como acontece quando o alarme passa. Você ficou.', fin:[{q:'irmas', s:14}]},
   f5:{t:'Capítulo 5 · A volta', l:[
-    {v:'T', d:9, t:'Dois anos depois. Você virou uma célula T de memória e passa os dias patrulhando sem encontrar nada.'},
-    {v:[{sen:1, pg:5}], d:9, t:'Mas alguma coisa também tinha ficado: uma célula enorme, com vários núcleos, que passou dois anos quieta e voltou a brotar filhas.'},
-    {v:'T', junto:1, d:10, t:'Dendra viveu poucas semanas, como toda dendrítica. Esta é outra e nunca te viu, mas traz o mesmo pedaço de proteína. Você o reconhece na hora.'},
-    {v:'core', d:15, t:'E o tumor aprendeu um truque novo: agora ele solta sinais que mudam as células T.'},
-    {v:'T', d:7.5, t:'Desta vez você não começa do zero: seus grânulos já estão prontos.'}],
-    fim:'Helena levou os exames para mostrar à turma. Escreveu “remissão” no quadro e explicou por que não escreveu “cura”. No cólon dela, você continua patrulhando.'},
+    {q:'patrulha', s:9.5, t:'Dois anos depois. Você virou uma célula T de memória e passa os dias patrulhando sem encontrar nada.'},
+    {q:'gigante', s:12, t:'Mas alguma coisa também tinha ficado: uma célula enorme, com vários núcleos, que passou dois anos quieta e voltou a brotar filhas.'},
+    {q:'reencontro', s:10.5, t:'Dendra viveu poucas semanas, como toda dendrítica. Esta é outra e nunca te viu, mas traz o mesmo pedaço de proteína. Você o reconhece na hora.'},
+    {q:'truque', s:8, t:'E o tumor aprendeu um truque novo: agora ele solta sinais que mudam as células T.'},
+    {q:'pronta', s:7, t:'Desta vez você não começa do zero: seus grânulos já estão prontos.'}],
+    fim:'Helena levou os exames para mostrar à turma. Escreveu “remissão” no quadro e explicou por que não escreveu “cura”. No cólon dela, você continua patrulhando.', fin:[{q:'amanhecer', s:14}, {q:'turma', s:11, t:'Agora existe alguém que se lembra deste tumor. Se ele voltar, a resposta começa em horas, não em semanas.'}]},
   cult:{t:'Capítulo extra · Enquanto isso, no laboratório', l:[
     {q:'pipeta', s:10, t:'Um pedaço do tumor retirado de Helena foi desfeito em células soltas, e elas foram parar numa placa de cultura.'},
     {q:'voce', s:8, t:'Depois, o laboratório pingou células T dela por cima. Uma delas é você.'},
     {q:'cerco', s:10, t:'Querem saber o que funciona antes de tratar Helena. Cada onda de células é uma pergunta, e você faz parte da resposta.'}],
-    fim:'O resultado coube num gráfico de barras e ajudou a escolher o próximo tratamento de Helena.'},
+    fim:'O resultado coube num gráfico de barras e ajudou a escolher o próximo tratamento de Helena.', fin:[{q:'coleta', s:8}]},
   mv:{t:'Multiverso · O manto laranja', l:[
     {q:'chegada', s:8, t:'Em outro universo, Dendra se atrasou, e você entrou no tumor sem ninguém por perto.'},
     {q:'gotas', s:8, t:'O tumor soltou TGF-β e IL-6. Juntos, esses sinais mudam os genes que uma célula T liga e desliga.'},
     {q:'manto', s:9, t:'Uma camada laranja sobe pelos seus tentáculos. Você fica mais rápida e mais solta, e as suas granzimas somem.'},
     {q:'poder', s:9, t:'O tecido parece crescer feliz à sua volta. Roxos, só os invasores. Você acredita no que vê.'}],
-    fim:'O sangramento parou, e as células que você feriu estão sendo repostas. O tumor perdeu a célula que trabalhava para ele. Dendra guardou um pedaço do manto para mostrar às outras: é bom reconhecer esse laranja de longe.'},
+    fim:'O sangramento parou, e as células que você feriu estão sendo repostas. O tumor perdeu a célula que trabalhava para ele. Dendra guardou um pedaço do manto para mostrar às outras: é bom reconhecer esse laranja de longe.', fin:[{q:'lembranca', s:14}]},
 }[F];
 // ---------- desafios: 2 por fase, além de vencer. Valem estrelas guardadas no aparelho ----------
 const DES = { // [texto, condição, 1 = só vale se vencer]
@@ -695,7 +697,7 @@ const DES = { // [texto, condição, 1 = só vale se vencer]
 }[F];
 const feito = [0, 0], estrelas = f => { const b = +VIS.guarda('pi-est-' + f) || 0; return [1,2,4].map(k => b & k ? '★' : '☆').join(''); };
 const listaDes = venceu => '<ul class="des">' + [['Vença a fase', venceu], ...DES.map((d, i) => [d[0], feito[i]])].map(([t, ok]) => `<li class="${ok ? 'ok' : ''}">${t}</li>`).join('') + '</ul>';
-function verDes(fim){ DES.forEach((d, i) => { if (!feito[i] && !!d[2] === !!fim && d[1]()){ feito[i] = 1; if (!fim){ toast('Desafio cumprido: ' + d[0]); sfx('mut'); } } }); }
+function verDes(fim){ DES.forEach((d, i) => { if (!feito[i] && !!d[2] === !!fim && d[1]()){ feito[i] = 1; if (!fim){ toast('Desafio cumprido: ' + d[0]); sfx('estrela'); } } }); }
 BRIEF[F].html = (BRIEF[F].html || '') + '<h3>Desafios da fase</h3>' + listaDes(0);
 
 // ---------- estado ----------
@@ -882,7 +884,7 @@ function updLegs(dt, t, grounded){
     if (!grounded){ tmp.set(P.pos.x+Math.cos(l.a+t)*2, P.pos.y-1.2+Math.sin(t*5+i)*.4, P.pos.z+Math.sin(l.a+t)*2); l.f.lerp(tmp, 1-Math.exp(-8*dt)); l.s = 1; return; }
     const busy = legs[(i+1)%5].s < 1 || legs[(i+4)%5].s < 1;
     if (l.s >= 1 && !busy && (Math.hypot(l.f.x-ix, l.f.z-iz) > 2.2 || l.f.y > .05)){ l.from.copy(l.f); l.to.set(ix,0,iz); l.s = 0; }
-    if (l.s < 1){ l.s = Math.min(1, l.s+dt*7); l.f.lerpVectors(l.from, l.to, l.s); l.f.y = Math.sin(l.s*Math.PI)*.9; }
+    if (l.s < 1){ l.s = Math.min(1, l.s+dt*7); l.f.lerpVectors(l.from, l.to, l.s); l.f.y = Math.sin(l.s*Math.PI)*.9; if (l.s === 1) sfx('passo', Math.min(1.4, .4 + Math.hypot(P.vel.x, P.vel.z)*.12), 0, .8 + i*.1); }
   });
 }
 
@@ -919,7 +921,7 @@ function senesce(c, multi, quiet){
   if (c.sen || c.dead || c.vaso) return; if (c.mit || c.mae) fimMit(c.mae || c); if (c.sen) return; c.nasce = null; c.sen = 'E'; c.st = rnd(20,35); c.fs = 1; restyle(c); c.m.rotation.set(0, rnd(0,6), 0);
   c.m.add(glow(0xffb060, 4.6, .1)); c.nuc = []; addNuc(c);
   if (quiet){ senShown = true; if (!seen.includes(SEN)) seen.push(SEN); }
-  else { if (!senShown){ senShown = true; card(SEN); } unlock('seno'); }
+  else { SOM.em('sen', c.p); if (!senShown){ senShown = true; card(SEN); } unlock('seno'); }
   if (multi && PH.pg){
     c.pg = 1; c.bt = rnd(6,10); c.et = rnd(5,8);
     for (let i = 2 + Math.floor(Math.random()*3); i > 0; i--) addNuc(c);
@@ -966,7 +968,7 @@ function clampIn(p, r){ const d = Math.hypot(p.x, p.z); if (d > r){ p.x *= r/d; 
 const TMIT = 4.7, TFILHA = 2.05, giraI = new THREE.Quaternion(), eixoL = new V3(), nucW = new V3(), nucH = new V3();
 const olhaDeLado = p => Math.atan2(cam.position.x - p.x, cam.position.z - p.z) + rnd(-.5, .5); // o eixo fica atravessado para quem olha: dá para ver a placa e o sulco
 function divide(c, v = 1){ // v: velocidade
-  if (c.mit || c.mae || c.dead || c.vaso || c.sen) return; const a = olhaDeLado(c.p);
+  if (c.mit || c.mae || c.dead || c.vaso || c.sen) return; SOM.em('mitose', c.p); const a = olhaDeLado(c.p);
   c.mit = {t:0, v, ax:new V3(Math.cos(a), 0, -Math.sin(a)), C:c.p.clone(), D:c.tr.emt ? 2.4 : 1.95, f:null};
 }
 function nucleoEm(c, i, W, raio){ // W: posição no mundo; raio: no modelo
@@ -995,7 +997,7 @@ function soltaMit(c){ // volta ao normal depois da divisão (ou se ela for inter
 }
 function fimMit(c){ // separa as duas de vez: a filha pode nascer com um traço novo
   const m = c.mit, f = m.f; soltaMit(c); if (!f) return; soltaMit(f); f.div = rnd(5, 12) - 2; if (f.dead) return;
-  for (const k in m.novos) f.tr[k] = 1; restyle(f); birth(f);
+  SOM.em('separa', c.p); for (const k in m.novos) f.tr[k] = 1; restyle(f); birth(f);
 }
 function mitose(c, dt){
   const m = c.mit; m.t += dt*m.v;
@@ -1007,7 +1009,7 @@ function mitose(c, dt){
   poseMitose(c, m.f, m.t, m); if (m.t >= TMIT) fimMit(c);
 }
 // brotamento da multinucleada (neose): um dos núcleos vai para a borda, sai com um pouco de citoplasma e vira o núcleo da filha
-function brota(c, tr){ const a = olhaDeLado(c.p); c.mit = {t:0, v:1, ger:1, ax:new V3(Math.cos(a), 0, -Math.sin(a)), f:null, tr, n0:c.m.material.userData.u.uNuc.value[Math.min(6, c.nuc.length - 1)].clone()}; }
+function brota(c, tr){ SOM.em('brota', c.p); const a = olhaDeLado(c.p); c.mit = {t:0, v:1, ger:1, ax:new V3(Math.cos(a), 0, -Math.sin(a)), f:null, tr, n0:c.m.material.userData.u.uNuc.value[Math.min(6, c.nuc.length - 1)].clone()}; }
 function brotando(c, m){
   const t = m.t, s = c.m.scale.x, i = Math.min(6, c.nuc.length - 1), cresce = sua(1.2, 3.4, t), borda = .95*s, d = borda*.5 + (2.3*c.fs - borda*.5)*sua(1.2, 4.6, t), corte = sua(3.7, 4.2, t);
   if (!m.f && t > 1.2){ m.f = addClone(c.p, m.tr); m.f.mae = c; m.f.m.rotation.set(0, 0, 0); m.cor = m.f.m.material.color.clone(); m.lu = m.f.m.material.userData.u.uTrans.value.clone(); }
@@ -1043,7 +1045,7 @@ function intravasate(c){ // cerca de 1 em 4 sai vivo do órgão; os outros se de
   for (let k=0;k<100;k++){ const d = curves[i].getPointAt(k/100, tmp2).distanceToSquared(c.goal); if (d < bd){ bd = d; u = k/100; } }
   const vive = Math.random() < .25;
   u += rnd(0, .01); c.vaso = {i, u, sp:rnd(.03, .037), k:0, de:c.p.clone(), vive, falta:vive ? (u < .5 ? 1 : 2) - u : rnd(.3,.8)}; // quem entra perto do fim do vaso ainda dá mais uma volta: a circulação é fechada
-  if (T - avisoSangue > 15){ avisoSangue = T; toast('Um clone migratório entrou no sangue: ainda dá para pegá-lo no vaso', 'bad'); sfx('bad'); } // vários costumam entrar juntos
+  if (T - avisoSangue > 15){ avisoSangue = T; toast('Um clone migratório entrou no sangue: ainda dá para pegá-lo no vaso', 'bad'); sfx('mergulho'); } // vários costumam entrar juntos
 }
 let morreSangue = false, avisoSangue = -99;
 function navega(c, dt){
@@ -1068,7 +1070,7 @@ bleb.instanceMatrix.setUsage(THREE.DynamicDrawUsage); bleb.frustumCulled = false
 for (let i=0;i<NBL;i++){ bls.push({c:null, d:new V3(), r:0, w:0, cor:new THREE.Color()}); bleb.setColorAt(i, WHITE); }
 let bli = 0;
 function apoptose(c){
-  if (c.dead) return; kill(c, true); c.at = -rnd(0, .4); c.y0 = c.p.y; // atraso: nem todas morrem no mesmo instante
+  if (c.dead) return; kill(c, true); SOM.em('apop', c.p); c.at = -rnd(0, .4); c.y0 = c.p.y; // atraso: nem todas morrem no mesmo instante
   bcol.copy(c.m.material.color).lerp(WHITE, .2);
   for (let k=0;k<BPC;k++){ const b = bls[bli]; b.c = c; b.d.set(rnd(-1,1), rnd(-.2,1), rnd(-1,1)).normalize(); b.r = rnd(.26,.42); b.w = rnd(0,6); b.cor.copy(bcol); bli = (bli+1) % NBL; }
 }
@@ -1118,7 +1120,7 @@ const total = () => Object.keys(ORG).reduce((s,k) => s + burden(k), 0);
 const coreSum = () => Object.values(ORG).reduce((s,o) => s + (o.core || 0), 0);
 function seed(k, n){
   ORG[k].b += n; if (!(ORG[k].core > 0)) ORG[k].core = ORG[k].max = 60;
-  toast(`Novo foco de metástase: ${ORG[k].n}`, 'bad');
+  toast(`Novo foco de metástase: ${ORG[k].n}`, 'bad'); sfx('alerta');
   if (!metaShown){ metaShown = true; card(META); }
 }
 // massa tumoral: brota clones. É feita de lobos: cada um incha com as descargas da célula T (os golpes se somam) e estoura, deixando uma cratera.
@@ -1143,7 +1145,7 @@ const escCore = () => 3.5*(.62 + .38*ORG[cur].core/ORG[cur].max);
 function hitCore(d, de){ const O = ORG[cur]; O.core = O.core - d < .05 ? 0 : O.core - d; if (core) core.de = de ? de.clone() : null; } // de: de onde veio o dano
 function estoura(l, meu){
   l.x = 1; l.d = 0; core.m.localToWorld(tmp.copy(l.p)); tmp2.subVectors(tmp, core.p).normalize();
-  burst(tmp, pedaco, meu ? 9 : 6, meu ? 6 : 5, tmp2, 3.4); burst(tmp, ouro, 4, 7, tmp2); sfx('pop');
+  burst(tmp, pedaco, meu ? 9 : 6, meu ? 6 : 5, tmp2, 3.4); burst(tmp, ouro, 4, 7, tmp2); SOM.em('lobo', tmp);
 }
 const ouro = VIS.cor(0xffb050);
 function loboNa(){ // lobo inteiro mais perto da mira; sem mira na massa, o mais perto de você
@@ -1163,8 +1165,8 @@ function injeta(dt){ // presa à massa: cada descarga leva grânulos pelo tentá
   }
   if (!l.x){
     if ((G.k += dt/INJ[P.ven]) < 1) return; G.k = 0;
-    if (has('pdl1') && !(buff.pd1 > 0) && Math.random() < .17){ P.exh = 4; G = null; toast('Células PD-L1+ da massa te exauriram', 'bad'); sfx('bad'); return; }
-    l.d += has('mhc') && !(buff.ifn > 0) ? .2001 : .3334; sfx('inj'); if (l.d < 1) return;
+    if (has('pdl1') && !(buff.pd1 > 0) && Math.random() < .17){ P.exh = 4; G = null; toast('Células PD-L1+ da massa te exauriram', 'bad'); sfx('exausta'); return; }
+    l.d += has('mhc') && !(buff.ifn > 0) ? .2001 : .3334; sfx('inj', 1, 0, .85 + l.d*.3); if (l.d < 1) return;
     estoura(l, 1); hitCore(O.max/core.l.length); treme = .3; if (P.ven === 3) kt.lobo = (kt.lobo || 0) + 1;
   }
   const n = segura && O.core > 0 && loboNa(); G = n ? {p:G.p.clone(), c:core, l:n, e:.4, fim:1.5} : null; // segurando, vai para o próximo
@@ -1185,7 +1187,7 @@ function radio(){
   const h = ray.intersectObject(ground);
   if (!h.length || h[0].point.distanceTo(P.pos) > 45){ toast('Mire no chão, a até ~45 m de você', 'warn'); return false; }
   const ring = VIS.anel(0xffe48a); ring.position.set(h[0].point.x, 0, h[0].point.z); scene.add(ring);
-  strikes.push({p:ring.position, t:0, ring, beam:null});
+  strikes.push({p:ring.position, t:0, ring, beam:null}); sfx('mira');
   return true;
 }
 const fimFeixe = s => { scene.remove(s.ring); s.ring.livra(); if (s.beam){ scene.remove(s.beam); s.beam.geometry.dispose(); s.beam.material.dispose(); } };
@@ -1203,7 +1205,7 @@ function strike(s){
   const onCore = core && Math.hypot(core.p.x-s.p.x, core.p.z-s.p.z) < 9;
   if (onCore) hitCore(has('hif') ? 12 : 22, s.p);
   toast(`Radio: ${n} clone(s) eliminado(s)` + (hypSurv ? ` · ${hypSurv} sobreviveram por hipóxia` : '') + (sn ? ` · ${sn} entraram em senescência` : '') + (onCore ? ' · massa atingida (o miolo hipóxico resiste em parte)' : ''), hypSurv ? 'warn' : '');
-  s.beam = VIS.feixe(0xffe8a0, 6, 44); s.beam.position.copy(s.p); scene.add(s.beam); sfx('zap');
+  s.beam = VIS.feixe(0xffe8a0, 6, 44); s.beam.position.copy(s.p); scene.add(s.beam); SOM.em('radio', s.p, 1.3);
 }
 
 // ---------- célula dendrítica e IL-2 ----------
@@ -1235,7 +1237,7 @@ function updDen(dt, t){
   const d = tmp2.length(), perto = D.ok ? 2.6 : 1.4;
   if (d > perto + .02) D.p.addScaledVector(tmp2, Math.min(d - perto, (D.ok ? 7 : 5)*dt)/d);
   else if (D.tg){ // puxa o resto para dentro
-    const r = D.tg; r.k -= dt/.8; r.p.lerp(D.p, 1 - Math.exp(-4*dt)); if (r.k <= 0){ D.tg = null; D.dig = 3.5; sfx('come'); if (++D.n >= FOME){ D.ok = 1; sfx('mut'); toast('A dendrítica amadureceu: encoste nela para recarregar'); umaVez(DEN, 'pi-viu-dc'); } }
+    const r = D.tg; r.k -= dt/.8; r.p.lerp(D.p, 1 - Math.exp(-4*dt)); if (r.k <= 0){ D.tg = null; D.dig = 3.5; SOM.em('engole', D.p); if (++D.n >= FOME){ D.ok = 1; sfx('matura'); toast('A dendrítica amadureceu: encoste nela para recarregar'); umaVez(DEN, 'pi-viu-dc'); } }
   }
   D.k += ((D.ok ? 1 : D.n/FOME*.4) - D.k)*(1 - Math.exp(-3*dt));
   const pulsa = D.ok ? .5 + .5*Math.sin(t*5) : 0, u = dMat.userData.u; u.uCar.value = D.k; u.uGrao.value.copy(GR0).multiplyScalar(D.k*1.4);
@@ -1244,7 +1246,7 @@ function updDen(dt, t){
   if (D.ok && Math.hypot(P.pos.x - D.p.x, P.pos.z - D.p.z) < 3.8 && P.pos.y < 6) recarga(); // d não serve: no quadro em que amadurece ele ainda é a distância até o resto
 }
 function recarga(){
-  den.ok = den.n = 0; den.dig = 6; dDone++; enche(3); if (P.man) arranca(1); buff.ifn = 20; let n = 0, lig = 0;
+  den.ok = den.n = 0; den.dig = 6; dDone++; enche(3); sfx('ifn'); if (P.man) arranca(1); buff.ifn = 20; let n = 0, lig = 0;
   for (const c of clones){
     if (c.dead || !c.tr.mhc || c.duro || c.p.distanceTo(P.pos) > 24) continue;
     if (Math.random() > .7){ c.duro = 1; continue; } // o gene está quebrado: o interferon não o traz de volta
@@ -1271,7 +1273,7 @@ function updIL2(dt, t){
   for (const g of gotas){
     if (!g.m.visible) continue; g.m.rotation.y += dt*1.2; g.m.position.y = 1.7 + .22*Math.sin(t*2 + g.f); g.b.material.uniforms.uA.value = .24 + .06*Math.sin(t*2.6 + g.f);
     if (Math.hypot(g.m.position.x-P.pos.x, g.m.position.z-P.pos.z) > 3 || P.pos.y > 6) continue;
-    g.m.visible = g.b.visible = false; iDone++; enche(1); toast(`IL-2: carga de grânulos ${P.ven}/3`); umaVez(IL2, 'pi-viu-il2');
+    g.m.visible = g.b.visible = false; iDone++; sfx('il2'); enche(1); toast(`IL-2: carga de grânulos ${P.ven}/3`); umaVez(IL2, 'pi-viu-il2');
   }
   if (!MV && (F !== 'f1' || mi > 2) && gotas.filter(g => g.m.visible).length < 2 && (gT -= dt) <= 0){ gT = 24; pinga(1); }
   if (P.ven && (P.venT -= dt) <= 0){ P.ven--; P.venT = CARGA; }
@@ -1305,12 +1307,12 @@ function andaLimo(dt, t){ // rasteja pelo chão atrás de você, com o rastro fo
   }
 }
 function arranca(q){ // solta um pedaço do manto; sem ele, as granzimas voltam
-  if (ilusao) revela(); const a = P.man; P.man = P.man - q < .05 ? 0 : P.man - q; burst(P.pos, LAR, 16, 8, null, 2.4); sfx('pop'); treme = .25;
-  if (a && !P.man){ lento = 1; treme = .5; VIS.onda(P.pos, 0x7be4ff); burst(P.pos, LAR, 26, 10, null, 3); enche(3); toast('Manto arrancado: suas granzimas voltaram'); }
+  if (ilusao) revela(); const a = P.man; P.man = P.man - q < .05 ? 0 : P.man - q; burst(P.pos, LAR, 16, 8, null, 2.4); sfx('rasga'); treme = .25;
+  if (a && !P.man){ lento = 1; treme = .5; VIS.onda(P.pos, 0x7be4ff); burst(P.pos, LAR, 26, 10, null, 3); sfx('ativa'); enche(3); toast('Manto arrancado: suas granzimas voltaram'); }
 }
 function cobre(){
-  const a = coberta(); P.man = Math.min(1, P.man + .34); burst(P.pos, LAR, 8, 4, null, 1.8); treme = .2; sfx('bad');
-  if (!a && coberta()){ recaidas++; if (G && G.l) G = null; VIS.onda(P.pos, 0xff7a20); toast((MV ? 'O manto te cobriu de novo' : 'O manto te cobriu: seu golpe agora faz o clone se dividir') + ': procure IL-12 no alto das fibras', 'bad'); if (!MV && !revT) revT = 1.2; } else toast('Uma gota laranja grudou em você', 'warn');
+  const a = coberta(); P.man = Math.min(1, P.man + .34); burst(P.pos, LAR, 8, 4, null, 1.8); treme = .2; sfx('gota');
+  if (!a && coberta()){ recaidas++; sfx('coberta'); if (G && G.l) G = null; VIS.onda(P.pos, 0xff7a20); toast((MV ? 'O manto te cobriu de novo' : 'O manto te cobriu: seu golpe agora faz o clone se dividir') + ': procure IL-12 no alto das fibras', 'bad'); if (!MV && !revT) revT = 1.2; } else toast('Uma gota laranja grudou em você', 'warn');
 }
 // a ilusão (só no Multiverso): enquanto ela dura, tumor e células saudáveis aparecem com as cores trocadas e o painel mente sobre a saúde. Tudo o que você faz nela machuca Helena
 let revT = 0, iludidas = 0, sangue = 0, sas = []; const feixeV = MV ? VIS.feixe(0xff3a48, .5, 26) : null; if (feixeV){ feixeV.visible = false; scene.add(feixeV); }
@@ -1322,16 +1324,16 @@ function comecaIlusao(){ // células saudáveis em volta, com cara de invasoras
 function puxaSangue(dt, t){ // segunda ordem do manto: o tentáculo preso no vaso puxa sangue
   feixeV.visible = mi === 1; if (mi !== 1) return; let v = null, bd = 1e9; for (const q of vesselPts){ if (q.y > 9) continue; const d = Math.hypot(q.x - P.pos.x, q.z - P.pos.z); if (d < bd){ bd = d; v = q; } } if (v) feixeV.position.set(v.x, 0, v.z);
   if (!G || G.c || G.e < 1) return; if (G.vaso === undefined) G.vaso = vesselPts.some(q => q.distanceTo(G.p) < 3.2);
-  if (!G.vaso) return; G.bebe = 1; sangue += dt; fere(4*dt); if ((hurtT -= dt) <= 0){ hurtT = .3; burst(G.p, SANG, 4, 3, null, 1.2); sfx('pick'); }
+  if (!G.vaso) return; G.bebe = 1; sangue += dt; fere(4*dt); if ((hurtT -= dt) <= 0){ hurtT = .3; burst(G.p, SANG, 4, 3, null, 1.2); sfx('suga'); }
 }
 const SANG = VIS.cor(0xc01020);
 function revela(){ // o primeiro pedaço do manto que sai desfaz a ilusão
-  poeIlusao(0); glit = 1.1; lento = 1; revT = 1.6; VIS.onda(P.pos, 0x7be4ff); sfx('bad'); feixeV.visible = false; for (const c of clones) if (c.sa && !c.dead) sas.push(c); clones = clones.filter(c => !c.sa || c.dead);
+  poeIlusao(0); glit = 1.1; lento = 1; revT = 1.6; VIS.onda(P.pos, 0x7be4ff); SOM.corta(2); sfx('quebra'); feixeV.visible = false; for (const c of clones) if (c.sa && !c.dead) sas.push(c); clones = clones.filter(c => !c.sa || c.dead);
   toast(`Os “invasores” eram células saudáveis: você matou ${iludidas}` + (sangue > .5 ? ' e puxou sangue de Helena' : ''), 'bad');
 }
 function alimenta(c){ // golpe com o manto
-  if (c.sa){ P.atk = .3; golpes++; iludidas++; kill(c); kills--; fere(5); sfx('hit'); toast(['Invasor eliminado', 'Muito bem. Mais um', 'Você nunca foi tão forte', 'Continue. Eles são muitos'][iludidas%4]); return; }
-  P.atk = .35; golpes++; burst(c.p, LAR, 9, 5); sfx('pop'); treme = .12; if (c.mit) c.mit.v = 3; else if (nAlive < cap() + 8) divide(c, 2.2); if (c.sen) return;
+  if (c.sa){ P.atk = .3; golpes++; iludidas++; kill(c); kills--; fere(5); sfx('golpe'); toast(['Invasor eliminado', 'Muito bem. Mais um', 'Você nunca foi tão forte', 'Continue. Eles são muitos'][iludidas%4]); return; }
+  P.atk = .35; golpes++; burst(c.p, LAR, 9, 5); sfx('alimenta'); treme = .12; if (c.mit) c.mit.v = 3; else if (nAlive < cap() + 8) divide(c, 2.2); if (c.sen) return;
   for (const o of clones) if (o.p.distanceTo(c.p) < 10) o.div *= .6;
   toast(ilusao ? 'Esta é saudável: ela cresce com a sua ajuda' : 'Seu golpe soltou IL-17: o clone se dividiu', ilusao ? '' : 'bad');
 }
@@ -1346,7 +1348,7 @@ function updManto(dt, t){
   if (core && mi > (MV ? 2 : 0) && (limoT -= dt) <= 0 && limo.length < (MV ? 4 : 3)){ limoT = MV ? 6 : 7; tmp2.subVectors(P.pos, core.p).setY(0).normalize(); gota(tmp.copy(core.p).addScaledVector(tmp2, 3), 6.2); }
   andaLimo(dt, t);
   limo = limo.filter(g => { if (Math.hypot(g.p.x-P.pos.x, g.p.z-P.pos.z) < 1.8 && P.pos.y < 2.7){ cobre(); return false; } if (g.t > 13) g.k = Math.max(0, g.k - dt); return g.k > 0; }); // cansa depois de 13 s
-  doze = doze.filter(d => { d.m.rotation.y += dt*1.1; if (d.m.position.distanceTo(P.pos) > 4) return true; world.remove(d.m, d.b); if (P.man){ arranca(.34); if (P.man) toast(`IL-12: um pedaço do manto se soltou (${Math.round(P.man*100)}%)`); } else { enche(1); toast(`IL-12: carga de grânulos ${P.ven}/3`); } return false; });
+  doze = doze.filter(d => { d.m.rotation.y += dt*1.1; if (d.m.position.distanceTo(P.pos) > 4) return true; world.remove(d.m, d.b); sfx('il12'); if (P.man){ arranca(.34); if (P.man) toast(`IL-12: um pedaço do manto se soltou (${Math.round(P.man*100)}%)`); } else { enche(1); toast(`IL-12: carga de grânulos ${P.ven}/3`); } return false; });
   if ((MV ? mi > 1 : P.man > 0) && doze.length < (P.man ? 2 : 1) && (dozeT -= dt) <= 0){ dozeT = 7; poeDoze(1); }
 }
 
@@ -1360,20 +1362,20 @@ function useAb(i){
     for (const c of clones){ if (c.dead) continue; if (Math.random() < (c.tr.mdr ? .1 : .75) * (c.tr.atg ? .45 : 1)){ apoptose(c); k++; } else { s++; if (fate(c)) sn++; } }
     if (core) hitCore(has('mdr') ? 12 : 35);
     for (const o in ORG) if (o !== cur){ ORG[o].b *= .45; if (ORG[o].b < .5) ORG[o].b = 0; if (ORG[o].core){ ORG[o].core *= .6; if (ORG[o].core < 2) ORG[o].core = 0; } }
-    const cost = CULT ? 12 : 10 + PH.chemo*used.chemo; H -= cost; flash('rgba(90,255,150,.18)'); VIS.onda(P.pos, 0x4dff8c); sfx('chemo');
+    const cost = CULT ? 12 : 10 + PH.chemo*used.chemo; H -= cost; flash('rgba(90,255,150,.18)'); VIS.onda(P.pos, 0x4dff8c); sfx('quimio');
     toast(CULT ? `Quimio no meio: ${k} eliminadas, ${s} sobreviveram (${sn} entraram em senescência). Também te custou ${cost} de viabilidade.` : `Quimio: ${k} eliminados aqui, ${s} sobreviveram (${sn} entraram em senescência). Focos nos outros órgãos reduzidos.` + (PH.chemo ? ` Toxicidade acumulada: custou ${cost} de saúde.` : ''));
   } else if (a.id === 'radio'){ if (!radio()) return; }
-  else if (a.id === 'pd1'){ buff.pd1 = 25; VIS.onda(P.pos, 0x40ffc0); if (!CULT) H -= 3; toast('Anti-PD-1 ativo: o freio PD-1 está bloqueado por 25 s'); }
-  else if (a.id === 'nk'){ for (let j=0;j<3;j++) spawnAlly('nk', 30); toast('3 células NK chegaram'); }
+  else if (a.id === 'pd1'){ buff.pd1 = 25; sfx('pd1'); VIS.onda(P.pos, 0x40ffc0); if (!CULT) H -= 3; toast('Anti-PD-1 ativo: o freio PD-1 está bloqueado por 25 s'); }
+  else if (a.id === 'nk'){ for (let j=0;j<3;j++) spawnAlly('nk', 30); sfx('nk'); toast('3 células NK chegaram'); }
   else if (a.id === 'seno'){
     let e = 0, f = 0;
     for (const c of clones){ if (c.dead || !c.sen) continue; if (Math.random() < (c.sen === 'E' ? .85 : .2)){ if (c.sen === 'E') e++; else f++; apoptose(c); } }
-    if (!CULT) H -= 2; VIS.onda(P.pos, 0xffa040); sfx('chemo'); toast(`Senolítico: ${e} senescente(s) E e ${f} F eliminada(s)` + (!e && !f ? '. Não havia senescentes vulneráveis aqui' : ''), e + f ? '' : 'warn');
+    if (!CULT) H -= 2; VIS.onda(P.pos, 0xffa040); sfx('seno'); toast(`Senolítico: ${e} senescente(s) E e ${f} F eliminada(s)` + (!e && !f ? '. Não havia senescentes vulneráveis aqui' : ''), e + f ? '' : 'warn');
   }
-  else if (a.id === 'cart'){ for (let j=0;j<3;j++) spawnAlly('cart', 40); if (!CULT) H -= 6; toast('3 CAR-T infundidas'); }
+  else if (a.id === 'cart'){ for (let j=0;j<3;j++) spawnAlly('cart', 40); sfx('cart'); if (!CULT) H -= 6; toast('3 CAR-T infundidas'); }
   a.t = a.cd; used[a.id]++;
 }
-function unlock(id){ const a = AB.find(x => x.id === id); if (a.on || !PH.can.includes(id)) return; a.on = true; card(a.card); }
+function unlock(id){ const a = AB.find(x => x.id === id); if (a.on || !PH.can.includes(id)) return; a.on = true; sfx('libera'); card(a.card); }
 // alvo do tentáculo: o clone na mira; sem fibra, vaso ou parede na mira, vale também o que já está encostado. A massa tumoral só quando não há clone
 const GARRA = 14;
 function miraClone(){
@@ -1393,9 +1395,9 @@ function miraClone(){
 function ataca(c){ // contato com um clone: o TCR examina o alvo e, se o reconhece, a célula T o mata
   if (MTO && coberta()) return alimenta(c);
   P.atk = PAUSA[P.ven];
-  if (c.tr.mhc){ toast('Seu TCR não reconhece este clone: ele perdeu o MHC-I', 'warn'); sfx('bad'); return; }
-  if (c.tr.pdl1 && !(buff.pd1 > 0)){ P.exh = 4; toast('PD-L1 acionou seu PD-1: exausta por 4 s', 'bad'); sfx('bad'); return; }
-  kill(c); sfx('hit');
+  if (c.tr.mhc){ toast('Seu TCR não reconhece este clone: ele perdeu o MHC-I', 'warn'); sfx('nada'); return; }
+  if (c.tr.pdl1 && !(buff.pd1 > 0)){ P.exh = 4; toast('PD-L1 acionou seu PD-1: exausta por 4 s', 'bad'); sfx('exausta'); return; }
+  kill(c); sfx('golpe');
 }
 const qBeam = VIS.feixe(0x45e3ff, .55, 40);
 qBeam.visible = false; scene.add(qBeam);
@@ -1410,7 +1412,7 @@ function spawnBeacons(n = 3){
 
 function spawnWave(i){
   const [n, add, coreHP] = WAVES[i];
-  if (add && !has(add)){ acq.add(add); renderGenome(); sfx('mut'); card(MUT.find(m => m.id === add)); }
+  if (add && !has(add)){ acq.add(add); renderGenome(); sfx('mutacao'); card(MUT.find(m => m.id === add)); }
   for (let j=0;j<n;j++){ // surgem em volta de você, a 18–28 m
     const a = rnd(0,7), d = rnd(18,28), tr = {};
     for (const m of MUT) if (m.clone && has(m.id) && Math.random() < (m.id === add ? .5 : .3)) tr[m.id] = 1;
@@ -1419,7 +1421,7 @@ function spawnWave(i){
   }
   nAlive += n;
   if (coreHP){ ORG.placa.core = ORG.placa.max = coreHP; makeCore(0, 0); }
-  toast(`Onda ${i+1} de ${WAVES.length}: ${n} células` + (coreHP ? ' e um esferoide tumoral' : ''), 'bad');
+  toast(`Onda ${i+1} de ${WAVES.length}: ${n} células` + (coreHP ? ' e um esferoide tumoral' : ''), 'bad'); sfx('onda');
 }
 
 // ---------- UI ----------
@@ -1427,14 +1429,14 @@ function show(id){ $(id).classList.add('show'); }
 function hide(id){ $(id).classList.remove('show'); }
 function toast(msg, kind){ if ([...$('toasts').children].some(d => d.textContent === msg)) return; const d = document.createElement('div'); d.className = 'toast ' + (kind||''); d.textContent = msg; $('toasts').append(d); const q = [...$('toasts').children].filter(e => !e.classList.contains('fala')); if (q.length > (touch ? 2 : 3)) q[0].remove(); setTimeout(() => d.remove(), 4600); }
 let falaR = 'dc', falaP = ''; // recado da dendrítica: espera o cartão fechar
-function fala(msg){ document.querySelectorAll('.fala').forEach(e => e.remove()); const d = document.createElement('div'); d.className = 'toast fala'; d.innerHTML = ret(falaR) + '<span></span>'; d.lastChild.textContent = msg; $('toasts').prepend(d); setTimeout(() => d.remove(), 8600); }
+function fala(msg){ document.querySelectorAll('.fala').forEach(e => e.remove()); const d = document.createElement('div'); d.className = 'toast fala'; d.innerHTML = ret(falaR) + '<span></span>'; d.lastChild.textContent = msg; $('toasts').prepend(d); sfx(falaR === 'tc17' ? 'falaM' : 'falaD'); setTimeout(() => d.remove(), 8600); }
 let flashTo = 0;
 function flash(col){ const f = $('flash'); f.style.background = col; f.style.opacity = 1; clearTimeout(flashTo); flashTo = setTimeout(() => f.style.opacity = 0, 350); }
 function lock(){ if (touch) return; try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch(e){} }
 function openOv(id, st){ if (st === 'pause') $('des').innerHTML = listaDes(0); state = st; keys = {}; mouseDown = segura = false; G = null; show(id); if (document.pointerLockElement) document.exitPointerLock(); }
 function resume(){ ['ovCard','ovMap','ovCodex','ovPause'].forEach(hide); state = 'play'; lock(); }
 function card(c){ if (!seen.includes(c)) seen.push(c); cardQ.push(c); if (state === 'play') nextCard(); }
-function nextCard(){ const c = cardQ.shift(); if (!c) return resume(); $('cardBody').innerHTML = cardHTML(c); $('ovCard').querySelector('.card').scrollTop = 0; openOv('ovCard', 'card'); $('cardOk').focus({preventScroll:true}); }
+function nextCard(){ const c = cardQ.shift(); if (!c) return resume(); $('cardBody').innerHTML = cardHTML(c); $('ovCard').querySelector('.card').scrollTop = 0; openOv('ovCard', 'card'); sfx('cartao'); $('cardOk').focus({preventScroll:true}); }
 $('cardOk').onclick = () => { begin(); hide('ovCard'); cardQ.length ? nextCard() : resume(); };
 $('resume').onclick = resume;
 $('mapX').onclick = resume;
@@ -1452,10 +1454,11 @@ function ajuste(id, padrao, aplica){
   el.value = isFinite(g) ? g : padrao; poe();
   el.oninput = () => { poe(); VIS.guarda('pi-' + id, el.value); };
 }
-ajuste('ajVol', 70); ajuste('ajBri', 100, VIS.brilho); ajuste('ajSen', 100);
+const volume = () => SOM.volume((AJ.ajVol/70)**2, (AJ.ajMus/70)**2);
+ajuste('ajVol', 70, () => 'ajMus' in AJ && volume()); ajuste('ajMus', 60, volume); ajuste('ajBri', 100, VIS.brilho); ajuste('ajSen', 100);
 let veT = 0;
 $('ajBri').addEventListener('input', () => { $('ovPause').classList.add('ve'); clearTimeout(veT); veT = setTimeout(() => $('ovPause').classList.remove('ve'), 1200); }); // mexendo no brilho, a janela fica transparente para ver o jogo
-$('ajVol').onchange = () => { begin(); sfx('pick'); }; // amostra do volume escolhido
+$('ajVol').onchange = () => { begin(); sfx('il2'); }; // amostra do volume escolhido
 $('ctl2').innerHTML = $('ctl').innerHTML;
 $('next').onclick = () => goPhase(NEXT, 'go');
 function openMap(){
@@ -1478,7 +1481,7 @@ let indo = false;
 async function travel(k){
   if (k === cur){ resume(); return; } if (indo) return;
   indo = true; try { await VIS.orgao(k); } catch(e){ toast('Não deu para carregar este órgão: confira a internet', 'bad'); resume(); return; } finally { indo = false; }
-  flash('#2a0f1c');
+  flash('#2a0f1c'); sfx('viagem');
   ORG[cur].b = nAlive; ORG[cur].pg = clones.filter(c => c.pg && !c.dead).length;
   clones.forEach(tira); clones = []; sas.forEach(tira); sas = [];
   allies.forEach(a => scene.remove(a.m)); allies = [];
@@ -1525,20 +1528,25 @@ function end(win){
       ? `${tag}<h2>Remissão</h2><p>Nenhum clone visível em nenhum órgão. Você eliminou ${kills} clones e viu o tumor adquirir ${acq.size} mutações.</p><h3>Remissão não é o mesmo que cura</h3><p>Células isoladas podem ficar dormentes por muito tempo: no modelo de Luzzi e colegas, 36% das células injetadas ainda estavam lá no 13º dia como células solitárias, quase todas sem se dividir. Por isso o paciente segue em acompanhamento depois do tratamento.</p>${refHTML(['luzzi'])}`
       : `${tag}<h2>O tumor saiu do controle</h2><p>A saúde do paciente chegou a zero. Você eliminou ${kills} clones; o tumor adquiriu ${acq.size} mutações.</p><h3>Para a próxima</h3><p>Trate cedo e combine terapias: cada tratamento seleciona os clones que resistem a ele, então alternar ataques (tentáculo, quimio, radio, NK, CAR-T) funciona melhor que repetir um só.</p>${refHTML(['nowell','dunn'])}`;
   $('endBody').querySelector('h2').insertAdjacentHTML('afterend', `<p>${win ? HIST.fim : CULT ? 'O laboratório prepara outra placa. Você pode tentar de novo.' : MV ? 'Neste universo, o manto venceu. Você pode tentar de novo.' : 'A médica de Helena vai tentar outro caminho. Você também pode tentar de novo.'}</p>${listaDes(win)}`);
-  $('next').hidden = !(win && NEXT);
-  show('ovEnd');
+  $('next').hidden = !(win && NEXT); SOM.corta(win ? 2.4 : 3); sfx(win ? 'vitoria' : 'derrota');
+  if (!win) return show('ovEnd');
+  allies.forEach(a => scene.remove(a.m)); allies = []; strikes.forEach(fimFeixe); strikes = []; qBeam.visible = false; monta(HIST.fin.map(c => Object.assign({t:HIST.fim}, c)), 1); // toda vitória termina com um filme curto
 }
 
-// ---------- som procedural ----------
-let ac = null;
-function sfx(k){
-  const vol = (AJ.ajVol/70)**2; if (!ac || !vol) return;
-  const f = {hit:[520,880,.15,'triangle'], bad:[220,90,.3,'sawtooth'], mut:[300,620,.45,'square'], zap:[900,120,.5,'sawtooth'], chemo:[150,320,.8,'sine'], pick:[700,1300,.14,'sine'], inj:[240,460,.13,'sine'], carga:[260,1040,.5,'triangle'], come:[190,90,.22,'sine'], pop:[380,55,.34,'triangle']}[k];
-  const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime;
-  o.type = f[3]; o.frequency.setValueAtTime(f[0], t0); o.frequency.exponentialRampToValueAtTime(f[1], t0+f[2]);
-  g.gain.setValueAtTime(.1*vol, t0); g.gain.exponentialRampToValueAtTime(.001*vol, t0+f[2]);
-  o.connect(g); g.connect(ac.destination); o.start(); o.stop(t0+f[2]);
+// ---------- som ----------
+// os sons estão em som.js; aqui só se conta a ele o que está acontecendo
+const sfx = SOM.toca, HUMF = {f1:'calmo', f2:'alerta', f3:'alerta', f4:'pesado', f5:'pesado', cult:'lab', mv:'alerta'}[F], HUMC = {poder:'doce', gotas:'manto', manto:'manto', truque:'manto', solta:'alerta', esconde:'alerta', restos:'calmo', gigante:'pesado', patrulha:'calmo'};
+let somT = 0, tens = 0, pVaso = 0;
+function ouvir(dt, parado){
+  SOM.ouvinte(cam); if ((somT -= dt) <= 0){
+    somT = .3; let n = 0; if (state === 'play') for (const c of clones) if (!c.dead && !c.sa && c.p.distanceToSquared(P.pos) < 144) n++;
+    tens = state !== 'play' ? 0 : Math.min(1, n*.07 + (60 - Math.min(60, H))/90 + (G && G.l ? .35 : 0) + (P.exh > 0 ? .3 : 0)); pVaso = curves.length ? Math.max(0, 1 - Math.max(0, dVaso(cenas ? cenas.p : P.pos) - 2)/14) : 0;
+    SOM.clima(cenas ? cenas.hum || (cenas.fecha ? 'fim' : HUMC[cenas.l[cenas.i].q] || HUMF) : state === 'end' ? (H > 0 ? 'fim' : 'pesado') : state === 'start' ? 'calmo' : ilusao ? 'doce' : MTO && coberta() ? 'manto' : HUMF);
+  }
+  SOM.quadro(dt, {tensao:tens, saude:state === 'play' && !ilusao ? H : 100, vaso:pVaso, lab:CULT, baixo:parado});
 }
+for (const e of ['pointerdown','touchend','click','keydown']) addEventListener(e, SOM.liga, {capture:true, passive:true}); // o navegador só solta o som depois de um toque
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.closest('#touch')) sfx('ui'); }, true);
 
 // ---------- entrada ----------
 let keys = {}, mouseDown = false, rightDown = false, segura = false, G = null, aimHit = null, alvoT = null; // G: tentáculo lançado (p ponto, e extensão, c clone ou massa, l lobo, k descarga); segura: botão apertado
@@ -1568,7 +1576,7 @@ cv.addEventListener('mousedown', e => {
   if (!document.pointerLockElement) lock();
   mouseDown = true; grab();
 });
-function jump(){ if (G && G.ok && G.l){ G = null; P.vel.y = 9; return; } if (P.pos.y <= P.r + .05) P.vel.y = MTO && coberta() ? 16 : 13; }
+function jump(){ if (G && G.ok && G.l){ G = null; P.vel.y = 9; return; } if (P.pos.y <= P.r + .05){ P.vel.y = MTO && coberta() ? 16 : 13; sfx('pulo'); } }
 function grab(){
   segura = true;
   if (alvoT){
@@ -1576,8 +1584,8 @@ function grab(){
     if (P.exh > 0){ toast('Você está exausta: aguarde', 'warn'); return; }
     if (MTO && alvoT.isCore && coberta()){ toast(ilusao ? 'Este tecido é saudável: deixe crescer' : 'Com o manto você não tem granzimas para injetar', 'warn'); return; }
     const l = alvoT.isCore ? loboNa() : null; if (alvoT.isCore && !l) return;
-    G = {p:l ? new V3() : alvoT.p, c:alvoT, l, e:0, fim:1.5}; sfx('pick');
-  } else if (aimHit){ G = {p:aimHit.point.clone(), e:0}; sfx('pick'); } else toast('Nada ao alcance do tentáculo', 'warn');
+    G = {p:l ? new V3() : alvoT.p, c:alvoT, l, e:0, fim:1.5}; sfx('lanca');
+  } else if (aimHit){ G = {p:aimHit.point.clone(), e:0}; sfx('lanca'); } else toast('Nada ao alcance do tentáculo', 'warn');
 }
 function solta(){ segura = false; if (G && !G.c) G = null; } // preso a um alvo, o tentáculo termina o serviço mesmo com um clique curto
 // toque: joystick, arrastar a tela para girar a câmera, botões
@@ -1619,44 +1627,47 @@ addEventListener('mousemove', e => {
 let begun = false;
 function begin(){ // precisa de um toque/clique: áudio e tela cheia
   if (begun) return; begun = true;
-  try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){}
+  SOM.liga();
   if (touch){ // tela cheia e horizontal quando o aparelho permite (iPhone não permite: segue normal)
     try { const r = document.documentElement.requestFullscreen(); if (r) r.then(() => screen.orientation.lock('landscape')).catch(() => {}); } catch(e){}
   }
 }
 // ---------- cenas da história ----------
-let cenas = null; // i plano, a ângulo da câmera, p palco, t tempo, f clones e o objetos montados só para a cena; q filme: move tudo e diz onde a câmera está (cp) e para onde olha (cl); r raio do palco sem fibras nem relevo
+let cenas = null; // l lista de cenas, i qual, p palco, t tempo, f clones e o objetos montados só para a cena; q filme: move tudo e diz onde a câmera está (cp) e para onde olha (cl); r raio do palco sem fibras nem relevo; volta: desfaz o que o filme mexeu; fecha: é o final da fase
 const comeca = () => { hide('ovStart'); document.body.classList.remove('menu'); GO === 're' ? startPhase() : abreCena(); };
 function abreCena(){
   clones.forEach(c => { c.g = 1; c.m.scale.setScalar(c.fs || 1); }); scene.updateMatrixWorld(true);
-  cenas = {i:-1, f:[], o:[], p:new V3(), cp:new V3(), cl:new V3()}; state = 'cena'; document.body.classList.add('cena'); $('cenaC').textContent = HIST.t; show('ovCena'); proxCena();
+  monta(HIST.l);
 }
+function monta(l, fecha){ G = null; cenas = {l, fecha, i:-1, f:[], o:[], p:new V3(), cp:new V3(), cl:new V3()}; state = 'cena'; document.body.classList.add('cena'); $('cenaC').textContent = HIST.t; show('ovCena'); SOM.liga(); proxCena(); }
 function limpaCena(){
-  const s = cenas; s.f.forEach(tira); clones = clones.filter(c => !s.f.includes(c)); s.o.forEach(o => scene.remove(o)); s.f = []; s.o = []; clones.forEach(c => c.m.visible = true); if (core) core.m.visible = true;
+  const s = cenas; if (s.volta) s.volta(); s.volta = s.hum = G = null; s.f.forEach(tira); clones = clones.filter(c => !s.f.includes(c)); s.o.forEach(o => scene.remove(o)); s.f = []; s.o = []; clones.forEach(c => c.m.visible = true); if (core) core.m.visible = true;
   if (s.ceu){ VIS.U.uCeu.value.copy(s.ceu[0]); VIS.U.uNevoa.value.copy(s.ceu[1]); VIS.sol.color.copy(s.ceu[2]); s.ceu = null; } if (s.luz){ VIS.luzP.intensity = s.luz; s.luz = 0; } cv.style.filter = ''; limo = []; s.q = null; s.r = s.semT = s.semPernas = 0; s.esc = 1; P.exh = 0; pMesh.visible = true;
 }
 function proxCena(){
-  const s = cenas, c = HIST.l[++s.i]; if (!c) return fimCena();
-  limpaCena(); s.t = 0; if (c.q) s.q = FILME[c.q](s); else if ((c.v === 'den' || c.junto) && !den) fazDen();
-  if (c.q); else if (Array.isArray(c.v)){ // clones da cena: num lugar aberto perto da massa
-    let x = 0, z = 14; for (let k=0;k<60;k++){ const a = rnd(0, 7), q = rnd(7, 12); x = (core ? core.p.x : 0) + Math.cos(a)*q; z = (core ? core.p.z : 0) + Math.sin(a)*q; if (Math.hypot(x, z) < R-14 && Math.hypot(x, z) > 7 && !fibers.some(f => Math.hypot(f.position.x-x, f.position.z-z) < 5) && dVaso({x, z}) > 5 && !clones.some(o => Math.hypot(o.p.x-x, o.p.z-z) < 3.5)) break; }
-    c.v.forEach((o, i) => { const q = addClone(new V3(x + (i - (c.v.length - 1)/2)*3, 0, z), o.sen ? {} : o); if (o.sen){ q.sen = 'E'; q.fs = 1; q.st = 99; q.nuc = []; restyle(q); q.m.rotation.set(0, 1, 0); for (let k=0;k<(o.pg || 1);k++) addNuc(q); } q.g = 1; q.m.scale.setScalar(1); s.f.push(q); });
-    s.p.set(x, .9, z);
-  } else if (c.v === 'vaso') curves[0].getPointAt(.4, s.p);
-  else { if (c.junto) den.p.set(P.pos.x + 3.7, 1.15, P.pos.z - .6); s.p.copy(c.v === 'core' && core ? core.p : c.v === 'den' ? den.p : P.pos); if (c.junto) s.p.lerp(den.p, .5); }
-  if (!c.q) s.a = rnd(0, 6.28); let livre = c.q ? 99 : -1; const a0 = s.a; // ângulo sem fibra nem vaso entre a câmera e o alvo
-  for (let k=0;k<24 && livre < 99;k++){ const a = a0 + k*2.4; ray.set(s.p, tmp.set(Math.sin(a), .3, Math.cos(a)).normalize()); const h = ray.intersectObjects(anchors, false).find(o => o.object !== ground && o.distance > 1.6 && o.distance < c.d*1.35), v = h ? h.distance : 99; if (v > livre){ livre = v; s.a = a; } }
+  const s = cenas, c = s.l[++s.i]; if (!c) return fimCena();
+  limpaCena(); s.t = 0; s.q = FILME[c.q](s);
   const e = $('cenaP'); e.textContent = c.t; e.style.animation = 'none'; e.offsetWidth; e.style.animation = '';
-  $('cenaN').textContent = s.i < HIST.l.length-1 ? 'Continuar' : 'Começar'; $('cenaN').focus({preventScroll:true}); lodT = 0;
+  $('cenaN').textContent = s.fecha || s.i < s.l.length-1 ? 'Continuar' : 'Começar'; $('cenaN').focus({preventScroll:true}); lodT = 0;
 }
-function fimCena(){ if (!cenas) return; limpaCena(); cenas = null; if (PH.dc) fazDen(); else tiraDen(); P.pos.set(0, 1.1, 0); P.vel.set(0, 0, 0); P.man = MV ? 1 : 0; legReset(); camT.set(0, 2.7, 0); lodT = 0; hide('ovCena'); document.body.classList.remove('cena'); startPhase(); }
+function fimCena(){ if (!cenas) return; const fecha = cenas.fecha; limpaCena(); cenas = null; if (fecha){ hide('ovCena'); document.body.classList.remove('cena'); state = 'end'; show('ovEnd'); return; } if (PH.dc) fazDen(); else tiraDen(); P.pos.set(0, 1.1, 0); P.vel.set(0, 0, 0); P.man = MV ? 1 : 0; legReset(); camT.set(0, 2.7, 0); lodT = 0; hide('ovCena'); document.body.classList.remove('cena'); startPhase(); }
 $('ovCena').onclick = () => { begin(); proxCena(); }; $('cenaX').onclick = e => { e.stopPropagation(); begin(); fimCena(); };
-// ---------- filmes da abertura: fase 1, placa e multiverso ----------
+// ---------- filmes ----------
 const orb = (p, a, d, e) => { cenas.cl.copy(p); cenas.cp.set(p.x + Math.sin(a)*Math.cos(e)*d, p.y + Math.sin(e)*d, p.z + Math.cos(a)*Math.cos(e)*d); };
 const ator = o => { scene.add(o); cenas.o.push(o); return o; };
 function palco(r, C){ // lugar aberto, longe dos vasos e da massa; o que estiver no meio some durante o plano
   let bd = -1; if (!C) for (let k=0;k<90;k++){ const a = rnd(0, 7), q = rnd(3, 34), x = Math.cos(a)*q, z = Math.sin(a)*q, d = Math.min(dVaso({x, z}), core ? Math.hypot(core.p.x-x, core.p.z-z)*.7 : 99); if (d > bd){ bd = d; C = new V3(x, 0, z); } }
   cenas.p.copy(C); cenas.r = r; clones.forEach(c => c.m.visible = Math.hypot(c.p.x-C.x, c.p.z-C.z) > r); if (core) core.m.visible = Math.hypot(core.p.x-C.x, core.p.z-C.z) > r + 3; return C;
+}
+// dois eixos no chão do palco: em(x, z) dá o ponto; ang diz de que lado a câmera olha
+const eixos = r => { const C = palco(r), a = rnd(0, 6.28), X = new V3(Math.cos(a), 0, Math.sin(a)), Z = new V3(-X.z, 0, X.x); return {C, X, Z, em:(x, z) => new V3().copy(C).addScaledVector(X, x).addScaledVector(Z, z)}; };
+const ang = (A, a, B, b) => Math.atan2(A.x*a + B.x*b, A.z*a + B.z*b);
+function anguloLivre(p, d, gira = .5){ // ângulo com menos fibras e vasos entre a câmera e o alvo, contando o quanto ela gira durante a cena
+  let livre = -1, m = 0; for (let k=0, a=rnd(0, 6.28);k<24 && livre<6;k++, a+=2.4){ let v = 0; for (let i=0;i<6;i++){ const b = a - .15 + (gira + .3)*i/5; ray.set(p, tmp.set(Math.sin(b), .28, Math.cos(b)).normalize()); const h = ray.intersectObjects(anchors, false).find(o => o.object !== ground && o.distance > 1.6 && o.distance < d*1.35); v += h ? h.distance/d*.3 : 1; } if (v > livre){ livre = v; m = a; } } return m;
+}
+function oferece(cor, luz){ // Dendra estende um braço com um pedaço de proteína na ponta: e vai de 0 (guardado) a 1 (entregue)
+  const b = ator(VIS.tubo({cor:0x74bff2, trans:0xc4ebff, borda:0xa8e0ff, bk:.55, rk:.7, asp:.3})), p = ator(new THREE.Mesh(frag.geometry, VIS.simples(cor, {roughness:.25, emissive:luz, emissiveIntensity:.7}))), o = new V3(); p.add(glow(luz, 1.6, .5)); p.scale.setScalar(1.9);
+  return (alvo, e) => { tmp.subVectors(alvo, den.p); const d = tmp.length(); o.copy(den.p).addScaledVector(tmp, (.5 + (d - 1.5)*e)/d).setY(1.5 + .4*e); b.visible = e > .02; if (b.visible) tube(b, den.p, o, .5, .24, .09, 3); p.position.copy(o); p.position.y = b.visible ? o.y + .15 : den.p.y + 1.7; };
 }
 function semLuz(){ if (VIS.luzP && !cenas.luz){ cenas.luz = VIS.luzP.intensity; VIS.luzP.intensity = 0; } }
 const clone = (p, tr) => { const c = addClone(p, tr || {}); c.g = 1; c.m.scale.setScalar(1); cenas.f.push(c); return c; };
@@ -1683,7 +1694,7 @@ const FILME = {
     const m = [0,1].map(i => clone(new V3().copy(C).addScaledVector(A, 5 + i*1.1).addScaledVector(L, i*1.9 - .4))); let pedaco = null;
     fazDen(); den.p.copy(C).addScaledVector(A, 12.5).addScaledVector(L, -3).setY(1.15); den.casa.copy(C).addScaledVector(A, 24).addScaledVector(L, 5).setY(1.15);
     return t => {
-      m.forEach((c, i) => { if (c.foi) return; const k = sua(.3 + i*.3, 1.2 + i*.3, t); c.m.scale.setScalar(1 - .6*k + .05*Math.sin(t*22)*k); if (k >= 1){ c.foi = 1; c.m.visible = false; burst(c.p, c.m.material.color, 8); resto(c, 0); sfx('pop'); } });
+      m.forEach((c, i) => { if (c.foi) return; const k = sua(.3 + i*.3, 1.2 + i*.3, t); c.m.scale.setScalar(1 - .6*k + .05*Math.sin(t*22)*k); if (k >= 1){ c.foi = 1; c.m.visible = false; burst(c.p, c.m.material.color, 8); resto(c, 0); SOM.em('apop', c.p); } });
       den.dig = Math.min(den.dig, .15);
       if (den.n >= 2){ if (!pedaco){ pedaco = ator(new THREE.Mesh(frag.geometry, VIS.simples(0xa44fe0, {roughness:.25, emissive:0x8a30d8, emissiveIntensity:.7}))); pedaco.add(glow(0xb060ff, 1.6, .5)); } pedaco.position.set(den.p.x + .5, den.p.y + 1.75 + .12*Math.sin(t*3), den.p.z); pedaco.scale.setScalar(2.1); }
       o.lerpVectors(C, den.p, .3 + .55*sua(4.6, 7.5, t)).setY(1.2); orb(o, -b + .3 - t*.03, 11.5 - 2*sua(0, 4, t), .32);
@@ -1695,12 +1706,12 @@ const FILME = {
     for (let k=0;k<900 && q.length<n+2;k++){ const e = rnd(0, 7), d = 3 + Math.sqrt(Math.random())*14, x = Math.cos(e)*d, z = Math.sin(e)*d; if (!q.some(v => Math.hypot(v[0]-x, v[1]-z) < 2.35)) q.push([x, z]); }
     const g = q.slice(2).map(([x, z], i) => { const c = ator(sombra(new THREE.Mesh(Math.hypot(x, z) < 9 ? GEO.celT : LEV.celT, m))); c.position.set(C.x + x, 1, C.z + z); c.rotation.y = i; return {c, x, z}; }), perto = g.slice().sort((u, v) => Math.hypot(u.x + 2, u.z) - Math.hypot(v.x + 2, v.z));
     fazDen(); den.p.copy(C).setY(1.15); den.casa.copy(den.p); den.n = 1; P.pos.set(C.x + 2.9, 1.1, C.z + 1); legReset(); P.exh = 1; let foi = 0; semLuz();
-    const braco = ator(VIS.tubo({cor:0x74bff2, trans:0xc4ebff, borda:0xa8e0ff, bk:.55, rk:.7, asp:.3})), ponta = ator(new THREE.Mesh(frag.geometry, VIS.simples(0xa44fe0, {roughness:.25, emissive:0x8a30d8, emissiveIntensity:.7}))); ponta.add(glow(0xb060ff, 1.6, .5)); ponta.scale.setScalar(1.9);
+    const mostra = oferece(0xa44fe0, 0x8a30d8);
     const L = [[.6, 2.1, perto[0].c.position], [2.4, 3.9, perto[1].c.position], [4.2, 7.4, P.pos]];
     return (t, dt, T) => {
       g.forEach(({c, x, z}, i) => { c.position.set(C.x + x + .3*Math.sin(T*.7 + i), 1 + .05*Math.sin(T*2 + i), C.z + z + .3*Math.cos(T*.6 + i*2)); c.rotation.y += dt*.1; });
-      const l = L.find(v => t < v[1]) || L[2], e = sua(l[0], l[0] + .6, t)*(1 - sua(l[1] - .4, l[1], t)); tmp.subVectors(l[2], den.p); const d = tmp.length(); o.copy(den.p).addScaledVector(tmp, (.5 + (d - 1.5)*e)/d).setY(1.5 + .4*e); braco.visible = e > .02; if (e > .02) tube(braco, den.p, o, .5, .24, .09, 3); ponta.position.copy(o); ponta.position.y += .15; if (e <= .02) ponta.position.y = den.p.y + 1.7;
-      if (t > 5.1 && !foi){ foi = 1; P.exh = 0; if (s.luz){ VIS.luzP.intensity = s.luz; s.luz = 0; } VIS.onda(P.pos, 0x62d8f5); sfx('mut'); }
+      const l = L.find(v => t < v[1]) || L[2], e = sua(l[0], l[0] + .6, t)*(1 - sua(l[1] - .4, l[1], t)); mostra(l[2], e);
+      if (t > 5.1 && !foi){ foi = 1; P.exh = 0; if (s.luz){ VIS.luzP.intensity = s.luz; s.luz = 0; } VIS.onda(P.pos, 0x62d8f5); sfx('ativa'); }
       updLegs(dt, T, true); o.set(C.x + 1, 1.2, C.z + .4).lerp(P.pos, sua(4.6, 7, t)*.8); orb(o, a + t*.05, 10 - 3.6*sua(4.2, 8, t), .38);
     };
   },
@@ -1715,7 +1726,7 @@ const FILME = {
     tiraDen(); s.p.set(0, 0, 0); s.r = 13; const d = core ? new V3(core.p.x, 0, core.p.z).normalize() : new V3(0, 0, -1), l = new V3(-d.z, 0, d.x); yaw = Math.atan2(-d.x, -d.z); P.man = P.manV = 0;
     P.pos.copy(d).multiplyScalar(-4).setY(17); P.vel.set(0, -4, 0); legReset(); legs.forEach(q => q.f.y = 17);
     return (t, dt, T) => {
-      if (cai(dt)){ burst(P.pos, WHITE, 6, 3); sfx('come'); } anda(t > 2 ? 0 : -d.x*4, t > 2 ? 0 : -d.z*4, 3, dt, T);
+      if (cai(dt)){ burst(P.pos, WHITE, 6, 3); sfx('pouso'); } anda(t > 2 ? 0 : -d.x*4, t > 2 ? 0 : -d.z*4, 3, dt, T);
       s.cl.copy(P.pos).addScaledVector(d, 3.5 + 3*sua(2, 6, t)); s.cl.y = Math.min(7, P.pos.y) + .6; s.cp.copy(d).multiplyScalar(-11.5 + 3.4*sua(1.5, 7, t)).addScaledVector(l, 3.4 - 1.2*sua(1.5, 7, t)); s.cp.y = 1.9 + 1.7*sua(1.5, 6, t);
       if (MV) cv.style.filter = t < 1.8 ? `hue-rotate(${(150*(1 - sua(0, 1.8, t))).toFixed(0)}deg) blur(${(7*(1 - sua(0, 1.5, t))).toFixed(1)}px)` : '';
     };
@@ -1724,7 +1735,7 @@ const FILME = {
     const C = palco(1, new V3()), pi = pipeta(0xf07aa4), cs = [...Array(9)].map(() => clone(new V3(0, -30, 0))), gs = PINGOS.map(pingo), o = new V3(0, 3.4, 0), a = .5; semLuz(); s.semT = 1; const solta = k => 1.9 + k*1.9;
     return t => {
       const k = Math.max(0, Math.min(2, (t - 1.9)/1.9)), i = Math.min(1, Math.floor(k)), f = sua(.35, 1, k - i), A = PINGOS[i], B = PINGOS[i+1]; pi.position.set(A[0] + (B[0] - A[0])*f, 20 - 13*sua(0, 1.4, t) + 15*sua(6.6, 9, t), A[1] + (B[1] - A[1])*f); pi.l.scale.y = Math.max(.05, 1 - .3*sua(1.4, 6, t));
-      gs.forEach((g, j) => { const u = t - solta(j), [x, z] = PINGOS[j], y = u < 0 ? pi.position.y - .9 : 6.1 - 14*u*u, r = 1.55*sua(-.75, -.05, u); g.visible = u > -.75 && y > .9; if (g.visible){ g.position.set(x, y, z); g.scale.set(r*(1 - .12*Math.max(0, u)), r*(1 + .3*Math.max(0, u)), r*(1 - .12*Math.max(0, u))); } if (u > 0 && y <= .9 && !g.foi){ g.foi = 1; burst(g.position.setY(.8), ROSA, 16, 6, null, 2); sfx('come'); }
+      gs.forEach((g, j) => { const u = t - solta(j), [x, z] = PINGOS[j], y = u < 0 ? pi.position.y - .9 : 6.1 - 14*u*u, r = 1.55*sua(-.75, -.05, u); g.visible = u > -.75 && y > .9; if (g.visible){ g.position.set(x, y, z); g.scale.set(r*(1 - .12*Math.max(0, u)), r*(1 + .3*Math.max(0, u)), r*(1 - .12*Math.max(0, u))); } if (u > 0 && y <= .9 && !g.foi){ g.foi = 1; burst(g.position.setY(.8), ROSA, 16, 6, null, 2); sfx('splash'); }
         for (let q=j*3;q<j*3+3;q++){ const c = cs[q], w = sua(.6, 1.15, u), e = pousa(q, C), b = q*2.1; if (u < -.6){ c.p.y = -30; continue; } c.p.set(x + Math.cos(b)*.6, Math.max(.8, y) + .35*Math.sin(b), z + Math.sin(b)*.6).lerp(e, w); c.p.y += Math.sin(Math.min(1, Math.max(0, (u - .6)/.5))*Math.PI)*1.1; c.m.scale.setScalar(.5 + .5*w); } });
       o.y = 4.4 - 1.8*sua(4, 8, t); orb(o, a + t*.05, 17.5 - 4*sua(3, 9, t), .2);
     };
@@ -1733,7 +1744,7 @@ const FILME = {
     const C = palco(1, new V3()), pi = pipeta(0xffc0d4), g = pingo(), o = new V3(); for (let i=0;i<9;i++) clone(pousa(i, C)); P.pos.set(-.6, 30, .4); s.semPernas = 1; let foi = 0;
     return (t, dt, T) => {
       pi.position.set(-.6, 18 - 10*sua(0, 1.3, t) + 14*sua(2.6, 5, t), .4); pi.l.scale.y = 1 - .25*sua(1, 2, t); const u = t - 1.9, y = u < 0 ? pi.position.y - .9 : 7.1 - 14*u*u, r = 1.7*sua(-.8, -.05, u);
-      if (!foi){ g.visible = r > .02; g.position.set(-.6, y, .4); g.scale.set(r, r*(1 + .28*Math.max(0, u)), r); P.pos.set(-.6, y, .4); s.esc = .3 + .4*sua(-.8, 0, u); s.semT = r < .1; if (y <= 1.1){ foi = 1; g.visible = false; P.pos.y = 1.1; P.vel.set(0, -11, 0); burst(P.pos, ROSA, 22, 7, null, 2.2); treme = .2; sfx('mut'); VIS.onda(P.pos, 0x62d8f5); s.semPernas = 0; legs.forEach(l => l.f.copy(P.pos)); } }
+      if (!foi){ g.visible = r > .02; g.position.set(-.6, y, .4); g.scale.set(r, r*(1 + .28*Math.max(0, u)), r); P.pos.set(-.6, y, .4); s.esc = .3 + .4*sua(-.8, 0, u); s.semT = r < .1; if (y <= 1.1){ foi = 1; g.visible = false; P.pos.y = 1.1; P.vel.set(0, -11, 0); burst(P.pos, ROSA, 22, 7, null, 2.2); treme = .2; sfx('splash'); sfx('ativa'); VIS.onda(P.pos, 0x62d8f5); s.semPernas = 0; legs.forEach(l => l.f.copy(P.pos)); } }
       else { s.esc = .7 + .3*sua(2.7, 3.4, t); cai(dt); anda(-.6, .4, 2, dt, T); }
       o.set(-.4, 1.2 + 3.2*(1 - sua(1.6, 2.7, t)), .3); orb(o, .9 + t*.06, 14.5 - 5.5*sua(2, 6, t), .24);
     };
@@ -1751,21 +1762,155 @@ const FILME = {
     s.r = 18; s.p.set(0, 0, 0); P.pos.set(0, 1.1, 0); P.man = P.manV = 0; legReset(); let foi = 0; const a = rnd(0, 6), o = new V3(0, 1.4, 0); for (let i=0;i<5;i++) gota(tmp.set(Math.cos(i*1.257)*2.6, .5, Math.sin(i*1.257)*2.6), 1.7, .2);
     return (t, dt, T) => {
       andaLimo(dt, T); limo.forEach(g => g.k = 1 - sua(.9, 2, t)); if (t > 2) limo = []; P.man = P.manV = sua(.8, 5.6, t); const w = sua(1, 3, t)*(1 - sua(5.6, 6.2, t)); P.pos.set(Math.sin(T*19)*.07*w, 1.1 + .5*sua(4.6, 5.6, t) - .5*sua(5.7, 6, t), Math.cos(T*23)*.07*w); updLegs(dt, T, true);
-      if (t > 5.7 && !foi){ foi = 1; VIS.onda(P.pos, 0xff7a20); treme = .5; burst(P.pos, LAR, 20, 9, null, 1.8); sfx('bad'); } orb(o, a + t*.16, 7.6 - 2*sua(0, 5, t) + 2.6*sua(5.7, 7.5, t), .3 - .12*sua(1, 6, t));
+      if (t > 5.7 && !foi){ foi = 1; VIS.onda(P.pos, 0xff7a20); treme = .5; burst(P.pos, LAR, 20, 9, null, 1.8); sfx('coberta'); } orb(o, a + t*.16, 7.6 - 2*sua(0, 5, t) + 2.6*sua(5.7, 7.5, t), .3 - .12*sua(1, 6, t));
     };
   },
   poder(s){
     s.r = 20; s.p.set(0, 0, 0); P.pos.set(0, 1.1, 0); P.man = P.manV = 1; poeIlusao(1); legReset(); for (let i=0;i<3;i++) clone(new V3(Math.cos(i*2.1 + 1.45)*6, 0, Math.sin(i*2.1 + 1.45)*6), {}).sa = 1; clones.forEach(restyle); const a = rnd(0, 6), o = new V3(), M = [0,1,2].map(i => { const C = new V3(Math.cos(i*2.1 + .4)*7, 0, Math.sin(i*2.1 + .4)*7), cs = monte(8); cs.forEach(c => c.tb += i*1.1 - .3); return {C, cs}; });
     return (t, dt, T) => { M.forEach(({C, cs}) => cresce(cs, C, t)); const b = t*1.05, q = 2.9; if (P.pos.y <= 1.1 && Math.sin(t*2.4) > .97) { P.vel.y = 10; P.pos.y = 1.11; } cai(dt); treme = 0; anda(Math.cos(b)*q, Math.sin(b)*q, 7, dt, T); o.set(P.pos.x*.35, 1.6, P.pos.z*.35); orb(o, a - t*.06, 11 + 1.5*sua(2, 8, t), .36); };
   },
+  // ----- fase 2
+  encolhe(s){ // a massa murcha com o tratamento, lobo por lobo, e para
+    const m = core.m, e0 = escCore(), L = core.l.filter(l => !l.x).slice(0, 6), a = anguloLivre(core.p, 16), o = core.p.clone().setY(2.6); let k = 0; tiraDen(); semLuz(); s.semT = 1; s.p.copy(core.p); s.volta = () => L.forEach(l => l.v.w = l.a);
+    return (t, dt) => {
+      m.scale.setScalar(e0*(1.5 - .5*sua(.8, 6.4, t))*(1 + .012*Math.sin(t*2.2))); m.rotation.y += dt*.06;
+      L.forEach((l, i) => { const h = 1.3 + i*.85; if (t < h) l.v.w = .9*sua(h - .7, h, t); else { if (i === k){ k++; m.localToWorld(tmp.copy(l.p)); tmp2.subVectors(tmp, core.p).normalize(); burst(tmp, pedaco, 8, 6, tmp2, 3); SOM.em('lobo', tmp, .8); } l.v.w += (-1 - l.v.w)*(1 - Math.exp(-12*dt)); } });
+      orb(o, a + t*.05, 16.5 - 1.5*sua(6.5, 10, t), .26);
+    };
+  },
+  esconde(s){ // uma aperta o freio da célula T (PD-L1); a outra apaga a identidade (MHC-I)
+    const {C, em, X, Z} = eixos(17), A = clone(em(3.1, 0), {pdl1:1}), B = clone(em(-3.4, .8)), o = new V3(), p1 = em(.9, .9), p2 = em(-1.1, 2.4), p3 = em(-1.6, -6); let f = 0; tiraDen(); P.pos.copy(em(-.4, 6)).setY(1.1); legReset();
+    return (t, dt, T) => {
+      const q = t < 5.6 ? p1 : t < 7.4 ? p2 : p3; anda(q.x, q.z, P.exh ? 0 : 3.6, dt, T); G = t > 2.4 && t < 3.5 ? {p:A.p, e:sua(2.4, 2.8, t)} : null; A.m.scale.setScalar(1 + .16*sua(2.8, 3.3, t)*(1 - sua(3.6, 5, t)));
+      if (f < 1 && t > 2.4){ f = 1; sfx('lanca'); } if (f < 2 && t > 3.2){ f = 2; P.exh = 1; burst(A.p, A.m.material.color, 8, 4); sfx('exausta'); } if (f < 3 && t > 5.3){ f = 3; P.exh = 0; } if (f < 4 && t > 6.3){ f = 4; B.tr.mhc = 1; restyle(B); burst(B.p, WHITE, 9, 3, null, .8, 2); sfx('nada'); }
+      s.esc = 1 - .14*sua(3.2, 3.6, t)*(1 - sua(5, 5.6, t)); o.copy(A.p).lerp(B.p, sua(4.8, 6.6, t)).lerp(P.pos, .3).setY(1.1); orb(o, ang(X, .8, Z, -1) + .3*sua(4, 8, t), 9.4 - 1.4*sua(1, 3.5, t), .27);
+    };
+  },
+  parceria(s){ // você mata, Dendra come os restos e devolve em sinais
+    const {em, X, Z} = eixos(18), m = [clone(em(-.6, -1.6)), clone(em(-2.4, 1.4))], o = new V3(), u = pMat.userData.u.uCar; let n = 0, f = 0; fazDen(); den.p.copy(em(-9, -1)).setY(1.15); den.casa.copy(em(-1.4, .2)); P.pos.copy(em(3, 0)).setY(1.1); legReset(); const luz = ator(glow(0xffa840, 7, 0)); s.volta = () => { u.value = P.venV; };
+    return (t, dt, T) => {
+      const c = m[n], h = .9 + n*1.1; G = c && t > h ? {p:c.p, e:sua(h, h + .35, t)} : null; if (c && t > h + .45){ n++; c.m.visible = false; burst(c.p, c.m.material.color, 8); resto(c, 0); SOM.em('golpe', c.p); }
+      den.dig = Math.min(den.dig, .2); const k = sua(5.6, 7, t); luz.position.copy(den.p); luz.material.opacity = .42*k*(.8 + .2*Math.sin(t*6)); if (f < 1 && t > 6.8){ f = 1; VIS.onda(den.p, 0xffb050); sfx('ifn'); } u.value = sua(6.8, 8, t);
+      anda(...(t > 5 ? em(1.5, .2) : em(3, 0)).toArray().filter((_, i) => i !== 1), 2, dt, T); o.copy(den.p).lerp(P.pos, .5).setY(1.3); orb(o, ang(X, .3, Z, 1) + t*.04, 11.5 - 3.4*sua(3, 8, t), .3);
+    };
+  },
+  // ----- fase 3
+  rio(s){ // o sangue desce para o fígado
+    tiraDen(); s.semT = 1; s.r = 11; const c = curves[0], n = new V3(); semLuz();
+    return t => { const u = .14 + .034*t; c.getTangentAt(u, tmp); n.set(-tmp.z, 0, tmp.x).normalize(); c.getPointAt(u + .05, s.cl); c.getPointAt(u, s.cp); s.p.copy(s.cp); s.cp.addScaledVector(n, 7.4 - 3.6*sua(0, 7, t)).y += 1.8 - .8*sua(2, 7, t); };
+  },
+  solta(s){ // uma célula perde a adesão, vira fusiforme e atravessa a parede do vaso
+    const c = curves[0], V = new V3(), tg = new V3(), n = new V3(), o = new V3(), B = new V3(); let u0 = .5, bd = 1e9, f = 0; tiraDen(); semLuz(); s.semT = 1;
+    for (let k=12;k<82;k++){ c.getPointAt(k/100, V); const q = Math.abs(V.y - 4.2) + (Math.hypot(V.x, V.z) > 40 ? 9 : 0) + (core && Math.hypot(core.p.x - V.x, core.p.z - V.z) < 13 ? 9 : 0); if (q < bd){ bd = q; u0 = k/100; } }
+    c.getPointAt(u0, V); c.getTangentAt(u0, tg); n.set(-tg.z, 0, tg.x).normalize(); if (n.dot(V) > 0) n.negate(); const C = palco(15, V.clone().addScaledVector(n, 8.5).setY(0)), cs = monte(7); cresce(cs, C, 99);
+    const e = cs.slice(1).sort((a, b) => a.fim.dot(n) - b.fim.dot(n))[0], de = e.p.clone(); B.copy(V).setY(.8); const giro = Math.atan2(n.z, -n.x);
+    return (t, dt) => {
+      cs.forEach((q, i) => { if (q !== e) q.m.scale.setScalar(1 + .03*Math.sin(t*2 + i)); }); const v = sua(1.2, 2.3, t);
+      if (f < 1){ e.m.scale.set(1 + .5*v, 1 - .25*v, 1 - .25*v); if (t > 2.3){ f = 1; e.tr.emt = 1; restyle(e); e.m.scale.setScalar(1); sfx('separa'); } e.m.rotation.set(0, giro, 0); }
+      else if (t < 6.6){ const k = sua(2.5, 6.6, t); e.p.lerpVectors(de, B, k); e.p.y = .8; const q = 1 + .12*Math.sin(t*7); e.m.scale.set(q, 1/q, 1/q); }
+      else if (t < 7.9){ const k = sua(6.6, 7.9, t); e.p.lerpVectors(B, V, k); e.m.rotation.set(0, giro, Math.PI/2*Math.sin(k*Math.PI*.5)); e.m.scale.set(1 + .3*Math.sin(k*3.14), 1 - .35*Math.sin(k*3.14), 1 - .35*Math.sin(k*3.14)); if (f < 2 && k > .4){ f = 2; sfx('mergulho'); } }
+      else { const u = Math.min(.98, u0 + .036*(t - 7.9)*sua(7.9, 9, t)); c.getPointAt(u, e.p); c.getTangentAt(u, tmp); e.m.quaternion.slerp(giraQ.setFromUnitVectors(X1, tmp), 1 - Math.exp(-4*dt)); e.m.scale.set(.9, .7, .7); }
+      o.copy(C).setY(1.2).lerp(e.p, sua(1.6, 4.5, t)); orb(o, ang(tg, .9, n, .55), 10.5 - 2.6*sua(1, 5, t), .22);
+    };
+  },
+  cacada(s){ // a perseguição
+    const {em, X, Z} = eixos(24), al = [clone(em(-3, .6), {emt:1}), clone(em(-.5, -2), {emt:1, mdr:1})], o = new V3(); let k = 0, g = 0; tiraDen(); P.pos.copy(em(-15, -.4)).setY(1.1); legReset(); const r = Math.atan2(-X.z, X.x);
+    return (t, dt, T) => {
+      al.forEach((c, i) => { c.p.addScaledVector(X, 3.3*dt); c.m.rotation.set(0, r + .16*Math.sin(t*3 + i*2), 0); const q = 1 + .1*Math.sin(t*7 + i); c.m.scale.set(q, 1/q, 1/q); }); const c = al[k];
+      if (c){ anda(c.p.x, c.p.z, 5.6, dt, T); const d = c.p.distanceTo(P.pos); if (!g && d < 5){ g = t; sfx('lanca'); } G = g ? {p:c.p, e:sua(g, g + .3, t)} : null; if (g && t > g + .5){ c.m.visible = false; burst(c.p, c.m.material.color, 10); sfx('golpe'); treme = .15; k++; g = 0; G = null; } } else anda(P.pos.x + X.x*3, P.pos.z + X.z*3, 2.4, dt, T);
+      o.copy(P.pos).addScaledVector(X, c ? 4 : 2).setY(1.2); s.cl2 = (s.cl2 || o.clone()).lerp(o, 1 - Math.exp(-3*dt)); orb(s.cl2, ang(X, .75, Z, 1), 12.5 - 3.5*sua(2, 7, t), .24);
+    };
+  },
+  // ----- fase 4
+  quimio(s){ // a quimio leva quase todas; a resistente se divide
+    const {C, X, Z} = eixos(20), q = [[0,0]], o = C.clone().setY(1.2), k0 = kills, kt0 = Object.assign({}, kt); tiraDen(); semLuz(); s.semT = 1; let foi = 0; s.volta = () => { kills = k0; for (const k in kt) delete kt[k]; Object.assign(kt, kt0); };
+    for (let k=0;k<500 && q.length<(touch ? 10 : 15);k++){ const a = rnd(0, 7), d = 2.6 + Math.sqrt(Math.random())*6, x = Math.cos(a)*d, z = Math.sin(a)*d; if (!q.some(v => Math.hypot(v[0]-x, v[1]-z) < 2.4)) q.push([x, z]); }
+    const cs = q.map(([x, z], i) => clone(new V3(C.x + x, 0, C.z + z), i ? {} : {mdr:1})), m = {ax:new V3(Math.cos(.4), 0, -Math.sin(.4)), D:1.95, C:C.clone().setY(.8)}, filha = clone(C, {mdr:1}); filha.m.visible = false; m.ax.copy(X);
+    return (t, dt) => {
+      if (!foi && t > 1.8){ foi = 1; VIS.onda(C, 0x4dff8c); sfx('quimio'); cs.slice(1).forEach(apoptose); } cs.forEach((c, i) => { if (c.dead){ c.at += dt; const u = apoS(c.at/AT); c.m.scale.setScalar(u); c.p.y = c.y0*(.35 + .65*u); if (c.at >= AT) c.m.visible = false; } else if (i) c.m.scale.setScalar(1 + .02*Math.sin(t*2 + i)); });
+      const u = Math.min(TMIT, t - 5); if (u > 0){ filha.m.visible = u > TFILHA; if (Math.abs(u - 1) < dt/2 + .01) SOM.toca('mitose', .8); poseMitose(cs[0], u > TFILHA ? filha : null, u, m); }
+      orb(o, ang(Z, 1, X, .15) + t*.03, 13.5 - 7.4*sua(3, 6.4, t), .34 - .1*sua(3, 7, t));
+    };
+  },
+  velha(s){ // a célula ferida para de se dividir, achata e acelera as vizinhas
+    const {C, em, X, Z} = eixos(17), v = clone(C), o = C.clone().setY(1), M = [em(5.4, -1.5), em(-5, -2.2)], cs = M.map(() => monte(8)); let f = 0, pu = 3.4; tiraDen(); semLuz(); s.semT = 1; const luz = ator(glow(0xffb060, 5, 0)); luz.position.copy(C).setY(1);
+    return (t, dt) => {
+      if (f < 1){ v.m.scale.setScalar(1 - .1*sua(.6, 2, t) + .03*Math.sin(t*24)*sua(.6, 1.6, t)); if (t > 2.2){ f = 1; v.sen = 'E'; v.fs = 1; v.st = 99; v.nuc = []; restyle(v); addNuc(v); v.m.rotation.set(0, 1, 0); burst(C, v.m.material.color, 7, 3); sfx('sen'); } }
+      else { if (f < 2 && t > 5.4){ f = 2; v.sen = 'F'; restyle(v); } v.fs = 1.06 + .5*sua(5.4, 9, t); v.m.scale.setScalar(v.fs*(1 + .02*Math.sin(t*2))); luz.material.opacity = .2 + .16*Math.max(0, Math.sin((t - 3.4)*5.2)); if (t > pu){ pu += 1.2; for (const Q of M){ tmp2.subVectors(Q, C).normalize().multiplyScalar(1.6); burst(tmp.copy(C).setY(1.2), ouro, 5, 3.4, tmp2, 1, 4); } SOM.toca('brota', .45); } }
+      cs.forEach((q, i) => cresce(q, M[i], Math.max(0, t - 3)*1.25)); orb(o, ang(Z, 1, X, .2) + t*.04, 7.5 + 4*sua(2.8, 7, t), .3);
+    };
+  },
+  reforco(s){ // chegam as CAR-T
+    const {C, em, X, Z} = eixos(21), al = clone(em(6.2, 1.4), {pdl1:1}), o = new V3(), g = [...Array(touch ? 5 : 7)].map((_, i) => { const m = ator(sombra(new THREE.Mesh(GEO.cart, AM.cart))); m.scale.setScalar(.82); m.add(glow(0xffd166, 5, .12)); return {m, a:i*.9 + .5, d:19 + (i%3)*2.4}; }); let f = 0; tiraDen(); P.pos.copy(C).setY(1.1); legReset();
+    return (t, dt, T) => {
+      g.forEach(({m, a, d}, i) => { const q = d + (3.4 + (i%2)*1.3 - d)*sua(.2 + i*.12, 3.6 + i*.16, t), k = i < 2 ? sua(4.9, 5.6, t) : 0; m.position.set(C.x + Math.cos(a)*q, 0, C.z + Math.sin(a)*q); if (k) m.position.lerp(tmp.copy(al.p).addScaledVector(Z, i ? 1.3 : -1.3).setY(0), k); m.position.y = .7 + Math.abs(Math.sin(T*6 + i))*.45; m.rotation.y += dt*.7; });
+      if (f < 1 && t > 1){ f = 1; sfx('cart'); } if (f < 2 && t > 3.9){ f = 2; VIS.onda(C, 0xffd166); } if (f < 3 && t > 5.9){ f = 3; al.m.visible = false; burst(al.p, al.m.material.color, 12); sfx('golpe'); } updLegs(dt, T, true); o.copy(C).addScaledVector(X, 1.6*sua(4, 6, t)).setY(1.1); orb(o, ang(Z, -1, X, .5) + t*.06, 13.5 - 3*sua(0, 5, t), .33);
+    };
+  },
+  // ----- fase 5
+  patrulha(s){ // dois anos de silêncio
+    const {C, em} = eixos(24); const o = new V3(); tiraDen(); P.pos.copy(em(9, 0)).setY(1.1); legReset();
+    return (t, dt, T) => { const b = .25 + t*.17, q = em(Math.cos(b)*9, Math.sin(b)*9); anda(q.x, q.z, 2.1, dt, T); tmp2.subVectors(P.pos, C).setY(0).normalize(); o.copy(P.pos).setY(1.4); orb(o, Math.atan2(tmp2.x, tmp2.z) - .9 + t*.03, 7.5 + 5.5*sua(2, 9, t), .16 + .14*sua(3, 9, t)); };
+  },
+  gigante(s){ // a multinucleada acorda e brota filhas
+    const {C, X, Z} = eixos(16), g = clone(C), o = C.clone().setY(1); tiraDen(); semLuz(); s.semT = 1; g.sen = 'F'; g.pg = 1; g.fs = 1.4; g.st = 99; g.nuc = []; restyle(g); g.m.rotation.set(0, 1, 0); for (let k=0;k<6;k++) addNuc(g); let f = 0;
+    return (t, dt) => { // cada broto leva um núcleo
+      g.m.scale.setScalar(g.fs*(1 + .02*Math.sin(t*2) + .03*sua(.5, 1.4, t)*Math.sin(t*9)*(t < 2 ? 1 : 0))); if (f < 2 && !g.mit && t > 1.6 + f*5){ f++; brota(g, {}); if (f > 1) g.mit.ax.applyAxisAngle(tmp.set(0, 1, 0), 2.2); } if (g.mit){ const m = g.mit; m.t += dt*1.05; brotando(g, m); if (m.f && !s.f.includes(m.f)) s.f.push(m.f); }
+      orb(o, ang(Z, 1, X, .2) + t*.045, 9.4 - 2.4*sua(0, 4, t) + 1.4*sua(7, 11, t), .36);
+    };
+  },
+  reencontro(s){ // outra Dendra, o mesmo pedaço de proteína
+    const {em, X, Z} = eixos(17), o = new V3(); fazDen(); den.p.copy(em(-7.5, 0)).setY(1.15); den.casa.copy(em(-1.9, 0)).setY(1.15); P.pos.copy(em(2.7, 0)).setY(1.1); legReset(); const mostra = oferece(0xa44fe0, 0x8a30d8); let f = 0;
+    return (t, dt, T) => { mostra(P.pos, sua(2.6, 3.8, t)*(1 - sua(7.6, 8.4, t))); if (f < 1 && t > 1.6){ f = 1; sfx('falaD'); } if (f < 2 && t > 4.1){ f = 2; VIS.onda(P.pos, 0x62d8f5); sfx('ativa'); } s.esc = 1 + .14*sua(4.1, 4.4, t)*(1 - sua(4.4, 5.4, t)); updLegs(dt, T, true); o.copy(den.p).lerp(P.pos, .5 + .3*sua(4, 6, t)).setY(1.3); orb(o, ang(Z, 1, X, .15) + t*.03, 11 - 3.8*sua(2, 6, t), .24); };
+  },
+  truque(s){ // a massa solta os sinais laranja
+    const d = new V3(-core.p.x, 0, -core.p.z).normalize(), l = new V3(-d.z, 0, d.x), o = new V3(); tiraDen(); semLuz(); s.p.copy(core.p); P.pos.copy(core.p).addScaledVector(d, 15).setY(1.1); legReset(); let n = 0; const e0 = core.m.scale.x || escCore();
+    return (t, dt, T) => { if (n < 5 && t > 1 + n*.7){ n++; gota(tmp.copy(core.p).addScaledVector(d, 2.2).addScaledVector(l, (n - 3)*1.3), 1.9, 2.4); SOM.em('gota', core.p, .9); burst(tmp.setY(2.2), LAR, 6, 4, d, 1.3); } core.m.scale.setScalar(escCore()*(1 + .05*Math.max(0, Math.sin((t - 1)*9))*sua(.6, 1, t)*(1 - sua(4.4, 5, t)))); andaLimo(dt, T); updLegs(dt, T, true); o.copy(core.p).addScaledVector(d, 2 + 5*sua(3, 7, t)).setY(1.9 - .6*sua(3, 7, t)); orb(o, ang(d, .75, l, 1), 13 - 3.6*sua(2, 7, t), .2); };
+  },
+  pronta(s){ // os grânulos já estão prontos
+    tiraDen(); s.r = 14; s.p.set(0, 0, 0); P.pos.set(0, 1.1, 0); legReset(); const u = pMat.userData.u.uCar, o = new V3(0, 1.2, 0), a = anguloLivre(o, 9); let f = 0; s.volta = () => { u.value = P.venV; };
+    return (t, dt, T) => { u.value = sua(.8, 3.6, t); s.esc = 1 + .1*u.value; if (f < 1 && t > .9){ f = 1; sfx('carga'); } if (f < 2 && t > 4){ f = 2; P.vel.y = 9; P.pos.y = 1.11; sfx('pulo'); } if (cai(dt)){ VIS.onda(P.pos, 0xffb050); sfx('pouso'); } updLegs(dt, T, P.pos.y <= 1.15); o.y = P.pos.y*.6 + .6; orb(o, a + t*.1, 8.2 - 2.6*sua(0, 4, t) + 3*sua(4.4, 7, t), .2); };
+  },
+  // ----- finais: um para cada fase vencida
+  rastro(s){ // fase 1: nem tudo o que sobrou é conhecido
+    const {em, X, Z} = eixos(20), o = new V3(), mostra = oferece(0xa44fe0, 0x8a30d8); fazDen(); den.p.copy(em(-6, 0)).setY(1.15); den.casa.copy(em(-1.8, 0)).setY(1.15); P.pos.copy(em(2, .6)).setY(1.1); legReset(); const h = [clone(em(-9.5, -6.5), {pdl1:1}), clone(em(-7, -8.2), {mhc:1})]; let f = 0;
+    return (t, dt, T) => { mostra(P.pos, .5*sua(2.4, 3.4, t)*(1 - sua(6, 7, t))); updLegs(dt, T, true); h.forEach((c, i) => c.m.scale.setScalar(.25 + .75*sua(6 + i*.5, 8 + i*.5, t))); if (!f && t > 7){ f = 1; sfx('alerta'); s.hum = 'alerta'; } o.copy(den.p).lerp(P.pos, .5).lerp(h[0].p, .72*sua(6, 9, t)).setY(1.3); orb(o, ang(Z, 1, X, .4) + t*.02, 11 - 1.5*sua(0, 5, t) + sua(6, 9, t), .24); };
+  },
+  viajante(s){ // fase 2: uma já está a caminho do fígado
+    tiraDen(); semLuz(); s.semT = 1; s.r = 13; const c = curves[0], e = clone(new V3(), {emt:1}), n = new V3();
+    return (t, dt) => { const u = .22 + .03*t; c.getPointAt(u, e.p); c.getTangentAt(u, tmp); e.m.quaternion.setFromUnitVectors(X1, tmp); const q = 1 + .06*Math.sin(t*5); e.m.scale.set(.95*q, .72/q, .72/q); n.set(-tmp.z, 0, tmp.x).normalize(); s.p.copy(e.p); s.cl.copy(e.p).addScaledVector(tmp, 1.2); s.cp.copy(e.p).addScaledVector(n, 9 - 3.2*sua(0, 7, t)).addScaledVector(tmp, -3 + 6*sua(0, 11, t)); s.cp.y += 1.7; };
+  },
+  mancha(s){ // fase 3: a mancha some
+    const {C, em, X, Z} = eixos(19), cs = monte(9), o = C.clone(), k0 = kills, kt0 = Object.assign({}, kt); cresce(cs, C, 99); tiraDen(); P.pos.copy(em(4.6, 3.6)).setY(1.1); legReset(); let n = 0; s.volta = () => { kills = k0; for (const k in kt) delete kt[k]; Object.assign(kt, kt0); };
+    return (t, dt, T) => { if (n < cs.length && t > 1.6 + n*.55) apoptose(cs[cs.length - ++n]); cs.forEach(c => { if (!c.dead) return; c.at += dt; const u = apoS(c.at/AT); c.m.scale.setScalar(u*.95); c.p.y = c.y0*(.35 + .65*u); if (c.at >= AT) c.m.visible = false; }); updLegs(dt, T, true); if (t > 8.5) anda(C.x, C.z, 2.2, dt, T); o.copy(C).lerp(P.pos, .4*sua(6, 9, t)).setY(1.2 - .4*sua(6, 11, t)); orb(o, ang(Z, 1, X, .5) + t*.04, 11 + 5*sua(6, 12, t), .3 + .3*sua(6, 12, t)); };
+  },
+  irmas(s){ // fase 4: quando o alarme passa, quase todas as células T efetoras morrem
+    const {C, em, X, Z} = eixos(20), o = C.clone().setY(1.1), g = [...Array(touch ? 7 : 10)].map((_, i) => { const m = ator(sombra(new THREE.Mesh(GEO.celT, pMat))), a = i*(touch ? .898 : .628) + rnd(-.15, .15), d = 3.6 + (i%2)*2.3; m.position.set(C.x + Math.cos(a)*d, 1, C.z + Math.sin(a)*d); return {m, h:3 + i*.62 + rnd(0, .3), f:0}; }), cor = VIS.cor(0x7fc4e0); tiraDen(); P.pos.copy(C).setY(1.1); legReset();
+    return (t, dt, T) => { g.forEach((q, i) => { const k = sua(q.h - 1, q.h, t); q.m.rotation.y += dt*.3; q.m.position.y = 1 + .06*Math.sin(T*2 + i); q.m.scale.setScalar(.92*(1 - .75*k) + .02*Math.sin(t*26)*k); if (t > q.h && !q.f){ q.f = 1; q.m.visible = false; burst(q.m.position, cor, 7, 3, null, 1.2, 5); SOM.em('apop', q.m.position, .8); } }); updLegs(dt, T, true); orb(o, ang(Z, 1, X, .3) + t*.05, 12.5 - 5.4*sua(5, 12, t), .42 - .2*sua(5, 12, t)); };
+  },
+  amanhecer(s){ // fase 5: a patrulha continua, com companhia
+    const {C, em, X, Z} = eixos(25), o = new V3(); fazDen(); P.pos.copy(em(-9, 0)).setY(1.1); den.p.copy(em(-8, 3.4)).setY(1.15); legReset();
+    return (t, dt, T) => { const q = em(-9 + t*2, 0); anda(q.x, q.z, 2.4, dt, T); den.casa.copy(P.pos).addScaledVector(Z, 3).addScaledVector(X, -1).setY(1.15); o.copy(P.pos).addScaledVector(Z, 1.4).setY(1.4); orb(o, ang(X, 1, Z, -.75) + t*.05, 8 + 5*sua(3, 11, t), .14 + .24*sua(4, 11, t)); };
+  },
+  turma(s){ // todos os que ajudaram
+    const {C, em, X, Z} = eixos(22), o = C.clone().setY(1.2), K = ['nk','cart','celT','nk','cart','celT','cart','nk'], g = K.map((k, i) => { const m = ator(sombra(new THREE.Mesh(GEO[k], k === 'celT' ? pMat : AM[k]))), a = i*.785 + .39; m.position.set(C.x + Math.cos(a)*4.4, .7, C.z + Math.sin(a)*4.4); m.scale.setScalar(k === 'celT' ? .8 : .85); return m; }); fazDen(); den.p.copy(em(0, -2.7)).setY(1.15); den.casa.copy(den.p); P.pos.copy(C).setY(1.1); legReset(); let f = 0;
+    return (t, dt, T) => { g.forEach((m, i) => { m.position.y = .75 + 1.5*Math.max(0, Math.sin(t*3.4 - i*.785))*sua(.6, 1.6, t); m.rotation.y += dt*.6; }); if (f < 3 && t > 1.6 + f*2.4){ VIS.onda(C, [0xffb050, 0x62d8f5, 0x9affc8][f++]); sfx('estrela'); P.vel.y = 10; P.pos.y = 1.11; } cai(dt); treme = 0; updLegs(dt, T, P.pos.y <= 1.15); orb(o, ang(Z, 1, X, .2) + t*.12, 10.5 + 5*sua(5, 10, t), .34 + .16*sua(5, 10, t)); };
+  },
+  coleta(s){ // placa: a pipeta leva você para o próximo ensaio
+    palco(1, new V3()); tiraDen(); const pi = pipeta(0xffc0d4), o = new V3(); P.pos.set(0, 1.1, 0); legReset(); let f = 0;
+    return (t, dt, T) => { const y = 17 - 15.2*sua(1, 3.6, t) + 17*sua(5.4, 9, t); pi.position.set(.1, y, 0); pi.l.scale.y = .25 + .5*sua(4, 5.2, t); if (f < 1 && t > 3.9){ f = 1; sfx('pipeta'); } if (t > 4){ s.semPernas = 1; const k = sua(4, 5, t); s.esc = 1 - .62*k; P.pos.y = Math.max(1.1, 1.1 + (y + 2.6 - 1.1)*k); } else updLegs(dt, T, true); if (f < 2 && t > 5.6){ f = 2; sfx('splash'); burst(tmp.set(0, .8, 0), ROSA, 14, 6, null, 1.8); } o.set(0, 1.4 + 3*sua(5.4, 8, t), 0); orb(o, .8 + t*.06, 12 - 2*sua(0, 4, t) + 4*sua(6, 9, t), .2); };
+  },
+  lembranca(s){ // multiverso: Dendra guarda um pedaço do manto
+    const {em, X, Z} = eixos(18), o = new V3(), mostra = oferece(0xe8650f, 0xc04000); fazDen(); den.p.copy(em(-2.2, 0)).setY(1.15); den.casa.copy(den.p); P.man = P.manV = 0; P.pos.copy(em(2.4, .4)).setY(1.1); legReset(); let f = 0;
+    return (t, dt, T) => { mostra(P.pos, .55*sua(1.6, 3, t)*(1 - sua(8, 9, t))); if (!f && t > 1.4){ f = 1; sfx('falaD'); } updLegs(dt, T, true); if (t > 6) den.casa.copy(em(-2.2 - 1.1*(t - 6), -.6*(t - 6))).setY(1.15); o.copy(den.p).lerp(P.pos, .5).setY(1.4); orb(o, ang(Z, 1, X, -.3) + t*.03, 8.5 + 3*sua(6, 12, t), .22 + .1*sua(6, 12, t)); };
+  },
 };
 function quadroCena(dt, t){
-  const s = cenas, c = HIST.l[s.i]; s.t += dt; const pe = innerHeight > innerWidth ? 1.45 : 1; // em pé, a câmera se afasta
-  if (s.q){ s.q(s.t, dt, t); cam.position.copy(s.cp).sub(s.cl).multiplyScalar(pe).add(s.cl); corJogador(); pMesh.position.copy(P.pos); pMesh.visible = !s.semT; if (s.esc !== 1) pMesh.scale.setScalar(s.esc || 1); }
-  else { const a = s.a + .05*s.t, d = c.d*(1.2 - .2*(1 - Math.exp(-.6*s.t)))*pe; orb(s.p, a, d, .3); cam.position.copy(s.cp); }
+  const s = cenas, c = s.l[s.i]; s.t += dt; const pe = innerHeight > innerWidth ? 1.45 : 1; // em pé, a câmera se afasta
+  s.q(s.t, dt, t); cam.position.copy(s.cp).sub(s.cl).multiplyScalar(pe).add(s.cl); corJogador(); pMesh.position.copy(P.pos); pMesh.visible = !s.semT; if (s.esc !== 1) pMesh.scale.setScalar(s.esc || 1);
   const p = cam.position; p.y = Math.max(p.y, (CULT ? .5 : 1) + VIS.borda(p.x, p.z)); cam.lookAt(tmp.copy(s.cl).setY(s.cl.y - s.cp.distanceTo(s.cl)*.1));
   if (s.semT || s.semPernas) [...legTubes, grabTube].forEach(m => m.visible = false); else tendrils(dt, t);
-  updFrags(dt); updBlebs(t); if (s.q) updDen(dt, t); visManto(dt, t); if (s.q && s.t > c.s) proxCena();
+  updFrags(dt); updBlebs(t); updDen(dt, t); visManto(dt, t); if (s.t > c.s) proxCena();
 }
 function startPhase(){ state = 'play'; mn = 0; if (MV) comecaIlusao(); card(BRIEF[F]); (PH.intro || []).forEach(id => card(AB.find(a => a.id === id).card)); startMission(0); renderHUD(); }
 document.querySelectorAll('.fases button').forEach(b => b.onclick = () => {
@@ -1792,7 +1937,7 @@ function step(dt, t){
   if (G && G.l){ core.m.localToWorld(G.p.copy(G.l.p)); if (G.ok) injeta(dt); }
   if (G && !G.ok){
     G.e = Math.min(1, G.e + dt*7);
-    if (G.e >= 1){
+    if (G.e >= 1){ if (!G.som){ G.som = 1; sfx('gruda'); }
       tmp.subVectors(G.p, P.pos); const d = tmp.length();
       if (G.c && d < 3.8){ G.ok = 1; G.k = 0; G.fim = .4; P.vel.multiplyScalar(.35); if (!G.l) ataca(G.c); } // encostou: freia e ataca
       else if (d > 2.2){ P.vel.addScaledVector(tmp.multiplyScalar(1/d), 70*dt); P.vel.y += 20*dt; }
@@ -1802,7 +1947,7 @@ function step(dt, t){
   if (grounded){ const f = Math.exp(-5*dt); P.vel.x *= f; P.vel.z *= f; } else P.vel.multiplyScalar(Math.exp(-.3*dt));
   if (P.vel.length() > 30) P.vel.setLength(30);
   P.pos.addScaledVector(P.vel, dt);
-  if (P.pos.y < P.r){ P.pos.y = P.r; if (P.vel.y < 0) P.vel.y = 0; }
+  if (P.pos.y < P.r){ P.pos.y = P.r; if (P.vel.y < -7) sfx('pouso', Math.min(1, -P.vel.y/18)); if (P.vel.y < 0) P.vel.y = 0; }
   const hd = Math.hypot(P.pos.x, P.pos.z);
   if (hd > R-1){ P.pos.x *= (R-1)/hd; P.pos.z *= (R-1)/hd; P.vel.x *= .3; P.vel.z *= .3; }
   P.exh = Math.max(0, P.exh-dt); P.atk = Math.max(0, P.atk-dt); buff.pd1 = Math.max(0, buff.pd1-dt);
@@ -1823,7 +1968,7 @@ function step(dt, t){
   // sinais da missão 1
   for (let i = beacons.length-1; i >= 0; i--){
     const b = beacons[i]; b.rotation.y += dt*1.1;
-    if (b.position.distanceTo(P.pos) < 4){ world.remove(b); beacons.splice(i,1); bDone++; sfx('pick'); buff.qx = 12;
+    if (b.position.distanceTo(P.pos) < 4){ world.remove(b); beacons.splice(i,1); bDone++; sfx('qx'); buff.qx = 12;
       const tut = F === 'f1' && mi === 0;
       if (tut){ toast(`Sinal de quimiocina ${bDone}/3 · quimiotaxia 12 s`); if (!seen.includes(QX)) seen.push(QX); }
       else { toast('Quimiocina: quimiotaxia por 12 s'); if (!seen.includes(QX)) card(QX); } }
@@ -1879,7 +2024,7 @@ function step(dt, t){
       if (clones[i].mae === clones[j] || clones[j].mae === clones[i]) continue; const a = clones[i].p, b = clones[j].p, dx = b.x-a.x, dz = b.z-a.z, d2 = dx*dx + dz*dz;
       if (d2 < 2.56 && d2 > 1e-4){ const k = (1.6/Math.sqrt(d2) - 1)*.5; a.x -= dx*k; a.z -= dz*k; b.x += dx*k; b.z += dz*k; }
     }
-    if (dmg){ H -= dmg*dt; hurtT -= dt; if (hurtT <= 0){ hurtT = .7; flash('rgba(255,40,90,.22)'); sfx('bad'); } }
+    if (dmg){ H -= dmg*dt; hurtT -= dt; if (hurtT <= 0){ hurtT = .7; flash('rgba(255,40,90,.22)'); sfx('dano'); } }
     if (wvT > 0){ wvT -= dt; if (wvT <= 0) spawnWave(++wv); }
     else if (nAlive === 0 && !core && wv < WAVES.length-1){ wvT = 6; H = Math.min(100, H + 20); enche(1); toast(`Onda ${wv+1} eliminada. Meio trocado com IL-2: +20 de viabilidade e +1 de carga`); }
   }
@@ -1901,10 +2046,10 @@ function step(dt, t){
       if (Math.random() < 1 - nAlive/cap()){
         const a = rnd(0,7), tr = {};
         for (const m of MUT) if (m.clone && has(m.id) && Math.random() < .3) tr[m.id] = 1;
-        const c = addClone(clampIn(tmp2.set(core.p.x+Math.cos(a)*5.6, 0, core.p.z+Math.sin(a)*5.6), R-3), tr), e = core.m.scale.x*.72; c.nasce = {t:0, ate:c.p.clone(), de:new V3(core.p.x + Math.cos(a)*e, core.p.y*.8, core.p.z + Math.sin(a)*e)}; c.p.copy(c.nasce.de); if (has('kras') && !has('tp53')) birth(c); nAlive++;
+        const c = addClone(clampIn(tmp2.set(core.p.x+Math.cos(a)*5.6, 0, core.p.z+Math.sin(a)*5.6), R-3), tr), e = core.m.scale.x*.72; c.nasce = {t:0, ate:c.p.clone(), de:new V3(core.p.x + Math.cos(a)*e, core.p.y*.8, core.p.z + Math.sin(a)*e)}; c.p.copy(c.nasce.de); SOM.em('brota', c.p, .7); if (has('kras') && !has('tp53')) birth(c); nAlive++;
       }
     }
-    if (O.core <= 0){ burst(core.p, pedaco, 34, 8, null, 4); burst(core.p, ouro, 14, 11); treme = .6; if (G && G.l) G = null; scene.remove(core.m); core = null; toast(`Massa tumoral destruída: ${O.n}`); sfx('zap'); }
+    if (O.core <= 0){ burst(core.p, pedaco, 34, 8, null, 4); burst(core.p, ouro, 14, 11); treme = .6; if (G && G.l) G = null; scene.remove(core.m); core = null; toast(`Massa tumoral destruída: ${O.n}`); sfx('massa'); }
   }
 
   // aliados
@@ -1917,7 +2062,7 @@ function step(dt, t){
     }
     const goal = a.tg ? a.tg.p : tmp.set(P.pos.x + Math.cos(t+a.life)*4, 0, P.pos.z + Math.sin(t+a.life)*4);
     tmp2.subVectors(goal, a.p); tmp2.y = 0; const d = tmp2.length();
-    if (a.tg && d < (a.tg.isCore ? 4.5 : 1.6)){ a.ct += dt; if (a.ct > .4){ if (a.tg.isCore) hitCore(1.5, a.p); else { kill(a.tg); a.tg = null; } a.ct = 0; sfx('hit'); } }
+    if (a.tg && d < (a.tg.isCore ? 4.5 : 1.6)){ a.ct += dt; if (a.ct > .4){ if (a.tg.isCore) hitCore(1.5, a.p); else { kill(a.tg); a.tg = null; } a.ct = 0; SOM.em('mordida', a.p); } }
     else if (d > .1) a.p.addScaledVector(tmp2.multiplyScalar(1/d), Math.min(d, (a.kind === 'cart' ? 11 : 8)*dt));
     a.p.y = .7 + Math.abs(Math.sin(t*6 + a.life))*.4;
   }
@@ -1945,7 +2090,7 @@ function step(dt, t){
         if (live.length && !live.some(c => c.tr[m.id])) live[Math.floor(Math.random()*live.length)].tr[m.id] = 1;
         live.forEach(restyle);
       }
-      sfx('mut'); renderGenome(); card(m); if (m.unlock) unlock(m.unlock);
+      sfx('mutacao'); renderGenome(); card(m); if (m.unlock) unlock(m.unlock);
     }
   }
   // focos fora da tela crescem; metástase
@@ -1977,7 +2122,7 @@ function step(dt, t){
 
   // missões e fim
   const m = MIS[mi];
-  if (m && m.ok()){ toast(`Missão concluída: ${m.t}`); startMission(mi+1); }
+  if (m && m.ok()){ toast(`Missão concluída: ${m.t}`); sfx('missao'); startMission(mi+1); }
   if (H <= 0) end(false);
   else if (CULT ? wv === WAVES.length-1 && wvT <= 0 && nAlive === 0 && !core : T > 5 && total() === 0 && coreSum() === 0) end(true);
   hudT -= dt; if (hudT <= 0){ hudT = .15; verDes(); renderHUD(); }
@@ -2042,7 +2187,7 @@ function quadro(now, parado){
   if (cenas) quadroCena(dt, t);
   if (treme > .004){ treme *= Math.exp(-7*dt); cam.position.x += Math.sin(now*.071)*treme*.5; cam.position.y += Math.sin(now*.093)*treme*.5; }
   if (glit > 0){ glit -= raw; cv.style.filter = glit > 0 ? `hue-rotate(${(Math.sin(now*.03)*140*glit).toFixed(0)}deg) blur(${(5*glit*glit).toFixed(1)}px)` : ''; }
-  VIS.desenha(cenas ? cenas.p : P.pos);
+  ouvir(dt, parado); VIS.desenha(cenas ? cenas.p : P.pos);
 }
 if (CULT) document.body.classList.add('cult');
 $('hpL').textContent = CULT ? 'Viabilidade da sua célula T' : 'Saúde do paciente';
@@ -2054,7 +2199,7 @@ await barra(.9); await VIS.compila(p => { barra(.9 + .1*p); });
 if (VIS.sessao('pi-aviso') === '1'){ VIS.sessao('pi-aviso', 0); toast('O vídeo do aparelho reiniciou. A fase recomeçou com gráficos mais leves', 'warn'); }
 requestAnimationFrame(loop);
 $('graf').value = VIS.pedido; $('graf').onchange = e => { VIS.escolhe(e.target.value); location.reload(); };
-setTimeout(() => $('ovLoad').classList.add('fim'), 200);
+setTimeout(() => $('ovLoad').classList.add('fim'), 200); setTimeout(SOM.prepara, 900);
 setTimeout(() => Object.keys(ORG).reduce((p, k) => p.then(() => VIS.orgao(k)), Promise.resolve()).catch(() => {}), 4000); // os outros órgãos vêm em segundo plano
 }
 })();

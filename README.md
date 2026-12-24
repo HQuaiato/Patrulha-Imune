@@ -16,7 +16,7 @@ Cada fase começa com o que a anterior ensinou e acrescenta conceitos novos:
 - **Extra · Placa de cultura:** o tumor retirado na cirurgia foi cultivado numa placa. Sete ondas de células tumorais te cercam e drenam sua viabilidade; elimine todas.
 - **Multiverso · Manto laranja:** fora da história principal. Num tumor cheio de TGF-β e IL-6, a sua célula T vira uma Tc17, que produz IL-17 e não mata. O manto também mente: enquanto ele te cobre no começo, as cores e o painel estão trocados e uma voz diz quem atacar. Quando a IL-12 arranca o primeiro pedaço, você descobre quem eram os alvos e precisa salvar Helena. Coberta, você fica mais rápida e pula mais alto, mas cada golpe faz o clone se dividir. As gotas laranja que saem da massa cobrem você de novo.
 
-Cada fase abre com um trecho da história de Helena, a paciente, e de Dendra, a célula dendrítica que encontrou você. A fase 1, a placa e o Multiverso abrem com um curta animado; dá para pular. Depois vem uma janela mostrando quem é o câncer (cada cor de célula) e como eliminá-lo. Cada fase tem três desafios, que valem estrelas no menu.
+Cada fase abre com um trecho da história de Helena, a paciente, e de Dendra, a célula dendrítica que encontrou você. A abertura é um curta animado, e cada vitória termina com outro; dá para pular os dois. Depois vem uma janela mostrando quem é o câncer (cada cor de célula) e como eliminá-lo. Cada fase tem três desafios, que valem estrelas no menu.
 
 Os clones se dividem por mitose, mostrada em etapas (prófase, metáfase, anáfase, telófase e citocinese), com os cromossomos em azul e o fuso em verde; um golpe no meio da divisão elimina as duas metades. As multinucleadas se dividem de forma assimétrica: um dos núcleos vai até a borda e sai com a filha. Na placa de cultura, os clones fusiformes migram cerca de duas vezes mais rápido que os comuns.
 
@@ -36,14 +36,17 @@ Cada órgão tem as suas células: criptas e células caliciformes no cólon, he
 
 Funciona no computador (teclado e mouse) e no celular (controles de toque). Usa Three.js r159 via cdnjs, então precisa de internet para carregar.
 
-Na pausa (Esc, ou o botão Pausa no celular) dá para ajustar volume, brilho e velocidade da câmera, recomeçar a fase ou ir para outra.
+Na pausa (Esc, ou o botão Pausa no celular) dá para ajustar volume, música e ambiente, brilho e velocidade da câmera, recomeçar a fase ou ir para outra.
 
-A qualidade gráfica (alta, média ou baixa) é escolhida no menu. Em "Automática", o computador começa na alta e o celular na baixa; se o aparelho não acompanhar, o jogo desce um nível na fase seguinte.
+A qualidade gráfica (alta, média, baixa ou mínima) é escolhida no menu. Em "Automática", o jogo escolhe o nível pela placa de vídeo do aparelho e ajusta a resolução durante a partida; se ainda assim não acompanhar, desce um nível na fase seguinte. Se o aparelho reiniciar a placa de vídeo no meio da partida, a fase recomeça sozinha num nível mais leve.
+
+Os sons são todos sintetizados pelo próprio jogo, sem arquivos de áudio: cada ação tem o seu, com direção e distância, e a música muda conforme a fase e o perigo.
 
 ## Arquivos
 
 - `index.html`: regras, telas e textos do jogo.
 - `visual.js`: motor gráfico (materiais das células, luz, sombras, névoa, foco e níveis de qualidade).
+- `som.js`: efeitos, ambiente e música, sintetizados no navegador.
 - `assets/`: modelos, chãos, panoramas, retratos e capa, gerados pelos scripts abaixo. Não edite à mão. As versões `-leve` atendem celulares e objetos distantes.
 - `tools/blender/`: scripts que geram tudo em `assets/`.
 
